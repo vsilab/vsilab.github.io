@@ -56,6 +56,7 @@ The overview figures are drawn by `_build/figures/make_figures.py`. They use:
 - Brain template: MNI ICBM152 2009 nonlinear symmetric template, © McConnell Brain Imaging Centre, Montreal Neurological Institute; region coordinates from Seitzman et al. (2018). Both are distributed with nilearn.
 - Ultrasound images: compression ultrasound frames (Lee and Srivastav, DVT selective prediction) and ocular B-scan views (Poonkundran et al., selective prelabeling), Fig. 1 of each.
 - Robot 3D mapping images: DeBough, Koh, and Lee, Gaussian splatting SLAM on a TurtleBot 4, Figs. 1 and 2.
+- Multimodal input photographs (Musée Rodin garden, Paris): Eungjoo Lee.
 - Token pruning photograph (Winged Victory of Samothrace, Louvre): Eungjoo Lee.
 - Robot photographs: Koh et al., language-guided object retrieval, Fig. 1.
 - EB Garamond typeface: SIL Open Font License.

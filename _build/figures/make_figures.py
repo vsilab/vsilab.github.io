@@ -612,41 +612,61 @@ def fig_reliable():
     ax.text(kx0 + (cols * (kw + gap) - gap) / 2, cy0 - 14.6, 'kept tokens', fontsize=T_NOTE, color=BLUE, ha='center', va='top')
     sub(119.0, 'Token pruning', 'fewer image tokens')
 
-    # ── distribution shift (bottom right): covariate shift in a learned feature space. Two classes, a boundary
-    #    fitted on the source domain, and the same classes after the shift; target points that land on the wrong
-    #    side of the source boundary are the errors the shift causes. Illustrative points (seeded), not measured.
-    ax = axs
-    rs = np.random.default_rng(11)
-    X = lambda v: 10 + (v + 3.2) / 7.2 * 66          # feature axis 1 -> panel x
-    Y = lambda v: 20 + (v + 2.4) / 5.2 * 34          # feature axis 2 -> panel y
-    def cloud(cx, cy, n, sx=.42, sy=.42):
-        return np.c_[rs.normal(cx, sx, n), rs.normal(cy, sy, n)]
-    srcA, srcB = cloud(-1.3, .9, 16), cloud(.2, -.9, 16)
-    th = np.deg2rad(30); R = np.array([[np.cos(th), -np.sin(th)], [np.sin(th), np.cos(th)]])
-    shift = np.array([1.55, .55])
-    tgtA, tgtB = cloud(-1.3, .9, 16) @ R.T + shift, cloud(.2, -.9, 16) @ R.T + shift
-    # linear boundary fitted on source (perpendicular bisector of the class means)
-    mA, mB = srcA.mean(0), srcB.mean(0); w = mA - mB; c = (mA + mB) / 2
-    side = lambda P: (P - c) @ w                       # > 0: predicted class A
-    u = np.array([-w[1], w[0]]) / np.hypot(*w)
-    t = np.linspace(-3.0, 3.0, 2); L = c + np.outer(t, u)
-    ax.plot(X(L[:, 0]), Y(L[:, 1]), color=INK, lw=1.2, zorder=2)
-    for P, col in ((srcA, BLUE), (srcB, AMBER)):
-        ax.scatter(X(P[:, 0]), Y(P[:, 1]), s=13, color=col, lw=0, zorder=3)
-    for P, col, isA in ((tgtA, BLUE, True), (tgtB, AMBER, False)):
-        wrong = (side(P) > 0) != isA
-        ax.scatter(X(P[~wrong, 0]), Y(P[~wrong, 1]), s=15, facecolors='white', edgecolors=col, lw=1.1, zorder=3)
-        ax.scatter(X(P[wrong, 0]), Y(P[wrong, 1]), s=15, facecolors='white', edgecolors=col, lw=1.1, zorder=3)
-        ax.scatter(X(P[wrong, 0]), Y(P[wrong, 1]), s=58, facecolors='none', edgecolors=INK, lw=.8, zorder=4)
-    arrow(ax, (X(-1.0), Y(1.95)), (X(.35), Y(2.3)), color=GREY, head=8, rad=-.25)
-    ax.text(X(-.35), Y(2.55), 'shift', fontsize=T_NOTE, color=GREY, ha='center', va='bottom')
-    tip = L[np.argmax(L[:, 1])]; ax.text(X(tip[0]) + 1.6, Y(tip[1]) + 3.2, 'source\nboundary', fontsize=T_NOTE, color=INK, ha='left', va='top', linespacing=1.05)
-    # key and the assumption that defines covariate shift
-    ky = 13.2
-    ax.scatter([10], [ky], s=13, color=INK, lw=0); ax.text(12.2, ky, 'source', fontsize=T_NOTE, color=GREY, va='center')
-    ax.scatter([31], [ky], s=15, facecolors='white', edgecolors=INK, lw=1.1); ax.text(33.2, ky, 'target', fontsize=T_NOTE, color=GREY, va='center')
-    ax.scatter([52], [ky], s=58, facecolors='none', edgecolors=INK, lw=.8); ax.text(54.6, ky, 'error', fontsize=T_NOTE, color=GREY, va='center')
-    ax.text(43, 6.2, 'P(x) changes;  P(y | x) does not', fontsize=T_NOTE, color=INK, ha='center', va='center', style='italic')
+    if os.environ.get('SHIFT_PANEL', 'tsne') == 'tsne':
+        # ── distribution shift (bottom right): a real t-SNE of ViT-B/16 class-token features. Handwritten digits 0, 3, 7
+        #    (scikit-learn): clean images as the source domain; other images of the same digits, blurred, noisier and lower in
+        #    contrast, as the target. Same classes, but the target forms its own clusters; a nearest-centroid classifier fit on
+        #    source features drops from 96% to 38% accuracy on the target. Computed by sources/tsne_digits_shift.py.
+        ax = axs
+        import json as _json
+        T = _json.load(open(os.path.join(os.path.dirname(__file__), 'sources', 'tsne-digits-shift.json')))
+        E = np.array(T['xy']); cl = np.array(T['cls']); dm = np.array(T['dom'])
+        lo, hi = E.min(0), E.max(0)
+        X = lambda v: 10 + (v - lo[0]) / (hi[0] - lo[0]) * 66
+        Y = lambda v: 19 + (v - lo[1]) / (hi[1] - lo[1]) * 34
+        ccol = {0: BLUE, 3: AMBER, 7: TEAL}
+        for c in (0, 3, 7):
+            P = E[(cl == c) & (dm == 0)]; ax.scatter(X(P[:, 0]), Y(P[:, 1]), s=13, color=ccol[c], lw=0, zorder=3)
+            P = E[(cl == c) & (dm == 1)]; ax.scatter(X(P[:, 0]), Y(P[:, 1]), s=14, facecolors='white', edgecolors=ccol[c], lw=.9, zorder=3)
+        ky = 10.5
+        ax.scatter([10], [ky], s=9, color=INK, lw=0); ax.text(12.2, ky, 'source', fontsize=T_NOTE, color=GREY, va='center')
+        ax.scatter([31], [ky], s=10, facecolors='white', edgecolors=INK, lw=.9); ax.text(33.2, ky, 'target', fontsize=T_NOTE, color=GREY, va='center')
+        ax.text(76, ky, 'accuracy 96% → 38%', fontsize=T_NOTE, color=INK, ha='right', va='center')
+    else:
+        # ── distribution shift (bottom right): covariate shift in a learned feature space. Two classes, a boundary
+        #    fitted on the source domain, and the same classes after the shift; target points that land on the wrong
+        #    side of the source boundary are the errors the shift causes. Illustrative points (seeded), not measured.
+        ax = axs
+        rs = np.random.default_rng(11)
+        X = lambda v: 10 + (v + 3.2) / 7.2 * 66          # feature axis 1 -> panel x
+        Y = lambda v: 20 + (v + 2.4) / 5.2 * 34          # feature axis 2 -> panel y
+        def cloud(cx, cy, n, sx=.42, sy=.42):
+            return np.c_[rs.normal(cx, sx, n), rs.normal(cy, sy, n)]
+        srcA, srcB = cloud(-1.3, .9, 16), cloud(.2, -.9, 16)
+        th = np.deg2rad(30); R = np.array([[np.cos(th), -np.sin(th)], [np.sin(th), np.cos(th)]])
+        shift = np.array([1.55, .55])
+        tgtA, tgtB = cloud(-1.3, .9, 16) @ R.T + shift, cloud(.2, -.9, 16) @ R.T + shift
+        # linear boundary fitted on source (perpendicular bisector of the class means)
+        mA, mB = srcA.mean(0), srcB.mean(0); w = mA - mB; c = (mA + mB) / 2
+        side = lambda P: (P - c) @ w                       # > 0: predicted class A
+        u = np.array([-w[1], w[0]]) / np.hypot(*w)
+        t = np.linspace(-3.0, 3.0, 2); L = c + np.outer(t, u)
+        ax.plot(X(L[:, 0]), Y(L[:, 1]), color=INK, lw=1.2, zorder=2)
+        for P, col in ((srcA, BLUE), (srcB, AMBER)):
+            ax.scatter(X(P[:, 0]), Y(P[:, 1]), s=13, color=col, lw=0, zorder=3)
+        for P, col, isA in ((tgtA, BLUE, True), (tgtB, AMBER, False)):
+            wrong = (side(P) > 0) != isA
+            ax.scatter(X(P[~wrong, 0]), Y(P[~wrong, 1]), s=15, facecolors='white', edgecolors=col, lw=1.1, zorder=3)
+            ax.scatter(X(P[wrong, 0]), Y(P[wrong, 1]), s=15, facecolors='white', edgecolors=col, lw=1.1, zorder=3)
+            ax.scatter(X(P[wrong, 0]), Y(P[wrong, 1]), s=58, facecolors='none', edgecolors=INK, lw=.8, zorder=4)
+        arrow(ax, (X(-1.0), Y(1.95)), (X(.35), Y(2.3)), color=GREY, head=8, rad=-.25)
+        ax.text(X(-.35), Y(2.55), 'shift', fontsize=T_NOTE, color=GREY, ha='center', va='bottom')
+        tip = L[np.argmax(L[:, 1])]; ax.text(X(tip[0]) + 1.6, Y(tip[1]) + 3.2, 'source\nboundary', fontsize=T_NOTE, color=INK, ha='left', va='top', linespacing=1.05)
+        # key and the assumption that defines covariate shift
+        ky = 10.5
+        ax.scatter([10], [ky], s=13, color=INK, lw=0); ax.text(12.2, ky, 'source', fontsize=T_NOTE, color=GREY, va='center')
+        ax.scatter([31], [ky], s=15, facecolors='white', edgecolors=INK, lw=1.1); ax.text(33.2, ky, 'target', fontsize=T_NOTE, color=GREY, va='center')
+        ax.scatter([52], [ky], s=58, facecolors='none', edgecolors=INK, lw=.8); ax.text(54.6, ky, 'error', fontsize=T_NOTE, color=GREY, va='center')
 
     # ── test-time adaptation (bottom left)
     ax = axr

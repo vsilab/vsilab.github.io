@@ -1,8 +1,10 @@
 # ─────────────────────────────────────────────────────────────────────────────
 # RESEARCH DIRECTIONS (home page and Research page)
 #
-# figure:  overview illustration shown on the home page (file in assets/figures/).
+# figure:  overview illustration shown on the Research page (file in assets/figures/).
 #          The three overview figures are drawn by _build/figures/make_figures.py.
+# home_image: photograph for this direction on the home page (file in assets/home/, 4:5).
+# venues:  where this work appears, shown under the direction on the home page.
 # papers:  two or three related papers, copied exactly from the titles in
 #          publications.yml, in the order to show them. Venue and year are added automatically.
 #
@@ -19,6 +21,8 @@ directions:
       - Human-centered perception and decision support
       - Vision-language models for robot perception under partial observability
     figure: overview-multimodal.svg
+    home_image: multimodal.jpg
+    venues: [Neurosurgery, IEEE ISBI, SPIE Medical Imaging]
     figure_alt: One garden scene in four modalities (a photo of a statue among clipped yews, video frames panning across the garden, the waveform of birdsong there, and a question about the scene); compression ultrasound (DVT) and ocular B-scan views above a model-confidence scale, where cases below a reliability threshold are deferred to expert review and the rest are accepted as pre-labels; and a real robot that removes a cover, looks again, and grasps the target
     papers:
       - "Prediction of Response to Spinal Cord Stimulation Using Machine Learning Based on Radiomics and Patient-Reported Outcomes"
@@ -35,6 +39,8 @@ directions:
       - Graph learning on brain connectivity
       - 3D scene reconstruction and mapping for indoor robot navigation
     figure: overview-medical.svg
+    home_image: medical.jpg
+    venues: [IEEE TMI, Medical Image Analysis, Ophthalmology Science, MIDL]
     figure_alt: A fundus photograph with the five-level diabetic retinopathy severity scale, retinal layers in OCT, brain regions on an MNI template linked as a graph with the matching connectivity matrix, human pose keypoints across video frames, an endoscope camera trajectory, and a robot camera frame with the 3D Gaussian map built from the robot's video
     papers:
       - "SegSTRONG-C: Segmenting Surgical Tools Robustly On Non-adversarial Generated 'Corruptions', an EndoVis'24 Challenge"
@@ -49,6 +55,8 @@ directions:
       - Knowledge distillation and compact models for resource-constrained deployment
       - Efficient adaptation of foundation models, with simulation and synthetic data
     figure: overview-reliable.svg
+    home_image: reliable.jpg
+    venues: [IEEE JSTARS, IEEE WHISPERS, SPIE Real-Time Image Processing]
     figure_alt: Two routes to compact models (a multi-head attention teacher distilled into a single-head student that fits a real-time budget, and pruning background tokens of a photograph of a statue so the model processes fewer tokens); a model that adapts on unlabeled images taken in clear, foggy, and rainy weather; and a shift in feature space between training and deployment data
     papers:
       - "Efficient Hyperspectral Image Classification Using Discrete Cosine Transform on Limited-Resource Systems"

@@ -24,8 +24,8 @@ RESEARCH, SERVICE, TEACH = load('research'), load('service'), load('teaching')
 BY_TITLE = {p['title'].strip(): p for p in PUBS}
 OWNER = 'Eungjoo Lee'
 
-NAV = [('index', 'Home'), ('research', 'Research'), ('publications', 'Publications'),
-       ('people', 'People'), ('teaching', 'Teaching'), ('resources', 'Resources')]
+NAV = [('index', 'Home'), ('research', 'Research'), ('people', 'Team'), ('publications', 'Publications'),
+       ('teaching', 'Teaching'), ('resources', 'Resources')]
 PUB_SECTIONS = [('chapter', 'Book Chapters'), ('journal', 'Journal Articles'), ('conference', 'Conference Papers'),
                 ('workshop', 'Workshop Papers'), ('abstract', 'Abstracts'), ('report', 'Technical Reports')]
 CHIP_LABEL = {'chapter': 'Chapters', 'journal': 'Journals', 'conference': 'Conferences', 'workshop': 'Workshops',
@@ -129,7 +129,7 @@ def header(active):
         a = f'<a href="{href(k)}" data-nav="{k}"{" aria-current=\"page\"" if k == active else ""}>{e(n)}</a>'
         if k != 'people' or MODE == 'preview':
             return a
-        # People opens its two tabs from a small menu on hover or keyboard focus (wide screens only)
+        # Team opens its two tabs from a small menu on hover or keyboard focus (wide screens only)
         return (f'<span class="nav-dd">{a}<span class="nav-sub">'
                 f'<a href="{href("people", "professor")}">Professor</a><a href="{href("people", "members")}">Lab Members</a></span></span>')
     items = ''.join(item(k, n) for k, n in NAV)
@@ -175,47 +175,22 @@ def service_block():
         for g in SERVICE['groups'])
     return f'<div class="svc-grid">{groups}</div>{rvhtml}'
 
-# Home visual: the lab's aim in one picture. A photograph is uncovered one patch at a time (limited visual evidence)
-# while the model's confidence that it can answer the question climbs; it answers once confidence passes the
-# threshold, with most of the image still unseen. site.js plays it; without script it shows the final state.
-HERO_GRID = (6, 8)                       # columns, rows of patches over the 3:4 photograph
-HERO_STEPS = [((3, 2), .12), ((2, 3), .22), ((3, 3), .30), ((2, 2), .33), ((3, 4), .38), ((4, 4), .55),
-              ((1, 4), .68), ((4, 3), .74), ((0, 4), .83), ((5, 4), .88), ((1, 5), .93)]
-HERO_THRESHOLD = .9
-
-def hero_visual():
-    cols, rows = HERO_GRID
-    order = {c: i for i, (c, _) in enumerate(HERO_STEPS)}
-    tiles = ''.join(f'<span class="ev-tile" data-step="{order[(x, y)]}"></span>' if (x, y) in order else '<span class="ev-tile"></span>'
-                    for y in range(rows) for x in range(cols))
-    n, total = len(HERO_STEPS), cols * rows
-    conf = ','.join(f'{c:.2f}' for _, c in HERO_STEPS)
-    # plot in a 300 x 150 box: x = patches observed (0..total/2), y = confidence (0..1)
-    W, H, xmax = 300, 150, 16
-    ty = H * (1 - HERO_THRESHOLD)
-    ticks = ''.join(f'<text x="{W * k / xmax:.1f}" y="{H + 16}" text-anchor="middle">{k}</text>' for k in (0, 4, 8, 12, 16))
-    plot = (f'<svg class="ev-plot" viewBox="-34 -14 {W + 74} {H + 46}" aria-hidden="true">'
-            f'<line class="ax" x1="0" y1="{H}" x2="{W}" y2="{H}"/><line class="ax" x1="0" y1="0" x2="0" y2="{H}"/>'
-            f'<text x="-8" y="{H + 4}" text-anchor="end">0</text><text x="-8" y="4" text-anchor="end">1</text>'
-            f'{ticks}<text class="ax-t" x="{W / 2}" y="{H + 34}" text-anchor="middle">Patches observed</text>'
-            f'<line class="thr" x1="0" y1="{ty:.1f}" x2="{W}" y2="{ty:.1f}"/><text class="thr-t" x="{W + 6}" y="{ty + 4:.1f}">Answer</text>'
-            f'<polyline class="trace" points="0,{H}"/><circle class="dot" cx="0" cy="{H}" r="4"/></svg>')
-    alt = (f'A photograph of Rodin\'s The Thinker in a garden is uncovered one patch at a time. As each patch is observed, '
-           f'the model\'s confidence that the statue stands in a garden rises; it answers yes once confidence passes the '
-           f'threshold, after {n} of {total} patches.')
-    return (f'<figure class="evidence" data-total="{total}" data-conf="{conf}" data-thr="{HERO_THRESHOLD}" data-w="{W}" data-h="{H}" data-xmax="{xmax}" '
-            f'role="img" aria-label="{e(alt)}">'
-            f'<div class="ev-photo" style="--cols:{cols};--rows:{rows}"><img src="assets/hero-thinker.jpg?v={ver("hero-thinker.jpg")}" alt="" decoding="async">'
-            f'<div class="ev-tiles">{tiles}</div></div>'
-            f'<div class="ev-side"><p class="ev-k">Question</p><p class="ev-q">Is the statue in a garden?</p>'
-            f'<p class="ev-k ev-k2">Confidence</p>{plot}'
-            f'<p class="ev-status"><span class="ev-wait">Looking for more evidence, <b class="ev-n">0</b> of {total} patches</span>'
-            f'<span class="ev-done">Yes, answered from {n} of {total} patches</span></p></div></figure>')
-
 def page_home():
-    return (f'<section class="hero"><h1>{e(SITE["statement"])}</h1><p>{e(SITE["intro"].strip())}</p>'
-            f'{hero_visual()}'
-            f'<p class="join"><span>Join the lab.</span> {e(SITE["join"].strip())} <a href="mailto:{e(SITE["email"])}">{e(SITE["email"])}</a></p></section>')
+    """The lab's statement, then its three directions, each as a photograph with the venues where the work appears."""
+    tiles = ''
+    for n, d in enumerate(RESEARCH['directions']):
+        img = d.get('home_image')
+        pic = (f'<div class="portrait hd-pic"><img src="assets/home/{e(img)}?v={ver("home/" + img)}" alt="" '
+               f'decoding="async"{" loading=\"lazy\"" if n else ""}></div>') if img else ''
+        venues = ' <span aria-hidden="true">·</span> '.join(f'<span class="nw">{e(v)}</span>' for v in d.get('venues', []))
+        tiles += (f'<a class="hd" href="{href("research", d["id"])}">{pic}'
+                  f'<span class="hd-num">{("I", "II", "III", "IV", "V", "VI")[n]}</span>'
+                  f'<span class="hd-title">{e(d["title"])}</span>'
+                  + (f'<span class="hd-venues">{venues}</span>' if venues else '') + '</a>')
+    return (f'<section class="hero"><h1>{e(SITE["statement"])}</h1><p>{e(SITE["intro"].strip())}</p></section>'
+            f'<section class="home-dirs" aria-label="Research directions">{tiles}</section>'
+            f'<section class="home-join"><p class="join"><span>Join the lab.</span> {e(SITE["join"].strip())} '
+            f'<a href="mailto:{e(SITE["email"])}">{e(SITE["email"])}</a></p></section>')
 
 def page_research():
     out = [page_head('Research', 'Our work follows three connected directions. Each is listed below with related papers.')]
@@ -278,9 +253,9 @@ def page_people():
                              + (f'<span class="al-now">{e(a["now"])}</span>' if a.get('now') else '') + '</li>' for a in rows)
                    + '</ul></div>')
     mem.append(section('Alumni', f'<div class="al-grid">{al}</div>', 'alumni'))
-    tabs = (f'<nav class="subtabs" aria-label="People"><a href="#professor" data-tab="professor" aria-current="page">Professor</a>'
+    tabs = (f'<nav class="subtabs" aria-label="Team"><a href="#professor" data-tab="professor" aria-current="page">Professor</a>'
             f'<a href="#members" data-tab="members">Lab Members</a></nav>')
-    return (f'<section class="page-head"><h1>People</h1>{tabs}</section>'
+    return (f'<section class="page-head"><h1>Team</h1>{tabs}</section>'
             f'<div class="tabpanel" data-panel="professor">{prof}</div>'
             f'<div class="tabpanel" data-panel="members">{"".join(mem)}</div>')
 
@@ -305,8 +280,8 @@ def page_resources():
             + section('Code', f'<p>Public repositories that accompany our papers are on {ext(SITE["github"], "GitHub")}.</p>', cls='quiet')
             + section('Lab Wiki', f'<p>Onboarding, compute, and lab practices for members are on the {ext(SITE["wiki"], "lab wiki")}.</p>', cls='quiet'))
 
-PAGES = [('index', 'Home', page_home), ('research', 'Research', page_research), ('publications', 'Publications', page_publications),
-         ('people', 'People', page_people), ('teaching', 'Teaching', page_teaching), ('resources', 'Resources', page_resources)]
+PAGES = [('index', 'Home', page_home), ('research', 'Research', page_research), ('people', 'Team', page_people),
+         ('publications', 'Publications', page_publications), ('teaching', 'Teaching', page_teaching), ('resources', 'Resources', page_resources)]
 
 FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
          '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500&display=swap">')

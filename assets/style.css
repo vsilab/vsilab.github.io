@@ -825,3 +825,5 @@ h1,h2,h3,.slide-title{text-wrap:balance}
   .gal-col-r .gal-pics img{position:static;height:auto;object-fit:initial}
   .gal-round{grid-template-columns:96px 1fr}
 }
+@media (min-width:761px){.gal-round{grid-template-columns:150px 1fr;column-gap:22px}}
+@media (min-width:761px) and (max-width:1180px){.gal-round{grid-template-columns:110px 1fr}}

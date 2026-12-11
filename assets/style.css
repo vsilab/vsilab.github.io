@@ -889,3 +889,6 @@ body[data-page="research"] .page-head>p{max-width:none}
 @media (max-width:760px) and (max-height:760px){.gallery{top:10px;gap:6px 12px}.gal-col{gap:6px}.gallery .gal-item.gal-round .gal-pics{width:56px}.gal-item{gap:4px}}
 @media (min-width:761px){.gal-col-r .gal-item:first-child{order:4}.gal-col-r .gal-item:last-child{order:3}}
 @media (max-width:760px) and (max-height:760px){.gallery .gal-item.gal-round .gal-pics{width:72px}}
+/* Publications: the note under the title stays on one line where it fits */
+body[data-page="publications"] .page-head>p{max-width:none}
+@media (min-width:761px){body[data-page="publications"] .page-head>p{white-space:nowrap}}

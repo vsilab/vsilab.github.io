@@ -125,8 +125,14 @@ def brand_lines():
             f'<span class="bn-2">{e(" ".join(words[cut:]))}</span>')
 
 def header(active):
-    items = ''.join(f'<a href="{href(k)}" data-nav="{k}"{" aria-current=\"page\"" if k == active else ""}>{e(n)}</a>'
-                    for k, n in NAV)
+    def item(k, n):
+        a = f'<a href="{href(k)}" data-nav="{k}"{" aria-current=\"page\"" if k == active else ""}>{e(n)}</a>'
+        if k != 'people' or MODE == 'preview':
+            return a
+        # People opens its two tabs from a small menu on hover or keyboard focus (wide screens only)
+        return (f'<span class="nav-dd">{a}<span class="nav-sub">'
+                f'<a href="{href("people", "professor")}">Professor</a><a href="{href("people", "members")}">Lab Members</a></span></span>')
+    items = ''.join(item(k, n) for k, n in NAV)
     return (f'<header class="masthead"><div class="masthead-in">'
             f'<a class="brand" href="{href("index")}"><span class="mark" role="img" aria-label="VSI"></span>'
             f'<span class="brand-name">{brand_lines()}</span>'

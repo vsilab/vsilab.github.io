@@ -430,3 +430,13 @@ html{overflow-y:scroll}
 .r-text .fig{margin:6px 0 4px}
 .r-text .fig-mat{aspect-ratio:auto;padding:22px}
 .r-text .fig-mat img{height:auto}
+
+/* People menu: Professor and Lab Members appear under People on hover or keyboard focus */
+.nav-dd{position:relative;display:flex}
+.nav-sub{position:absolute;top:100%;left:50%;transform:translateX(-50%);padding-top:20px;display:none;z-index:60}
+.nav-sub::before{content:"";position:absolute;inset:20px 0 0;background:var(--paper);border:1px solid var(--rule);border-top:0}
+.nav-sub a{position:relative;display:block;white-space:nowrap;padding:12px 22px;border-bottom:0}
+.nav-sub a:first-child{padding-top:16px}
+.nav-sub a:last-child{padding-bottom:16px}
+.nav-dd:hover .nav-sub,.nav-dd:focus-within .nav-sub{display:block}
+@media (max-width:900px){.nav-sub{display:none!important}}

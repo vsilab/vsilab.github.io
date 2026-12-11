@@ -72,7 +72,7 @@ window.vsiFigError=function(img){if(img.dataset.fallback){img.src=img.dataset.fa
   }
   tabs.forEach(function(t){t.addEventListener('click',function(ev){ev.preventDefault();show(t.dataset.tab);
     try{history.replaceState(null,'','#'+t.dataset.tab);}catch(e){}});});
-  window.addEventListener('hashchange',function(){show(pick(location.hash));});
+  window.addEventListener('hashchange',function(){show(pick(location.hash));var h=location.hash.replace('#','');if(h==='professor'||h==='members')window.scrollTo(0,0);});
   show(pick(location.hash));
   var h=location.hash.replace('#','');
   if(h&&h!=='professor'&&h!=='members'){var el=d.getElementById(h);if(el)el.scrollIntoView();}

@@ -1,4 +1,4 @@
-window.vsiFigError=function(img){if(img.dataset.fallback){img.src=img.dataset.fallback;img.dataset.fallback='';return;}var f=img.closest('figure');if(f)f.classList.add('is-empty');img.remove();};
+window.vsiFigError=function(img){if(!img.dataset.retried){img.dataset.retried='1';var u=img.src;setTimeout(function(){img.src=u+(u.indexOf('?')<0?'?':'&')+'r='+Date.now();},1200);return;}if(img.dataset.fallback){img.src=img.dataset.fallback;img.dataset.fallback='';return;}var f=img.closest('figure');if(f)f.classList.add('is-empty');img.remove();};
 (function(){
   var d=document; d.documentElement.classList.add('js');
   var btn=d.querySelector('.menu'), nav=d.getElementById('nav');

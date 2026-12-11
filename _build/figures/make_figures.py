@@ -92,8 +92,28 @@ def save(fig, name):
     with open(path, encoding='utf-8') as f:
         svg = f.read()
     svg = re.sub(r'<!DOCTYPE[^>]*>\s*', '', svg)          # plain SVG, no DTD
+    svg = slim_images(svg)
     with open(path, 'w', encoding='utf-8') as f:
         f.write(svg)
+
+
+def slim_images(svg):
+    """Embedded pictures are written by matplotlib as full PNGs, which makes the figures heavy (up to 1.4 MB).
+    Opaque pictures are re-encoded as JPEG; ones with transparency keep PNG but with a 256-colour palette."""
+    import re, base64, io
+    from PIL import Image
+    def one(m):
+        im = Image.open(io.BytesIO(base64.b64decode(m.group(1))))
+        buf = io.BytesIO()
+        if im.mode == 'RGBA' and im.getchannel('A').getextrema()[0] < 255:
+            im.quantize(256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).save(buf, 'PNG', optimize=True)
+            kind = 'png'
+        else:
+            im.convert('RGB').save(buf, 'JPEG', quality=88, optimize=True, progressive=True)
+            kind = 'jpeg'
+        new = base64.b64encode(buf.getvalue()).decode()
+        return m.group(0) if len(new) >= len(m.group(1)) else f'data:image/{kind};base64,{new}'
+    return re.sub(r'data:image/png;base64,([A-Za-z0-9+/=\s]+)', one, svg)
 
 
 # ───────────────────────── synthetic image content ─────────────────────────
@@ -320,9 +340,9 @@ def fig_multimodal():
         acc = x_ > thr
         ax.plot([x_], [gy + 2.2], 'o', ms=3.0, mfc=AMBER if acc else 'white', mec=AMBER if acc else MID, mew=0.8, zorder=4)
     ax.text(gx0, gy - 2.6, 'Defer', fontsize=T_LABEL, color=INK, ha='left', va='top')
-    ax.text(gx0, gy - 6.4, 'expert review', fontsize=T_NOTE, color=GREY, ha='left', va='top')
+    ax.text(gx0, gy - 7.6, 'expert review', fontsize=T_NOTE, color=GREY, ha='left', va='top')
     ax.text(gx1, gy - 2.6, 'Accept', fontsize=T_LABEL, color=AMBER_D, ha='right', va='top')
-    ax.text(gx1, gy - 6.4, 'pre-label', fontsize=T_NOTE, color=GREY, ha='right', va='top')
+    ax.text(gx1, gy - 7.6, 'pre-label', fontsize=T_NOTE, color=GREY, ha='right', va='top')
 
     # ── language-guided object retrieval: real-robot sequence (Koh et al., Fig. 1)
     ax.text(4, 54.5, '“Pick up the target inside the covered container.”', fontsize=T_LABEL, color=INK,

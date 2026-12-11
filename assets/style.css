@@ -461,8 +461,8 @@ body{overflow-x:clip}
 .slides{position:absolute;inset:0}
 .slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity 1.4s ease,visibility 0s linear 1.4s}
 .slide.on{opacity:1;visibility:visible;transition:opacity 1.4s ease,visibility 0s}
-.slide img,.slide video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.05) brightness(.72);transform:scale(1.04);transition:transform 9s linear}
-.slide.on img,.slide.on video{transform:scale(1)}
+.slide>img,.slide>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(.45) saturate(.85) contrast(1.02) brightness(.74);transform:scale(1.04);transition:transform 9s linear}
+.slide.on>img,.slide.on>video{transform:scale(1)}
 .b-inner{position:absolute;left:0;right:0;margin-inline:auto;max-width:1200px;padding-inline:32px}
 .slide-cap{position:absolute;left:max(32px,calc(50vw - 568px));bottom:150px;display:grid;justify-items:start;gap:16px;max-width:min(680px,82vw)}
 .slide-num{font:500 11px/1 var(--sans);letter-spacing:.32em}
@@ -498,7 +498,7 @@ body{overflow-x:clip}
   .b-arrow{display:none}
   .lux-hero{padding:64px 0 70px}
 }
-@media (prefers-reduced-motion:reduce){.slide,.slide.on{transition:none}.slide img,.slide video{transition:none;transform:none}}
+@media (prefers-reduced-motion:reduce){.slide,.slide.on{transition:none}.slide>img,.slide>video{transition:none;transform:none}}
 /* banner overlays: what each slide shows of the research */
 .slide-note{font:400 12px/1.5 var(--sans);letter-spacing:.04em;color:rgba(255,255,255,.78);max-width:46ch;margin-top:-4px}
 .ov-k{font:500 10px/1 var(--sans);letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.6)}
@@ -522,24 +522,35 @@ body{overflow-x:clip}
 .slide.right .slide-cap{left:auto;right:max(32px,calc(50vw - 568px));justify-items:end;text-align:right}
 @media (max-width:760px){.slide.right .slide-cap{right:18px;left:18px}}
 
-/* ── Home: where the lab is. A full-width, tilted, monochrome map with a card for the address. */
-.visit{position:relative;width:100vw;margin-left:calc(50% - 50vw);height:clamp(420px,62vh,620px);background:#ebe9e4;border-top:1px solid var(--rule);margin-bottom:-24px}
-.map{position:absolute;inset:0}
-.visit-card{position:absolute;left:max(32px,calc(50vw - 568px));top:50%;transform:translateY(-50%);width:min(340px,calc(100vw - 64px));
-  display:grid;gap:12px;justify-items:start;padding:34px 36px;background:var(--paper);border:1px solid var(--rule)}
-.visit-name{font-size:var(--fs-2);line-height:1.25}
-.visit-addr,.visit-uni{color:var(--muted);font-size:var(--fs-5);line-height:1.6}
-.visit-uni{margin-top:-8px}
-.visit-link{margin-top:10px;font:500 10.5px/1 var(--sans);letter-spacing:.28em;text-transform:uppercase;text-decoration:none;color:var(--ink);padding:14px 26px;border:1px solid var(--ink);transition:background .3s,color .3s}
-.visit-link:hover{background:var(--ink);color:var(--paper)}
-.lab-pin{display:grid;justify-items:center;gap:8px;pointer-events:none}
-.lab-pin b{font:500 10px/1 var(--sans);letter-spacing:.26em;text-transform:uppercase;color:#111;background:#fff;padding:9px 12px;border:1px solid #111;white-space:nowrap}
-.lab-pin i{width:1px;height:42px;background:#111}
-.lab-pin s{width:9px;height:9px;border-radius:50%;background:#111;box-shadow:0 0 0 5px rgba(17,17,17,.14);text-decoration:none}
-.maplibregl-ctrl-attrib{font:400 10px var(--sans)!important;background:rgba(255,255,255,.75)!important}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .visit{background:#1c1b19}}
+/* banner: robot frames inside the request panel */
+.ov-script{width:min(420px,36vw)}
+.ov-frames{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 10px}
+.ov-frames figure{margin:0;display:grid;gap:6px}
+.ov-frames img{width:100%;aspect-ratio:243/178;object-fit:cover;filter:grayscale(.5);opacity:.45;transition:opacity .5s,filter .5s}
+.ov-frames figure.lit img{opacity:1;filter:none}
+.ov-frames figcaption{font:500 8.5px/1.2 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.ov-frames figure.lit figcaption{color:#fff}
+/* banner: medical images side by side on a dark ground */
+.gallery{position:absolute;top:0;bottom:0;right:max(32px,calc(50vw - 568px));width:min(660px,52vw);display:grid;grid-template-columns:1fr 1.45fr;
+  grid-template-rows:auto auto;gap:34px 30px;align-content:center;padding-bottom:70px}
+.gal-item{margin:0;display:grid;gap:12px;align-content:start}
+.gal-item:first-child{grid-row:span 2;align-self:center}
+.gal-pics{position:relative;overflow:hidden;display:grid;gap:6px}
+.gal-row .gal-pics{grid-template-columns:repeat(3,1fr)}
+.gal-pics img{width:100%;display:block}
+.gal-item:first-child img{border-radius:50%}
+.gal-item figcaption{font:400 11px/1.5 var(--sans);letter-spacing:.04em;color:rgba(255,255,255,.62)}
+.gal-item figcaption span{display:block;font-weight:500;letter-spacing:.24em;text-transform:uppercase;color:#fff;font-size:10px;margin-bottom:3px}
+.scan{position:absolute;top:0;bottom:0;width:1px;left:0;background:rgba(255,255,255,.75);opacity:0}
+.slide.on .gal-item:not(:first-child) .scan{animation:scan 3.2s ease-in-out infinite;opacity:1}
+.slide.on .gal-row .scan{animation-delay:1.1s}
+@keyframes scan{0%{left:0}50%{left:100%}100%{left:0}}
+.slide:has(.gallery){background:#0c0d0f}
 @media (max-width:760px){
-  .visit{height:auto;display:grid;background:none}
-  .map{position:relative;height:360px;order:1}
-  .visit-card{position:relative;left:auto;top:auto;transform:none;width:auto;margin:0 18px 0;padding:28px 0 40px;border:0;background:none}
+  .ov-script{width:auto}
+  .ov-frames figcaption{font-size:7.5px;letter-spacing:.08em}
+  .gallery{left:18px;right:18px;width:auto;top:22px;bottom:auto;grid-template-columns:.8fr 1.2fr;gap:16px 14px;padding:0}
+  .gal-item figcaption{font-size:10px}
+  .gal-item figcaption span{font-size:9px;letter-spacing:.16em}
 }
+@media (prefers-reduced-motion:reduce){.scan{display:none}}

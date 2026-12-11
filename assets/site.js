@@ -163,38 +163,15 @@ window.vsiFigError=function(img){if(img.dataset.fallback){img.src=img.dataset.fa
   function overlay(k){
     otimers.forEach(clearTimeout); otimers=[];
     var sl=slides[k], q=sl.querySelector('.ov-q'), a=sl.querySelector('.ov-a');
-    if(q&&!still){var t2=type(q,q.dataset.t,500,38);type(a,a.dataset.t,t2+500,28);}
+    var fr=[].slice.call(sl.querySelectorAll('.ov-frames figure'));
+    fr.forEach(function(f){f.classList.toggle('lit',still);});
+    if(q&&!still){var t2=type(q,q.dataset.t,500,34);
+      fr.forEach(function(f,j){later(t2+300+j*650,function(){f.classList.add('lit');});});
+      type(a,a.dataset.t,t2+300+fr.length*650+200,26);}
     tokens(sl);
   }
   var rz=0; window.addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(function(){tokens(slides[i]);},200);});
   if(!still) b.classList.add('playing');
   var v=media(0); if(v&&!still) v.play().catch(function(){});
   schedule(); overlay(0);
-})();
-// Home: the lab on a quiet tilted map (MapLibre with OpenFreeMap's monochrome style), loaded when it comes into view
-(function(){
-  var el=document.getElementById('lab-map'); if(!el) return;
-  var lat=+el.dataset.lat, lng=+el.dataset.lng, V='4.7.1';
-  var dark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
-  function load(){
-    var css=document.createElement('link'); css.rel='stylesheet'; css.href='https://cdn.jsdelivr.net/npm/maplibre-gl@'+V+'/dist/maplibre-gl.css'; document.head.appendChild(css);
-    var js=document.createElement('script'); js.src='https://cdn.jsdelivr.net/npm/maplibre-gl@'+V+'/dist/maplibre-gl.js'; js.onload=draw; document.head.appendChild(js);
-  }
-  function draw(){
-    var wide=window.innerWidth>760;
-    var map=new maplibregl.Map({container:el,style:'https://tiles.openfreemap.org/styles/'+(dark?'dark':'positron'),
-      center:wide?[lng-0.0042,lat+0.0004]:[lng,lat],zoom:wide?16.1:15.6,pitch:52,bearing:-18,attributionControl:{compact:true},
-      cooperativeGestures:true,dragRotate:false,pitchWithRotate:false,touchPitch:false});
-    map.on('load',function(){
-      // buildings rise in 3D, in the map's own greys
-      try{map.addLayer({id:'vsi-3d',type:'fill-extrusion',source:'openmaptiles','source-layer':'building',minzoom:14,
-        paint:{'fill-extrusion-color':dark?'#2b2a27':'#e4e1db','fill-extrusion-height':['coalesce',['get','render_height'],10],
-          'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.92}});}catch(e){}
-      var pin=document.createElement('div'); pin.className='lab-pin'; pin.innerHTML='<b>VSI Lab</b><i></i><s></s>';
-      new maplibregl.Marker({element:pin,anchor:'bottom'}).setLngLat([lng,lat]).addTo(map);
-    });
-  }
-  if('IntersectionObserver' in window){
-    var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){io.disconnect();load();}},{rootMargin:'400px'}); io.observe(el);
-  } else load();
 })();

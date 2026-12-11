@@ -191,7 +191,15 @@ def page_home():
         bn = d.get('banner') or {}
         img, pos = bn.get('image', ''), bn.get('position', '50% 50%')
         src = f'assets/home/{e(img)}?v={ver("home/" + img)}' if img else ''
-        if bn.get('video'):
+        if bn.get('gallery'):
+            items = ''
+            for g in bn['gallery']:
+                imgs = g.get('images') or [g['image']]
+                pics = ''.join(f'<img src="assets/home/{e(x)}?v={ver("home/" + x)}" alt="" decoding="async" loading="lazy">' for x in imgs)
+                items += (f'<figure class="gal-item{" gal-row" if len(imgs) > 1 else ""}"><div class="gal-pics">{pics}<i class="scan" aria-hidden="true"></i></div>'
+                          f'<figcaption><span>{e(g["label"])}</span>{e(g.get("task", ""))}</figcaption></figure>')
+            media = f'<div class="gallery">{items}</div>'
+        elif bn.get('video'):
             media = (f'<video src="assets/home/{e(bn["video"])}?v={ver("home/" + bn["video"])}" poster="{src}" muted loop playsinline '
                      f'preload="{"auto" if n == 0 else "none"}" style="object-position:{e(pos)}"></video>')
         else:
@@ -202,8 +210,11 @@ def page_home():
         ov = ''
         sc = bn.get('script')
         if sc:
-            ov += (f'<div class="ov-script"><p class="ov-k">Query</p><p class="ov-q" data-t="{e(sc["query"])}">{e(sc["query"])}</p>'
-                   f'<p class="ov-k">Response</p><p class="ov-a" data-t="{e(sc["answer"])}">{e(sc["answer"])}</p></div>')
+            frames = ''.join(f'<figure><img src="assets/home/{e(f)}?v={ver("home/" + f)}" alt="" loading="lazy"><figcaption>{e(t)}</figcaption></figure>'
+                             for f, t in zip(sc.get('frames', []), sc.get('steps', [])))
+            ov += (f'<div class="ov-script"><p class="ov-k">Request</p><p class="ov-q" data-t="{e(sc["query"])}">{e(sc["query"])}</p>'
+                   + (f'<div class="ov-frames">{frames}</div>' if frames else '')
+                   + f'<p class="ov-k">Response</p><p class="ov-a" data-t="{e(sc["answer"])}">{e(sc["answer"])}</p></div>')
         if bn.get('tokens'):
             import json
             ov += (f'<canvas class="ov-tokens" data-poly="{e(json.dumps(bn["tokens"]))}" data-pos="{e(pos)}" aria-hidden="true"></canvas>'
@@ -225,21 +236,7 @@ def page_home():
             + f'<section class="lux-hero"><h1>{e(SITE["statement"])}</h1><span class="lux-rule" aria-hidden="true"></span>'
               f'<p class="lux-intro">{e(SITE["intro"].strip())}</p></section>'
             + f'<section class="lux-join"><p class="lux-num">Join the lab</p><p class="lux-join-t">{e(SITE["join"].strip())}</p>'
-              f'<p><a href="mailto:{e(SITE["email"])}">{e(SITE["email"])}</a></p></section>'
-            + visit())
-
-def visit():
-    """Where the lab is: a quiet tilted map of the campus (drawn in the browser by site.js) with the address beside it."""
-    m = SITE.get('map') or {}
-    if not m:
-        return ''
-    from urllib.parse import quote_plus
-    q = quote_plus(', '.join([SITE['address'][0], SITE['address'][-1]]))
-    lines = '<br>'.join(e(x) for x in SITE['address'])
-    return (f'<section class="visit" aria-label="Location"><div class="map" id="lab-map" data-lat="{m["lat"]}" data-lng="{m["lng"]}"></div>'
-            f'<div class="visit-card"><p class="lux-num">Visit</p><p class="visit-name">{e(m.get("building", ""))}</p>'
-            f'<p class="visit-addr">{lines}</p><p class="visit-uni">University of Arizona</p>'
-            f'<a class="visit-link" href="https://www.google.com/maps/search/?api=1&amp;query={q}" target="_blank" rel="noopener">Directions</a></div></section>')
+              f'<p><a href="mailto:{e(SITE["email"])}">{e(SITE["email"])}</a></p></section>')
 
 def page_research():
     out = [page_head('Research', 'Our work follows three connected directions. Each is listed below with related papers.')]

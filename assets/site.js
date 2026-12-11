@@ -134,8 +134,6 @@ window.vsiFigError=function(img){if(img.dataset.fallback){img.src=img.dataset.fa
         cells.push({x:c*cw,y:r*ch,keep:hit});
       }
       var pruned=cells.filter(function(q){return !q.keep;}).sort(function(){return Math.random()-.5;});
-      var total=cells.length, nb=slide.querySelector('.ov-n b'), tot=slide.querySelector('.ov-n > span');
-      tot.textContent=total;
       // a pruned patch fades back into the ground over a few frames rather than dropping out at once
       var t0=null, dur=2600, start=700;
       function frame(now){
@@ -146,7 +144,6 @@ window.vsiFigError=function(img){if(img.dataset.fallback){img.src=img.dataset.fa
         g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=1;g.beginPath();
         for(var c=0;c<=cols;c++){var x=Math.round(c*cw)+.5;g.moveTo(x,0);g.lineTo(x,H);}
         for(var r=0;r<=rows;r++){var y=Math.round(r*ch)+.5;g.moveTo(0,y);g.lineTo(W,y);} g.stroke();
-        nb.textContent=total-k;
         if(t<dur+600&&slide.classList.contains('on'))later(16,function(){requestAnimationFrame(frame);});
       }
       if(still){t0=-1e9;frame(0);return;}

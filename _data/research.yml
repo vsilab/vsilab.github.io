@@ -57,7 +57,7 @@ directions:
       note: Retinal photographs, OCT, and ultrasound, read by models built for clinical decisions
       gallery:
         - {image: med-fundus.jpg, label: Fundus photograph, task: Diabetic retinopathy grading}
-        - {image: med-oct.jpg, label: OCT B-scan, task: Retinal layer segmentation}
+        - {image: med-oct.jpg, label: OCT B-scan, task: Retinal layers segmented, right of the line}
         - {images: [med-us-1.png, med-us-2.png, med-us-3.png], label: Compression ultrasound, task: DVT screening with deferral}
     papers:
       - "SegSTRONG-C: Segmenting Surgical Tools Robustly On Non-adversarial Generated 'Corruptions', an EndoVis'24 Challenge"
@@ -76,7 +76,7 @@ directions:
     banner:
       image: banner-victory.jpg
       position: 50% 34%
-      note: Smaller models for the hardware at hand, by pruning image tokens and distilling large models into compact ones
+      note: Models that run on the hardware at hand, for example by pruning the image patches that carry nothing of the subject
       tokens:
         image: tokens-victory.jpg
         # outline of the statue, as fractions of the image's width and height; patches outside it are pruned

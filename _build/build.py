@@ -219,13 +219,10 @@ def page_home():
         if tk:
             import json
             ov += (f'<div class="ov-script ov-eff">'
-                   f'<div class="eff-row"><div class="tok-frame"><img src="assets/home/{e(tk["image"])}?v={ver("home/" + tk["image"])}" alt="" decoding="async" loading="lazy">'
+                   f'<div class="tok-frame"><img src="assets/home/{e(tk["image"])}?v={ver("home/" + tk["image"])}" alt="" decoding="async" loading="lazy">'
                    f'<canvas class="ov-tokens" data-poly="{e(json.dumps(tk["outline"]))}" aria-hidden="true"></canvas></div>'
-                   f'<div class="eff-text"><p class="ov-k">Token pruning</p><p class="eff-t">Patches that carry the subject stay; the rest are dropped before the model runs.</p>'
-                   f'<p class="ov-n"><b>0</b> of <span>0</span> tokens kept</p></div></div>'
-                   f'<div class="eff-row eff-distill"><div class="dist" aria-hidden="true"><i class="d-t"></i><i class="d-arrow"></i><i class="d-s"></i></div>'
-                   f'<div class="eff-text"><p class="ov-k">Distillation</p><p class="eff-t">A large teacher model trains a compact student that fits a real-time budget.</p></div></div>'
-                   f'</div>')
+                   f'<div class="eff-text"><p class="ov-k">Token pruning</p><p class="eff-t">The image is cut into patches. Those that carry '
+                   f'the statue are kept; the rest are dropped before the model runs.</p></div></div>')
         note = f'<p class="slide-note">{e(bn["note"])}</p>' if bn.get('note') else ''
         slides += (f'<div class="slide{" on" if n == 0 else ""}{" right" if bn.get("align") == "right" else ""}" role="group" aria-roledescription="slide" '
                    f'aria-label="{n + 1} of {len(ds)}"{hidden}>{media}{ov}'

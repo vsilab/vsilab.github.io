@@ -509,18 +509,11 @@ body{overflow-x:clip}
 .ov-script p.typing::after{content:"";display:inline-block;width:1px;height:1em;margin-left:3px;vertical-align:-.12em;background:#fff;animation:caret .9s steps(1) infinite}
 @keyframes caret{50%{opacity:0}}
 .ov-tokens{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.ov-count{position:absolute;left:max(32px,calc(50vw - 568px));top:16%;display:grid;gap:10px;text-align:left}
-.ov-n{font-size:20px;color:#fff;font-variant-numeric:tabular-nums lining-nums}
-.ov-n b{font-weight:400;font-size:34px;letter-spacing:-.01em}
 @media (max-width:760px){
   .ov-script{left:18px;right:18px;top:24px;width:auto;padding:16px 18px;gap:8px}
   .ov-script .ov-k+p{font-size:16px;margin-bottom:4px}
-  .ov-count{left:18px;top:24px}
-  .ov-n b{font-size:26px}
-  .slide-note{font-size:11.5px}
+      .slide-note{font-size:11.5px}
 }
-.slide.right .slide-cap{left:auto;right:max(32px,calc(50vw - 568px));justify-items:end;text-align:right}
-@media (max-width:760px){.slide.right .slide-cap{right:18px;left:18px}}
 
 /* banner: robot frames inside the request panel */
 .ov-script{width:min(420px,36vw)}
@@ -553,38 +546,40 @@ body{overflow-x:clip}
    the 17.5px body text instead of above it */
 .r-text .fig{width:min(100%,624px)}
 
-/* banner III: a panel beside the photograph, pruning above and distillation below */
-.ov-eff{gap:22px;width:min(440px,38vw);top:15%}
-.eff-row{display:grid;grid-template-columns:120px 1fr;gap:20px;align-items:center}
-.eff-text{display:grid;gap:8px}
-.eff-t{font-size:15px;line-height:1.45;color:rgba(255,255,255,.86)}
-.ov-eff .tok-frame{position:relative;width:120px;aspect-ratio:3/4}
-.ov-eff .tok-frame img{width:100%;height:100%;display:block;object-fit:cover;filter:grayscale(.3) saturate(.85)}
-.ov-eff .tok-frame canvas{position:absolute;inset:0;width:100%;height:100%}
-.ov-eff .ov-n{font:400 12px/1 var(--sans);letter-spacing:.04em;color:rgba(255,255,255,.72);font-variant-numeric:tabular-nums lining-nums}
-.ov-eff .ov-n b{font-weight:500;color:#fff}
-.eff-distill{padding-top:20px;border-top:1px solid rgba(255,255,255,.22)}
-.dist{position:relative;height:72px}
-.dist i{position:absolute;display:block}
-.d-t{left:0;top:8px;width:56px;height:56px;border:1px solid rgba(255,255,255,.8);background:repeating-linear-gradient(0deg,transparent 0 13px,rgba(255,255,255,.25) 13px 14px)}
-.d-s{right:4px;top:24px;width:24px;height:24px;border:1px solid #fff;background:rgba(255,255,255,.18)}
-.d-arrow{left:64px;right:34px;top:36px;height:1px;background:rgba(255,255,255,.6)}
-.d-arrow::after{content:"";position:absolute;right:0;top:-3px;width:6px;height:6px;border-top:1px solid rgba(255,255,255,.8);border-right:1px solid rgba(255,255,255,.8);transform:rotate(45deg)}
-.slide.on .d-s{animation:grow .9s ease 1.6s both}
-@keyframes grow{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
-@media (max-width:760px){
-  .ov-eff{top:20px;gap:14px}
-  .eff-row{grid-template-columns:84px 1fr;gap:14px}
-  .ov-eff .tok-frame{width:84px}
-  .eff-t{font-size:13.5px}
-  .dist{height:56px}.d-t{width:44px;height:44px}.d-s{top:16px}.d-arrow{left:50px;top:28px}
-}
-@media (prefers-reduced-motion:reduce){.slide.on .d-s{animation:none}}
+/* banner III: a darker photograph under a panel that shows token pruning */
 .ov-eff{background:rgba(10,12,16,.56)}
-.ov-eff .ov-n b{font-size:inherit}
 .slide:has(.ov-eff)>img{filter:grayscale(.45) saturate(.85) contrast(1.02) brightness(.62)}
 @media (max-width:760px){
   .ov-eff{left:18px;right:18px;width:auto;top:20px;padding:16px 18px}
-  .ov-eff .eff-distill{display:none}
-  .ov-eff .eff-t{font-size:13.5px}
+}
+
+/* ── Home banner type, one system: EB Garamond for every title and sentence; Inter only for the small
+   spaced capitals (numerals, labels, tabs, buttons), all at one size and spacing. */
+.slide-num,.ov-k,.btab-n,.btab-t,.slide-more,.ov-frames figcaption,.gal-item figcaption span{font-family:var(--sans);font-size:10.5px;font-weight:500;letter-spacing:.26em;text-transform:uppercase}
+.ov-frames figcaption{font-size:8.5px;letter-spacing:.16em}
+.slide-note{font:400 17px/1.5 var(--face);letter-spacing:0;color:rgba(255,255,255,.86);max-width:40ch;margin-top:0}
+.gal-item figcaption{font:400 15px/1.45 var(--face);letter-spacing:0;color:rgba(255,255,255,.72)}
+.gal-item figcaption span{margin-bottom:6px;color:#fff}
+.ov-script .ov-k+p{font-size:18px}
+.eff-t{font:400 16px/1.5 var(--face);color:rgba(255,255,255,.88)}
+/* pruning panel: picture beside a short explanation */
+.ov-eff{display:grid;grid-template-columns:132px 1fr;gap:24px;align-items:center;width:min(460px,38vw);top:16%}
+.ov-eff .tok-frame{position:relative;width:132px;aspect-ratio:3/4}
+.ov-eff .tok-frame img{width:100%;height:100%;display:block;object-fit:cover;filter:grayscale(.3) saturate(.85)}
+.ov-eff .tok-frame canvas{position:absolute;inset:0;width:100%;height:100%}
+.ov-eff .eff-text{display:grid;gap:10px}
+@media (max-width:760px){
+  .ov-eff{grid-template-columns:92px 1fr;gap:16px}
+  .ov-eff .tok-frame{width:92px}
+  .slide-note{font-size:15.5px}
+  .gal-item figcaption{font-size:13.5px}
+  .eff-t{font-size:14.5px}
+}
+/* tabs: the active one is marked by a steady line, without a moving progress bar */
+.banner.playing .btab.on i{width:100%;animation:none}
+.ov-script .ov-k+.eff-t{font-style:normal;font-size:16px;margin:0}
+.slide:has(.ov-frames)>img{filter:grayscale(.45) saturate(.85) contrast(1.02) brightness(.6)}
+@media (max-width:760px){
+  .ov-eff{left:18px;right:18px;width:auto;top:20px;padding:16px 18px;grid-template-columns:92px 1fr;gap:16px}
+  .ov-script .ov-k+.eff-t{font-size:14.5px}
 }

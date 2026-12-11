@@ -271,7 +271,9 @@ def page_home():
               f'<div class="btabs" role="group" aria-label="Choose a direction">{tabs}</div></section>')
     return (banner
             + f'<section class="lux-hero"><h1>{e(SITE["statement"])}</h1><span class="lux-rule" aria-hidden="true"></span>'
-              f'<p class="lux-intro">{e(SITE["intro"].strip())}</p></section>'
+              f'<p class="lux-intro">{e(SITE["intro"].strip())}</p>'
+              + (f'<p class="lux-partners"><span>In collaboration with</span>{"".join(f"<em>{e(x)}</em>" for x in SITE.get("partners", []))}</p>' if SITE.get('partners') else '')
+              + '</section>'
             + f'<section class="lux-join"><p class="lux-num">Join the lab</p><p class="lux-join-t">{e(SITE["join"].strip())}</p>'
               f'<p><a href="mailto:{e(SITE["email"])}">{e(SITE["email"])}</a></p></section>')
 

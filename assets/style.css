@@ -827,3 +827,18 @@ h1,h2,h3,.slide-title{text-wrap:balance}
 }
 @media (min-width:761px){.gal-round{grid-template-columns:150px 1fr;column-gap:22px}}
 @media (min-width:761px) and (max-width:1180px){.gal-round{grid-template-columns:110px 1fr}}
+
+/* type rendering */
+body{font-kerning:normal;font-variant-ligatures:common-ligatures;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+/* home: partners under the statement, one quiet line */
+.lux-partners{margin:18px 0 0;display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:6px 0;max-width:760px;font:400 15px/1.6 var(--face);color:var(--muted)}
+.lux-partners span{width:100%;text-align:center;font:500 10.5px var(--sans);letter-spacing:.26em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.lux-partners em{font-style:normal;color:var(--ink)}
+.lux-partners em+em::before{content:"·";margin:0 14px;color:var(--muted)}
+@media (max-width:760px){.lux-partners{font-size:14px}.lux-partners em+em::before{margin:0 9px}}
+/* slide II: fundus caption under the photograph, like the others */
+@media (min-width:761px){.gal-round{grid-template-columns:1fr;row-gap:12px}.gal-round .gal-pics{width:150px}}
+@media (min-width:761px) and (max-width:1180px){.gal-round .gal-pics{width:112px}}
+@media (min-width:761px){.gallery .gal-item.gal-round .gal-pics{width:150px}.gallery .gal-item.gal-round .gal-pics img{width:100%}}
+@media (min-width:761px) and (max-width:1180px){.gallery .gal-item.gal-round .gal-pics{width:112px}}
+@media (max-width:760px){.lux-partners em{width:100%;text-align:center}.lux-partners em+em::before{content:none}}

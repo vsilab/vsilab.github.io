@@ -164,3 +164,14 @@ window.vsiFigError=function(img){if(img.dataset.fallback){img.src=img.dataset.fa
   var v=media(0); if(v&&!still) v.play().catch(function(){});
   restartBar(); schedule(); overlay(0);
 })();
+
+// images that are still loading appear with a short fade instead of popping in
+(function(){
+  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  [].slice.call(document.querySelectorAll('main img')).forEach(function(im){
+    if(im.complete) return;
+    im.style.opacity='0'; im.style.transition='opacity .6s ease';
+    var on=function(){im.style.opacity='';};
+    im.addEventListener('load',on,{once:true}); im.addEventListener('error',on,{once:true});
+  });
+})();

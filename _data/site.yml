@@ -45,6 +45,9 @@ address:
 github: https://github.com/vsi-lab
 wiki: https://vsi-lab.github.io/wiki/
 
+# Partners named on the home page, under the opening statement
+partners: [Harvard Medical School, Mass Eye and Ear, Jeju National University Hospital, UA College of Medicine]
+
 # Short note shown under the opening statement on the home page
 join: >
   Prospective students and visiting scholars are welcome to email a CV and a short note on their interests.

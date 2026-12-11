@@ -541,7 +541,7 @@ body{overflow-x:clip}
 .gal-item:first-child img{border-radius:50%}
 .gal-item figcaption{font:400 11px/1.5 var(--sans);letter-spacing:.04em;color:rgba(255,255,255,.62)}
 .gal-item figcaption span{display:block;font-weight:500;letter-spacing:.24em;text-transform:uppercase;color:#fff;font-size:10px;margin-bottom:3px}
-.slide:has(.gallery),.slide:has(.tok){background:#0c0d0f}
+.slide:has(.gallery){background:#0c0d0f}
 @media (max-width:760px){
   .ov-script{width:auto}
   .ov-frames figcaption{font-size:7.5px;letter-spacing:.08em}
@@ -553,20 +553,38 @@ body{overflow-x:clip}
    the 17.5px body text instead of above it */
 .r-text .fig{width:min(100%,624px)}
 
-/* OCT: the traced layer boundaries draw across the scan, left to right */
-.gal-ov{position:absolute;inset:0;width:100%;height:100%;clip-path:inset(0 100% 0 0)}
-.slide.on .gal-ov{animation:trace 2.6s cubic-bezier(.4,0,.2,1) .9s forwards}
-@keyframes trace{to{clip-path:inset(0 0 0 0)}}
-/* token pruning: a framed photograph with a fine patch grid; pruned patches fade into the ground */
-.tok{position:absolute;top:0;bottom:0;right:max(32px,calc(50vw - 568px));display:grid;align-content:center;justify-items:start;gap:16px;padding-bottom:70px}
-.tok-frame{position:relative;height:min(52vh,470px);aspect-ratio:3/4}
-.tok-frame img{width:100%;height:100%;display:block;filter:grayscale(.45) saturate(.85) brightness(.92)}
-.tok-frame canvas{position:absolute;inset:0;width:100%;height:100%}
-.tok-cap{display:flex;align-items:baseline;gap:16px}
-.tok .ov-n{font-size:14px;color:rgba(255,255,255,.8);font-variant-numeric:tabular-nums lining-nums}
-.tok .ov-n b{font-weight:400;font-size:22px;color:#fff}
+/* banner III: a panel beside the photograph, pruning above and distillation below */
+.ov-eff{gap:22px;width:min(440px,38vw);top:15%}
+.eff-row{display:grid;grid-template-columns:120px 1fr;gap:20px;align-items:center}
+.eff-text{display:grid;gap:8px}
+.eff-t{font-size:15px;line-height:1.45;color:rgba(255,255,255,.86)}
+.ov-eff .tok-frame{position:relative;width:120px;aspect-ratio:3/4}
+.ov-eff .tok-frame img{width:100%;height:100%;display:block;object-fit:cover;filter:grayscale(.3) saturate(.85)}
+.ov-eff .tok-frame canvas{position:absolute;inset:0;width:100%;height:100%}
+.ov-eff .ov-n{font:400 12px/1 var(--sans);letter-spacing:.04em;color:rgba(255,255,255,.72);font-variant-numeric:tabular-nums lining-nums}
+.ov-eff .ov-n b{font-weight:500;color:#fff}
+.eff-distill{padding-top:20px;border-top:1px solid rgba(255,255,255,.22)}
+.dist{position:relative;height:72px}
+.dist i{position:absolute;display:block}
+.d-t{left:0;top:8px;width:56px;height:56px;border:1px solid rgba(255,255,255,.8);background:repeating-linear-gradient(0deg,transparent 0 13px,rgba(255,255,255,.25) 13px 14px)}
+.d-s{right:4px;top:24px;width:24px;height:24px;border:1px solid #fff;background:rgba(255,255,255,.18)}
+.d-arrow{left:64px;right:34px;top:36px;height:1px;background:rgba(255,255,255,.6)}
+.d-arrow::after{content:"";position:absolute;right:0;top:-3px;width:6px;height:6px;border-top:1px solid rgba(255,255,255,.8);border-right:1px solid rgba(255,255,255,.8);transform:rotate(45deg)}
+.slide.on .d-s{animation:grow .9s ease 1.6s both}
+@keyframes grow{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
 @media (max-width:760px){
-  .tok{left:18px;right:18px;top:22px;bottom:auto;padding:0;justify-items:center}
-  .tok-frame{height:min(34vh,300px)}
+  .ov-eff{top:20px;gap:14px}
+  .eff-row{grid-template-columns:84px 1fr;gap:14px}
+  .ov-eff .tok-frame{width:84px}
+  .eff-t{font-size:13.5px}
+  .dist{height:56px}.d-t{width:44px;height:44px}.d-s{top:16px}.d-arrow{left:50px;top:28px}
 }
-@media (prefers-reduced-motion:reduce){.gal-ov{clip-path:none}.slide.on .gal-ov{animation:none}}
+@media (prefers-reduced-motion:reduce){.slide.on .d-s{animation:none}}
+.ov-eff{background:rgba(10,12,16,.56)}
+.ov-eff .ov-n b{font-size:inherit}
+.slide:has(.ov-eff)>img{filter:grayscale(.45) saturate(.85) contrast(1.02) brightness(.62)}
+@media (max-width:760px){
+  .ov-eff{left:18px;right:18px;width:auto;top:20px;padding:16px 18px}
+  .ov-eff .eff-distill{display:none}
+  .ov-eff .eff-t{font-size:13.5px}
+}

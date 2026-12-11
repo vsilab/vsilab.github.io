@@ -9,7 +9,8 @@
 #          assets/home/) to play a muted loop instead of the image; the image is then its poster frame.
 #          note: one line under the title. script: a request and answer typed over the image, with frames.
 #          gallery: images set side by side on a dark ground instead of one photograph.
-#          tokens: an image and an outline; patches outside the outline are shown being pruned.
+#          tokens: an image and an outline; patches outside the outline are shown being pruned, in a panel beside
+#          a teacher-to-student distillation sketch.
 # papers:  two or three related papers, copied exactly from the titles in
 #          publications.yml, in the order to show them. Venue and year are added automatically.
 #
@@ -56,7 +57,7 @@ directions:
       note: Retinal photographs, OCT, and ultrasound, read by models built for clinical decisions
       gallery:
         - {image: med-fundus.jpg, label: Fundus photograph, task: Diabetic retinopathy grading}
-        - {image: med-oct.jpg, overlay: med-oct-layers.svg, label: OCT B-scan, task: Retinal layer segmentation (illustration)}
+        - {image: med-oct.jpg, label: OCT B-scan, task: Retinal layer segmentation}
         - {images: [med-us-1.png, med-us-2.png, med-us-3.png], label: Compression ultrasound, task: DVT screening with deferral}
     papers:
       - "SegSTRONG-C: Segmenting Surgical Tools Robustly On Non-adversarial Generated 'Corruptions', an EndoVis'24 Challenge"
@@ -73,7 +74,9 @@ directions:
     figure: overview-reliable.svg
     short: Reliable and Efficient AI
     banner:
-      note: Token pruning keeps the image patches that carry the subject and drops the rest
+      image: banner-victory.jpg
+      position: 50% 34%
+      note: Smaller models for the hardware at hand, by pruning image tokens and distilling large models into compact ones
       tokens:
         image: tokens-victory.jpg
         # outline of the statue, as fractions of the image's width and height; patches outside it are pruned

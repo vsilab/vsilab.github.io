@@ -9,7 +9,7 @@
 #          assets/home/) to play a muted loop instead of the image; the image is then its poster frame.
 #          note: one line under the title. script: a request and answer typed over the image, with frames.
 #          gallery: images set side by side on a dark ground instead of one photograph.
-#          tokens: an image and its patch mask (token pruning), with knowledge distillation (softmax temperature) below
+#          tokens: an image and its patch ranks (token pruning in stages), with knowledge distillation (softmax temperature) below
 # papers:  two or three related papers, copied exactly from the titles in
 #          publications.yml, in the order to show them. Venue and year are added automatically.
 #
@@ -77,8 +77,8 @@ directions:
       note: Smaller, steadier models for the hardware at hand
       tokens:
         image: tokens-victory.webp
-        # 12 x 16 patches, row by row: 1 = kept, 0 = pruned; kept are the 40% with the most local detail
-        keep: '000000000000000000000000000000111000001111000100001101111100001111100000001110000000001111000000001111100000001111100000001111000000001111000000111111000000111111111110011111111110111000000010'
+        # 12 x 16 patches, row by row: each patch's rank by local detail (0 = most important), standing in for its attention score
+        rank: [112,160,77,98,94,159,122,182,181,187,162,169,113,189,79,99,93,148,163,135,154,191,177,156,190,173,87,100,97,101,42,28,16,91,127,188,109,103,72,19,11,35,84,95,86,32,119,118,161,152,12,8,92,73,31,33,46,67,134,124,131,144,44,47,50,26,36,125,110,128,116,130,139,149,52,14,3,90,123,137,170,151,106,104,157,136,4,2,24,18,96,178,174,150,140,143,117,132,10,17,56,57,51,180,153,164,111,102,167,155,13,5,38,27,62,176,165,183,145,168,184,147,25,30,20,53,146,141,171,142,126,121,186,138,29,1,6,15,175,172,158,166,115,108,48,41,23,9,0,7,81,105,120,129,107,114,64,60,59,69,71,61,49,45,43,40,22,133,78,75,70,63,74,66,65,68,58,55,37,179,39,34,21,76,88,80,83,85,89,82,54,185]
     papers:
       - "Efficient Hyperspectral Image Classification Using Discrete Cosine Transform on Limited-Resource Systems"
       - "BCG-Former: Toward Pareto-Efficient Hyperspectral Image Classification via Band-Contextual Gating"

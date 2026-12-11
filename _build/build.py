@@ -248,9 +248,9 @@ def page_home():
             import json
             ov += (f'<div class="ov-script ov-eff">'
                    f'<div class="eff-sec eff-prune"><div class="tok-frame"><img src="assets/home/{e(tk["image"])}?v={ver("home/" + tk["image"])}" alt="" decoding="async" loading="lazy">'
-                   f'<div class="tok-grid" aria-hidden="true">{"".join("<i></i>" if c == "1" else "<i class=\"p\"></i>" for c in tk["keep"])}</div></div>'
-                   f'<div class="eff-txt"><p class="ov-k">Token pruning</p>'
-                   f'<p class="eff-m">Patches that carry little of the subject, here the wall, are dropped early; later layers run on the rest.</p></div></div>'
+                   f'<div class="tok-grid" aria-hidden="true">{"".join(f"<i data-r=\"{r}\"></i>" for r in tk["rank"])}</div></div>'
+                   f'<div class="eff-txt"><p class="ov-k">Token pruning</p><div class="tok-stage" aria-hidden="true"><span>Layers 1–3</span><span>4–6</span><span>7–9</span><span>10–12</span></div>'
+                   f'<p class="eff-m">At a few layers, the least important patches are dropped, a share at a time; the deeper layers run on what remains.</p></div></div>'
                    f'<div class="eff-sec kd"><p class="ov-k">Knowledge distillation</p>'
                    f'<p class="kd-eq"><span class="kd-f"><i>p</i><sub><i>i</i></sub>(<i>T</i>) = exp(<i>z</i><sub><i>i</i></sub>/<i>T</i>)\u2009/\u2009Σ<sub><i>j</i></sub>\u2009exp(<i>z</i><sub><i>j</i></sub>/<i>T</i>)</span>'
                    f'<span class="kd-T"><i>T</i> = <span class="kd-tv">1.0</span></span></p>'

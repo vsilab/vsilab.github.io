@@ -845,3 +845,12 @@ body{font-kerning:normal;font-variant-ligatures:common-ligatures;text-rendering:
 @media (min-width:761px){.gallery .gal-item.gal-round .gal-pics{width:190px}}
 @media (min-width:761px) and (max-width:1180px){.gallery .gal-item.gal-round .gal-pics{width:140px}}
 @media (min-width:1181px) and (max-width:1360px){.gallery .gal-item.gal-round .gal-pics{width:165px}}
+
+/* pruning in stages */
+.tok-grid i{transition:background-color .7s ease}
+.tok-grid i.p{opacity:1;background:rgba(12,13,15,.82)}
+.tok-grid i:not(.p){background:transparent}
+.tok-stage{display:flex;gap:10px;margin:0;font:500 9.5px var(--sans);letter-spacing:.12em;color:rgba(255,255,255,.35)}
+.tok-stage span{transition:color .4s}
+.tok-stage span.on{color:#fff}
+@media (max-width:760px){.tok-stage{font-size:8.5px;gap:6px}}

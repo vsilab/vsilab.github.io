@@ -99,7 +99,7 @@ window.vsiFigError=function(img){if(img.dataset.fallback){img.src=img.dataset.fa
     restartBar(); schedule(); overlay(i);
   }
   function schedule(){clearTimeout(t); if(hold) return; t=setTimeout(function(){go(i+1);},dwellFor(i));}
-  function dwellFor(k){var sl=slides[k];return sl.querySelector('.ov-q')?10500:sl.querySelector('.ov-eff')?9000:sl.querySelector('.oct-svg')?10000:8000;}
+  function dwellFor(k){var sl=slides[k];return sl.querySelector('.ov-q')?10500:sl.querySelector('.ov-eff')?11500:sl.querySelector('.oct-svg')?10000:8000;}
   tabs.forEach(function(x,k){x.addEventListener('click',function(){go(k);});});
   b.querySelector('.b-prev').addEventListener('click',function(){go(i-1);});
   b.querySelector('.b-next').addEventListener('click',function(){go(i+1);});
@@ -131,7 +131,7 @@ window.vsiFigError=function(img){if(img.dataset.fallback){img.src=img.dataset.fa
       bs.forEach(function(b,j){b.firstChild.style.height=(100*ex[j]/s/.9).toFixed(1)+'%';});
       if(tv)tv.textContent=T.toFixed(1);}
     set(still?4:1); if(still) return;
-    var t0=null,start=2600,dur=3600;
+    var t0=null,start=5800,dur=3000;
     function f(now){if(t0===null)t0=now;var u=Math.max(0,Math.min(1,(now-t0-start)/dur));u=u*u*(3-2*u);set(1+3*u);
       if(u<1&&sl.classList.contains('on'))requestAnimationFrame(f);}
     requestAnimationFrame(f);
@@ -145,8 +145,16 @@ window.vsiFigError=function(img){if(img.dataset.fallback){img.src=img.dataset.fa
       fr.forEach(function(f,j){later(t2+300+j*650,function(){f.classList.add('lit');});});
       type(a,a.dataset.t,t2+300+fr.length*650+200,26);}
     distill(sl); octLayers(sl);
+    // token pruning in stages, as in EViT-style models: after layers 3, 6 and 9 only the top 70% of the remaining patches go on
     var tg=sl.querySelector('.tok-grid');
-    if(tg){tg.classList.toggle('on',still);if(!still)later(900,function(){tg.classList.add('on');});}
+    if(tg){
+      var cells=[].slice.call(tg.children), st=[].slice.call(sl.querySelectorAll('.tok-stage span')), keep=[1,.7,.49,.34];
+      var stage=function(k){var lim=Math.round(cells.length*keep[k]);
+        cells.forEach(function(c){c.classList.toggle('p',+c.dataset.r>=lim);});
+        st.forEach(function(s,j){s.classList.toggle('on',j===k);});};
+      stage(still?3:0);
+      if(!still) for(var k=1;k<4;k++)(function(k){later(900+k*1500,function(){stage(k);});})(k);
+    }
   }
   // OCT: each annotated retinal layer is swept in over the scan in turn, and its name lights below
   function octLayers(sl){

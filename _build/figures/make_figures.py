@@ -141,6 +141,9 @@ def real_fundus(n=600, vessel_half=False):
     With vessel_half=True the right half shows a Frangi vesselness map computed from the photo."""
     from skimage import data, transform, filters, exposure
     img = transform.resize(data.retina(), (n, n), anti_aliasing=True)
+    # muted to sit with the rest of the palette, as on the home banner (the raw photograph is saturated red)
+    lum = img[..., :3] @ np.array([0.299, 0.587, 0.114])
+    img = np.clip(lum[..., None] + 0.42 * (img[..., :3] - lum[..., None]), 0, 1)
     yy, xx = np.mgrid[-1:1:n * 1j, -1:1:n * 1j]
     r = np.hypot(xx, yy)
     fov = r < 0.93

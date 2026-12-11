@@ -28,7 +28,7 @@ html{scroll-behavior:smooth;scroll-padding-top:90px;-webkit-text-size-adjust:100
 body{margin:0;background:var(--paper);color:var(--ink);font:400 var(--fs-4)/1.6 var(--face);
   -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-variant-numeric:lining-nums}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--paper)}
-img{max-width:100%;display:block}
+img{max-width:100%;height:auto;display:block}
 h1,h2,h3,p{margin:0}
 h1,h2,h3{font-weight:400;text-wrap:balance}
 ul,ol{list-style:none;margin:0;padding:0}
@@ -506,7 +506,8 @@ body{overflow-x:clip}
   padding:26px 28px;border:1px solid rgba(255,255,255,.35);background:rgba(10,12,16,.38);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .ov-script .ov-k+p{font-size:19px;line-height:1.4;font-style:italic;color:#fff;min-height:1.4em;margin-bottom:8px}
 .ov-script .ov-a{font-style:normal}
-.ov-script p.typing::after{content:"";display:inline-block;width:1px;height:1em;margin-left:3px;vertical-align:-.12em;background:#fff;animation:caret .9s steps(1) infinite}
+.ov-script p .tg{visibility:hidden}
+.ov-script p.typing .tw::after{content:"";display:inline-block;width:1px;height:1em;margin-left:3px;vertical-align:-.12em;background:#fff;animation:caret .9s steps(1) infinite}
 @keyframes caret{50%{opacity:0}}
 .ov-tokens{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 @media (max-width:760px){
@@ -583,3 +584,22 @@ body{overflow-x:clip}
   .ov-eff{left:18px;right:18px;width:auto;top:20px;padding:16px 18px;grid-template-columns:92px 1fr;gap:16px}
   .ov-script .ov-k+.eff-t{font-size:14.5px}
 }
+
+/* inner pages: the page title, its line and its tabs or filters centred under the centred masthead */
+.page-head{justify-items:center;text-align:center;padding-left:0;padding-block:84px 60px}
+.page-head>p{margin-inline:auto}
+.page-head .subtabs{justify-content:center}
+.page-head .filters,.page-head .chips{justify-content:center}
+@media (max-width:760px){.page-head{padding-block:48px 36px}.page-head .chips{justify-content:flex-start}.page-head .filters{width:100%}}
+/* banner below full desktop width: keep the title clear of the panel or gallery on the right, and drop the side
+   arrows where there is no margin for them (the tabs still move between slides) */
+@media (max-width:1360px){.b-arrow{display:none}}
+@media (min-width:761px) and (max-width:1180px){
+  .slide-cap{max-width:40vw}
+  .slide-title{font-size:clamp(28px,3.2vw,38px)}
+  .gallery{width:50vw;gap:24px 20px}
+  .ov-script{width:min(400px,44vw)}
+}
+
+.ov-script p.typing .tw::after{position:absolute;margin-left:2px}
+.ov-script p .tw{position:relative}

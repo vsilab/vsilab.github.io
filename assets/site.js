@@ -113,10 +113,12 @@ window.vsiFigError=function(img){if(img.dataset.fallback){img.src=img.dataset.fa
   // overlays: a typed question and answer; image patches pruned to those that carry the subject
   var otimers=[];
   function later(ms,fn){otimers.push(setTimeout(fn,ms));}
+  // the full sentence is laid out from the start (unseen) so the panel keeps its final size while the text appears
   function type(el,text,at,speed){
-    el.textContent='';
+    el.innerHTML='<span class="tw"></span><span class="tg"></span>';
+    var tw=el.firstChild, tg=el.lastChild; tg.textContent=text;
     later(at,function(){el.classList.add('typing');});
-    for(var c=1;c<=text.length;c++)(function(c){later(at+c*speed,function(){el.textContent=text.slice(0,c);if(c===text.length)el.classList.remove('typing');});})(c);
+    for(var c=1;c<=text.length;c++)(function(c){later(at+c*speed,function(){tw.textContent=text.slice(0,c);tg.textContent=text.slice(c);if(c===text.length)el.classList.remove('typing');});})(c);
     return at+text.length*speed;
   }
   function inside(px,py,poly){var r=false;for(var a=0,z=poly.length-1;a<poly.length;z=a++){var xa=poly[a][0],ya=poly[a][1],xz=poly[z][0],yz=poly[z][1];

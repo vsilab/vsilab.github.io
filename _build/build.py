@@ -1,3 +1,4 @@
+import re
 #!/usr/bin/env python3
 """Builds the VSI Lab website from the YAML files in _data/ into _site/.
 
@@ -371,7 +372,36 @@ def build_site(in_place=False):
 <script src="assets/site.js?v={ver('site.js')}"></script></body></html>
 '''
         with open(os.path.join(OUT, 'index.html' if key == 'index' else key + '.html'), 'w', encoding='utf-8') as f:
-            f.write(doc)
+            f.write(sized(doc))
+
+def _img_size(path):
+    """Pixel size of a local JPEG or PNG, read from its header (no imaging library in CI)."""
+    import struct
+    try:
+        with open(path, 'rb') as f: d = f.read(1 << 16)
+    except OSError: return None
+    m = re.search(rb'viewBox="0 0 ([\d.]+) ([\d.]+)"', d[:4000]) if path.endswith('.svg') else None
+    if m: return round(float(m.group(1))), round(float(m.group(2)))
+    if d[:8] == b'\x89PNG\r\n\x1a\n': return struct.unpack('>II', d[16:24])
+    if d[:2] == b'\xff\xd8':
+        i = 2
+        while i < len(d) - 9:
+            if d[i] != 0xFF: i += 1; continue
+            m = d[i + 1]
+            if m in (0xC0, 0xC1, 0xC2):
+                h, w = struct.unpack('>HH', d[i + 5:i + 9]); return w, h
+            i += 2 + struct.unpack('>H', d[i + 2:i + 4])[0]
+    return None
+
+def sized(html):
+    """Give every local <img> its width and height so the page does not move as images arrive."""
+    def add(m):
+        tag = m.group(0)
+        if ' width=' in tag: return tag
+        src = re.search(r'src="([^"?]+)', tag)
+        wh = src and _img_size(os.path.join(ROOT, src.group(1)))
+        return tag if not wh else tag.replace('<img ', f'<img width="{wh[0]}" height="{wh[1]}" ', 1)
+    return re.sub(r'<img [^>]*>', add, html)
 
 def build_preview(path):
     global MODE

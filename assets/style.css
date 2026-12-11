@@ -554,3 +554,6 @@ body{overflow-x:clip}
   .gal-item figcaption span{font-size:9px;letter-spacing:.16em}
 }
 @media (prefers-reduced-motion:reduce){.scan{display:none}}
+/* Research figures at about their drawn size, so the type inside them (16 and 13.5 units) sits just under
+   the 17.5px body text instead of above it */
+.r-text .fig{width:min(100%,624px)}

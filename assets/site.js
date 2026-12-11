@@ -99,7 +99,7 @@ window.vsiFigError=function(img){if(img.dataset.fallback){img.src=img.dataset.fa
     restartBar(); schedule(); overlay(i);
   }
   function schedule(){clearTimeout(t); if(hold) return; t=setTimeout(function(){go(i+1);},dwellFor(i));}
-  function dwellFor(k){var sl=slides[k];return sl.querySelector('.ov-q')?10500:sl.querySelector('.ov-eff')?9000:sl.querySelector('.oct-svg')?9000:8000;}
+  function dwellFor(k){var sl=slides[k];return sl.querySelector('.ov-q')?10500:sl.querySelector('.ov-eff')?9000:sl.querySelector('.oct-svg')?10000:8000;}
   tabs.forEach(function(x,k){x.addEventListener('click',function(){go(k);});});
   b.querySelector('.b-prev').addEventListener('click',function(){go(i-1);});
   b.querySelector('.b-next').addEventListener('click',function(){go(i+1);});
@@ -152,9 +152,13 @@ window.vsiFigError=function(img){if(img.dataset.fallback){img.src=img.dataset.fa
   function octLayers(sl){
     var ls=[].slice.call(sl.querySelectorAll('.oct-l')), ks=[].slice.call(sl.querySelectorAll('.oct-key span'));
     if(!ls.length) return;
-    ls.concat(ks).forEach(function(x){x.classList.toggle('lit',still);});
+    ls.concat(ks).forEach(function(x){x.classList.remove('lit');});
+    if(still){if(ls[0])ls[0].classList.add('lit');if(ks[0])ks[0].classList.add('lit');}
     if(still) return;
-    ls.forEach(function(l,j){later(700+j*850,function(){l.classList.add('lit');if(ks[j])ks[j].classList.add('lit');});});
+    // one layer at a time: each is shown alone, then gives way to the next
+    ls.forEach(function(l,j){later(600+j*1100,function(){
+      ls.concat(ks).forEach(function(x){x.classList.remove('lit');});
+      l.classList.add('lit');if(ks[j])ks[j].classList.add('lit');});});
   }
   if(!still) b.classList.add('playing');
   var v=media(0); if(v&&!still) v.play().catch(function(){});

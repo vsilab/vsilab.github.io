@@ -541,11 +541,7 @@ body{overflow-x:clip}
 .gal-item:first-child img{border-radius:50%}
 .gal-item figcaption{font:400 11px/1.5 var(--sans);letter-spacing:.04em;color:rgba(255,255,255,.62)}
 .gal-item figcaption span{display:block;font-weight:500;letter-spacing:.24em;text-transform:uppercase;color:#fff;font-size:10px;margin-bottom:3px}
-.scan{position:absolute;top:0;bottom:0;width:1px;left:0;background:rgba(255,255,255,.75);opacity:0}
-.slide.on .gal-item:not(:first-child) .scan{animation:scan 3.2s ease-in-out infinite;opacity:1}
-.slide.on .gal-row .scan{animation-delay:1.1s}
-@keyframes scan{0%{left:0}50%{left:100%}100%{left:0}}
-.slide:has(.gallery){background:#0c0d0f}
+.slide:has(.gallery),.slide:has(.tok){background:#0c0d0f}
 @media (max-width:760px){
   .ov-script{width:auto}
   .ov-frames figcaption{font-size:7.5px;letter-spacing:.08em}
@@ -553,7 +549,24 @@ body{overflow-x:clip}
   .gal-item figcaption{font-size:10px}
   .gal-item figcaption span{font-size:9px;letter-spacing:.16em}
 }
-@media (prefers-reduced-motion:reduce){.scan{display:none}}
 /* Research figures at about their drawn size, so the type inside them (16 and 13.5 units) sits just under
    the 17.5px body text instead of above it */
 .r-text .fig{width:min(100%,624px)}
+
+/* OCT: the traced layer boundaries draw across the scan, left to right */
+.gal-ov{position:absolute;inset:0;width:100%;height:100%;clip-path:inset(0 100% 0 0)}
+.slide.on .gal-ov{animation:trace 2.6s cubic-bezier(.4,0,.2,1) .9s forwards}
+@keyframes trace{to{clip-path:inset(0 0 0 0)}}
+/* token pruning: a framed photograph with a fine patch grid; pruned patches fade into the ground */
+.tok{position:absolute;top:0;bottom:0;right:max(32px,calc(50vw - 568px));display:grid;align-content:center;justify-items:start;gap:16px;padding-bottom:70px}
+.tok-frame{position:relative;height:min(52vh,470px);aspect-ratio:3/4}
+.tok-frame img{width:100%;height:100%;display:block;filter:grayscale(.45) saturate(.85) brightness(.92)}
+.tok-frame canvas{position:absolute;inset:0;width:100%;height:100%}
+.tok-cap{display:flex;align-items:baseline;gap:16px}
+.tok .ov-n{font-size:14px;color:rgba(255,255,255,.8);font-variant-numeric:tabular-nums lining-nums}
+.tok .ov-n b{font-weight:400;font-size:22px;color:#fff}
+@media (max-width:760px){
+  .tok{left:18px;right:18px;top:22px;bottom:auto;padding:0;justify-items:center}
+  .tok-frame{height:min(34vh,300px)}
+}
+@media (prefers-reduced-motion:reduce){.gal-ov{clip-path:none}.slide.on .gal-ov{animation:none}}

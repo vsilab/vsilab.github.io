@@ -196,7 +196,9 @@ def page_home():
             for g in bn['gallery']:
                 imgs = g.get('images') or [g['image']]
                 pics = ''.join(f'<img src="assets/home/{e(x)}?v={ver("home/" + x)}" alt="" decoding="async" loading="lazy">' for x in imgs)
-                items += (f'<figure class="gal-item{" gal-row" if len(imgs) > 1 else ""}"><div class="gal-pics">{pics}<i class="scan" aria-hidden="true"></i></div>'
+                if g.get('overlay'):
+                    pics += f'<img class="gal-ov" src="assets/home/{e(g["overlay"])}?v={ver("home/" + g["overlay"])}" alt="" aria-hidden="true">'
+                items += (f'<figure class="gal-item{" gal-row" if len(imgs) > 1 else ""}"><div class="gal-pics">{pics}</div>'
                           f'<figcaption><span>{e(g["label"])}</span>{e(g.get("task", ""))}</figcaption></figure>')
             media = f'<div class="gallery">{items}</div>'
         elif bn.get('video'):
@@ -215,10 +217,12 @@ def page_home():
             ov += (f'<div class="ov-script"><p class="ov-k">Request</p><p class="ov-q" data-t="{e(sc["query"])}">{e(sc["query"])}</p>'
                    + (f'<div class="ov-frames">{frames}</div>' if frames else '')
                    + f'<p class="ov-k">Response</p><p class="ov-a" data-t="{e(sc["answer"])}">{e(sc["answer"])}</p></div>')
-        if bn.get('tokens'):
+        tk = bn.get('tokens')
+        if tk:
             import json
-            ov += (f'<canvas class="ov-tokens" data-poly="{e(json.dumps(bn["tokens"]))}" data-pos="{e(pos)}" aria-hidden="true"></canvas>'
-                   f'<div class="ov-count"><p class="ov-k">Image tokens</p><p class="ov-n"><b>0</b> of <span>0</span> kept</p></div>')
+            media = (f'<div class="tok"><div class="tok-frame"><img src="assets/home/{e(tk["image"])}?v={ver("home/" + tk["image"])}" alt="" decoding="async" loading="lazy">'
+                     f'<canvas class="ov-tokens" data-poly="{e(json.dumps(tk["outline"]))}" aria-hidden="true"></canvas></div>'
+                     f'<p class="tok-cap"><span class="ov-k">Image tokens</span><span class="ov-n"><b>0</b> of <span>0</span> kept</span></p></div>')
         note = f'<p class="slide-note">{e(bn["note"])}</p>' if bn.get('note') else ''
         slides += (f'<div class="slide{" on" if n == 0 else ""}{" right" if bn.get("align") == "right" else ""}" role="group" aria-roledescription="slide" '
                    f'aria-label="{n + 1} of {len(ds)}"{hidden}>{media}{ov}'

@@ -842,3 +842,6 @@ body{font-kerning:normal;font-variant-ligatures:common-ligatures;text-rendering:
 @media (min-width:761px){.gallery .gal-item.gal-round .gal-pics{width:150px}.gallery .gal-item.gal-round .gal-pics img{width:100%}}
 @media (min-width:761px) and (max-width:1180px){.gallery .gal-item.gal-round .gal-pics{width:112px}}
 @media (max-width:760px){.lux-partners em{width:100%;text-align:center}.lux-partners em+em::before{content:none}}
+@media (min-width:761px){.gallery .gal-item.gal-round .gal-pics{width:190px}}
+@media (min-width:761px) and (max-width:1180px){.gallery .gal-item.gal-round .gal-pics{width:140px}}
+@media (min-width:1181px) and (max-width:1360px){.gallery .gal-item.gal-round .gal-pics{width:165px}}

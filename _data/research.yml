@@ -3,6 +3,7 @@
 #
 # figure:  overview illustration shown on the Research page (file in assets/figures/).
 #          The three overview figures are drawn by _build/figures/make_figures.py.
+# short:   a shorter name for the tab under the home page banner.
 # banner:  the home page's full-width banner slide for this direction: image (file in assets/home/) and
 #          position (which part of the image stays in view, as 'x% y%'). Add video: file.mp4 (in
 #          assets/home/) to play a muted loop instead of the image; the image is then its poster frame.
@@ -22,6 +23,7 @@ directions:
       - Human-centered perception and decision support
       - Vision-language models for robot perception under partial observability
     figure: overview-multimodal.svg
+    short: Multimodal Perception
     banner: {image: banner-thinker.jpg, position: 50% 36%}
     figure_alt: One garden scene in four modalities (a photo of a statue among clipped yews, video frames panning across the garden, the waveform of birdsong there, and a question about the scene); compression ultrasound (DVT) and ocular B-scan views above a model-confidence scale, where cases below a reliability threshold are deferred to expert review and the rest are accepted as pre-labels; and a real robot that removes a cover, looks again, and grasps the target
     papers:
@@ -39,7 +41,8 @@ directions:
       - Graph learning on brain connectivity
       - 3D scene reconstruction and mapping for indoor robot navigation
     figure: overview-medical.svg
-    banner: {image: banner-retina.jpg, position: 50% 50%}
+    short: Image, Video, and 3D Scenes
+    banner: {image: banner-garden.jpg, position: 50% 40%}
     figure_alt: A fundus photograph with the five-level diabetic retinopathy severity scale, retinal layers in OCT, brain regions on an MNI template linked as a graph with the matching connectivity matrix, human pose keypoints across video frames, an endoscope camera trajectory, and a robot camera frame with the 3D Gaussian map built from the robot's video
     papers:
       - "SegSTRONG-C: Segmenting Surgical Tools Robustly On Non-adversarial Generated 'Corruptions', an EndoVis'24 Challenge"
@@ -54,6 +57,7 @@ directions:
       - Knowledge distillation and compact models for resource-constrained deployment
       - Efficient adaptation of foundation models, with simulation and synthetic data
     figure: overview-reliable.svg
+    short: Reliable and Efficient AI
     banner: {image: banner-victory.jpg, position: 50% 34%}
     figure_alt: Two routes to compact models (a multi-head attention teacher distilled into a single-head student that fits a real-time budget, and pruning background tokens of a photograph of a statue so the model processes fewer tokens); a model that adapts on unlabeled images taken in clear, foggy, and rainy weather; and a shift in feature space between training and deployment data
     papers:

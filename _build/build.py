@@ -37,10 +37,21 @@ ALUMNI_GROUPS = [('phd', 'Ph.D.'), ('ms', 'M.S.'), ('undergrad', 'Undergraduate'
 MODE = 'site'
 
 # ───────────────────────── helpers ─────────────────────────
+def _build_id():
+    """Short hash of everything the pages are made from. Links between pages carry it (?v=...), so after an update a
+    browser fetches the new page instead of showing a copy it kept from before (GitHub Pages lets pages be cached)."""
+    import glob, hashlib
+    h = hashlib.sha1()
+    for f in sorted(glob.glob(os.path.join(ROOT, '_data', '*.yml'))) + [os.path.abspath(__file__)] + \
+             [os.path.join(ROOT, 'assets', n) for n in ('style.css', 'site.js')]:
+        with open(f, 'rb') as fh: h.update(fh.read())
+    return h.hexdigest()[:7]
+BUILD = _build_id()
+
 def href(page, anchor=''):
     if MODE == 'preview':
         return '#' + (anchor or ('top' if page == 'index' else page))
-    return ('index.html' if page == 'index' else page + '.html') + ('#' + anchor if anchor else '')
+    return ('index.html' if page == 'index' else page + '.html') + f'?v={BUILD}' + ('#' + anchor if anchor else '')
 
 def ext(url, text):
     return f'<a href="{e(url)}" target="_blank" rel="noopener">{text}</a>'
@@ -127,11 +138,7 @@ def brand_lines():
 def header(active):
     def item(k, n):
         a = f'<a href="{href(k)}" data-nav="{k}"{" aria-current=\"page\"" if k == active else ""}>{e(n)}</a>'
-        if k != 'people' or MODE == 'preview':
-            return a
-        # Team opens its two tabs from a small menu on hover or keyboard focus (wide screens only)
-        return (f'<span class="nav-dd">{a}<span class="nav-sub">'
-                f'<a href="{href("people", "professor")}">Professor</a><a href="{href("people", "members")}">Lab Members</a></span></span>')
+        return a
     items = ''.join(item(k, n) for k, n in NAV)
     return (f'<header class="masthead"><div class="masthead-in">'
             f'<a class="brand" href="{href("index")}"><span class="mark" role="img" aria-label="VSI"></span>'
@@ -176,8 +183,9 @@ def service_block():
     return f'<div class="svc-grid">{groups}</div>{rvhtml}'
 
 def page_home():
-    """A full-width banner that turns through the three directions (image or muted video loop), then the statement."""
-    slides, bars = '', ''
+    """A full-width banner that turns through the three directions (image or muted video loop). Each slide's
+    Explore link opens that direction; the row of named tabs along the bottom moves between them."""
+    slides, tabs = '', ''
     ds = RESEARCH['directions']
     for n, d in enumerate(ds):
         bn = d.get('banner') or {}
@@ -189,14 +197,19 @@ def page_home():
         else:
             media = f'<img src="{src}" alt="" decoding="async"{"" if n == 0 else " loading=\"lazy\""} style="object-position:{e(pos)}">'
         num = ('I', 'II', 'III', 'IV', 'V', 'VI')[n]
-        slides += (f'<a class="slide{" on" if n == 0 else ""}" href="{href("research", d["id"])}" role="group" aria-roledescription="slide" '
-                   f'aria-label="{n + 1} of {len(ds)}: {e(d["title"])}"{"" if n == 0 else " aria-hidden=\"true\" tabindex=\"-1\""}>{media}'
-                   f'<span class="slide-cap"><span class="slide-num">{num}</span><span class="slide-title">{e(d["title"])}</span>'
-                   f'<span class="slide-more">Discover</span></span></a>')
-        bars += f'<button type="button" class="bar{" on" if n == 0 else ""}" aria-label="Show {num}: {e(d["title"])}"><i></i></button>'
+        hidden = '' if n == 0 else ' aria-hidden="true"'
+        slides += (f'<div class="slide{" on" if n == 0 else ""}" role="group" aria-roledescription="slide" '
+                   f'aria-label="{n + 1} of {len(ds)}"{hidden}>{media}'
+                   f'<div class="slide-cap"><span class="slide-num">{num}</span><h2 class="slide-title">{e(d["title"])}</h2>'
+                   f'<a class="slide-more" href="{href("research", d["id"])}"{"" if n == 0 else " tabindex=\"-1\""}>Explore</a></div></div>')
+        short = d.get('short') or d['title']
+        tabs += (f'<button type="button" class="btab{" on" if n == 0 else ""}" aria-pressed="{"true" if n == 0 else "false"}">'
+                 f'<i aria-hidden="true"></i><span class="btab-n">{num}</span><span class="btab-t">{e(short)}</span></button>')
     banner = (f'<section class="banner" aria-roledescription="carousel" aria-label="Research directions">'
               f'<div class="slides">{slides}</div>'
-              f'<div class="banner-ui"><span class="banner-count"><b>01</b> / {len(ds):02d}</span><span class="bars">{bars}</span></div></section>')
+              f'<button type="button" class="b-arrow b-prev" aria-label="Previous direction"></button>'
+              f'<button type="button" class="b-arrow b-next" aria-label="Next direction"></button>'
+              f'<div class="btabs" role="group" aria-label="Choose a direction">{tabs}</div></section>')
     return (banner
             + f'<section class="lux-hero"><h1>{e(SITE["statement"])}</h1><span class="lux-rule" aria-hidden="true"></span>'
               f'<p class="lux-intro">{e(SITE["intro"].strip())}</p></section>'

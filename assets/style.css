@@ -443,3 +443,57 @@ html{overflow-y:scroll}
 .co{display:grid;gap:8px}
 .co li{line-height:1.4}
 @media (max-width:760px){.co-grid{columns:1}}
+
+/* ── Masthead, house style: the mark, name and seal centred on one line, the menu centred beneath it in
+   widely spaced capitals. Narrow screens keep the compact bar with the Menu button. */
+@media (min-width:901px){
+  html{scroll-padding-top:140px}
+  .masthead{border-bottom-color:color-mix(in srgb,var(--ink) 12%,var(--paper))}
+  .masthead-in{flex-direction:column;justify-content:center;gap:0;min-height:0;padding-top:26px}
+  .brand{gap:18px;transition:transform .4s ease}
+  .mark{width:30px;height:34px}
+  .brand-name{display:block;font-size:12.5px;letter-spacing:.34em;line-height:1}
+  .brand-name .bn-1,.brand-name .bn-2{display:inline}
+  .seal-rule{display:none}
+  .seal{width:28px;height:28px}
+  .nav{gap:clamp(30px,4vw,58px);padding:22px 0 0}
+  .nav a,.nav-dd>a{font-size:10.5px;letter-spacing:.26em;color:var(--ink);padding:0 0 16px;border-bottom:1px solid transparent}
+  .nav a:hover{color:var(--ink);border-bottom-color:color-mix(in srgb,var(--ink) 30%,transparent)}
+  .nav a[aria-current="page"]{border-bottom-color:var(--ink)}
+  .nav-sub{padding-top:0}
+  .nav-sub::before{inset:0}
+  .nav-sub a{font-size:10.5px;letter-spacing:.24em;color:var(--muted)}
+  .nav-sub a:hover{color:var(--ink);border-bottom-color:transparent}
+}
+
+/* ── Home banner: full width, one direction at a time, crossfading; captions set in the house capitals */
+body{overflow-x:clip}
+.banner{position:relative;width:100vw;margin-left:calc(50% - 50vw);height:clamp(440px,74vh,860px);background:#111;color:#fff;overflow:hidden}
+.slides{position:absolute;inset:0}
+.slide{position:absolute;inset:0;display:block;color:#fff;text-decoration:none;opacity:0;visibility:hidden;transition:opacity 1.4s ease,visibility 0s linear 1.4s}
+.slide.on{opacity:1;visibility:visible;transition:opacity 1.4s ease,visibility 0s}
+.slide img,.slide video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.05) brightness(.74);transform:scale(1.04);transition:transform 9s linear}
+.slide.on img,.slide.on video{transform:scale(1)}
+.slide-cap{position:absolute;left:max(32px,calc(50vw - 568px));bottom:64px;display:grid;justify-items:start;gap:14px;max-width:min(640px,80vw)}
+.slide-num{font:500 11px/1 var(--sans);letter-spacing:.32em}
+.slide-title{font-size:clamp(28px,3.2vw,44px);line-height:1.1;letter-spacing:-.005em;text-wrap:balance}
+.slide-more{margin-top:8px;font:500 10.5px/1 var(--sans);letter-spacing:.28em;text-transform:uppercase;padding-bottom:7px;border-bottom:1px solid rgba(255,255,255,.85)}
+.banner-ui{position:absolute;right:max(32px,calc(50vw - 568px));bottom:64px;display:flex;align-items:center;gap:22px}
+.banner-count{font:400 11px/1 var(--sans);letter-spacing:.2em;color:rgba(255,255,255,.75)}
+.banner-count b{font-weight:500;color:#fff}
+.bars{display:flex;gap:8px}
+.bar{position:relative;width:44px;height:16px;padding:0;background:none;border:0;cursor:pointer}
+.bar::before{content:"";position:absolute;left:0;right:0;top:7.5px;height:1px;background:rgba(255,255,255,.4)}
+.bar i{position:absolute;left:0;top:7.5px;height:1px;width:0;background:#fff}
+.bar.on i{width:100%}
+.banner.playing .bar.on i{width:0;animation:barfill var(--dwell,7s) linear forwards}
+.banner.paused .bar.on i{animation-play-state:paused}
+@keyframes barfill{to{width:100%}}
+.lux-hero{padding:110px 0 100px}
+@media (max-width:760px){
+  .banner{height:min(78vh,620px)}
+  .slide-cap{left:18px;right:18px;bottom:76px}
+  .banner-ui{left:18px;right:auto;bottom:30px}
+  .lux-hero{padding:64px 0 70px}
+}
+@media (prefers-reduced-motion:reduce){.slide,.slide.on{transition:none}.slide img,.slide video{transition:none;transform:none}}

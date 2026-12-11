@@ -176,23 +176,32 @@ def service_block():
     return f'<div class="svc-grid">{groups}</div>{rvhtml}'
 
 def page_home():
-    """An editorial home page: the statement set large and centred, then each direction as a large photograph
-    beside its name and one sentence, alternating sides, then the invitation to join."""
-    import re
-    rows = ''
-    for n, d in enumerate(RESEARCH['directions']):
-        img = d.get('home_image')
-        pic = (f'<div class="lux-pic"><img src="assets/home/{e(img)}?v={ver("home/" + img)}" alt="" decoding="async"'
-               f'{" loading=\"lazy\"" if n else ""}></div>') if img else ''
-        line = re.split(r'(?<=\.)\s', d['summary'].strip(), maxsplit=1)[0]
-        rows += (f'<a class="lux-row{" alt" if n % 2 else ""}" href="{href("research", d["id"])}">{pic}'
-                 f'<div class="lux-text"><span class="lux-num">{("I", "II", "III", "IV", "V", "VI")[n]}</span>'
-                 f'<h2>{e(d["title"])}</h2><p>{e(line)}</p><span class="lux-more">Explore</span></div></a>')
-    return (f'<section class="lux-hero"><h1>{e(SITE["statement"])}</h1><span class="lux-rule" aria-hidden="true"></span>'
-            f'<p class="lux-intro">{e(SITE["intro"].strip())}</p></section>'
-            f'<section class="lux-dirs" aria-label="Research directions">{rows}</section>'
-            f'<section class="lux-join"><p class="lux-num">Join the lab</p><p class="lux-join-t">{e(SITE["join"].strip())}</p>'
-            f'<p><a href="mailto:{e(SITE["email"])}">{e(SITE["email"])}</a></p></section>')
+    """A full-width banner that turns through the three directions (image or muted video loop), then the statement."""
+    slides, bars = '', ''
+    ds = RESEARCH['directions']
+    for n, d in enumerate(ds):
+        bn = d.get('banner') or {}
+        img, pos = bn.get('image', ''), bn.get('position', '50% 50%')
+        src = f'assets/home/{e(img)}?v={ver("home/" + img)}' if img else ''
+        if bn.get('video'):
+            media = (f'<video src="assets/home/{e(bn["video"])}?v={ver("home/" + bn["video"])}" poster="{src}" muted loop playsinline '
+                     f'preload="{"auto" if n == 0 else "none"}" style="object-position:{e(pos)}"></video>')
+        else:
+            media = f'<img src="{src}" alt="" decoding="async"{"" if n == 0 else " loading=\"lazy\""} style="object-position:{e(pos)}">'
+        num = ('I', 'II', 'III', 'IV', 'V', 'VI')[n]
+        slides += (f'<a class="slide{" on" if n == 0 else ""}" href="{href("research", d["id"])}" role="group" aria-roledescription="slide" '
+                   f'aria-label="{n + 1} of {len(ds)}: {e(d["title"])}"{"" if n == 0 else " aria-hidden=\"true\" tabindex=\"-1\""}>{media}'
+                   f'<span class="slide-cap"><span class="slide-num">{num}</span><span class="slide-title">{e(d["title"])}</span>'
+                   f'<span class="slide-more">Discover</span></span></a>')
+        bars += f'<button type="button" class="bar{" on" if n == 0 else ""}" aria-label="Show {num}: {e(d["title"])}"><i></i></button>'
+    banner = (f'<section class="banner" aria-roledescription="carousel" aria-label="Research directions">'
+              f'<div class="slides">{slides}</div>'
+              f'<div class="banner-ui"><span class="banner-count"><b>01</b> / {len(ds):02d}</span><span class="bars">{bars}</span></div></section>')
+    return (banner
+            + f'<section class="lux-hero"><h1>{e(SITE["statement"])}</h1><span class="lux-rule" aria-hidden="true"></span>'
+              f'<p class="lux-intro">{e(SITE["intro"].strip())}</p></section>'
+            + f'<section class="lux-join"><p class="lux-num">Join the lab</p><p class="lux-join-t">{e(SITE["join"].strip())}</p>'
+              f'<p><a href="mailto:{e(SITE["email"])}">{e(SITE["email"])}</a></p></section>')
 
 def page_research():
     out = [page_head('Research', 'Our work follows three connected directions. Each is listed below with related papers.')]
@@ -316,7 +325,7 @@ def build_site(in_place=False):
 <meta property="og:image" content="https://vsilab.github.io/assets/og-image.png?v={ver('og-image.png')}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{e(SITE["lab_name"])}, University of Arizona"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://vsilab.github.io/assets/og-image.png?v={ver('og-image.png')}">
 <link rel="icon" href="assets/favicon.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 {FONTS}<link rel="stylesheet" href="assets/style.css?v={ver('style.css')}"></head>
-<body><a class="skip" href="#main">Skip to content</a>
+<body data-page="{key}"><a class="skip" href="#main">Skip to content</a>
 {header(key)}
 <main id="main" class="wrap">{fn()}</main>
 {footer()}

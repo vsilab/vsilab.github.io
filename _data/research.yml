@@ -19,22 +19,21 @@
 directions:
   - id: multimodal
     title: Multimodal Perception and Decision Systems
-    summary: Multimodal models that combine images, video, audio, and text, and decide when the visual evidence is sufficient to act. Robots look again before acting, and clinical models defer when uncertain.
+    summary: Models that combine images, video, audio, and text, and decide when the evidence is enough to act.
     topics:
-      - Vision-language models and multimodal perception
-      - Reliable multimodal reasoning under uncertainty in adaptive decision-making
-      - Human-centered perception and decision support
-      - Vision-language models for robot perception under partial observability
+      - Vision-language models for perception and robotics
+      - Multimodal reasoning under uncertainty
+      - Human-centered decision support
     figure: overview-multimodal.svg
     short: Multimodal Perception
     banner:
-      image: banner-thinker.jpg
+      image: banner-thinker.webp
       position: 50% 36%
-      note: A robot asked for an object it cannot see removes the cover, looks again, and then grasps
+      note: Asked for a hidden object, the robot uncovers it, looks again, then grasps
       script:
         query: Pick up the target inside the covered container.
         answer: The target is hidden. Remove the cover, look again, then grasp.
-        frames: [robot-1.jpg, robot-2.jpg, robot-3.jpg, robot-4.jpg]
+        frames: [robot-1.webp, robot-2.webp, robot-3.webp, robot-4.webp]
         steps: [Observe, Remove cover, Re-observe, Grasp]
     papers:
       - "Prediction of Response to Spinal Cord Stimulation Using Machine Learning Based on Radiomics and Patient-Reported Outcomes"
@@ -42,23 +41,22 @@ directions:
 
   - id: medical
     title: Image, Video, and 3D Scene Understanding
-    summary: Medical imaging, surgical video, human movement, brain connectivity, and indoor scenes seen by robots. We interpret retinal scans, estimate camera motion inside the body, track human pose over time, and build 3D maps from a mobile robot's camera for indoor navigation.
+    summary: Medical images, surgical video, human motion, brain connectivity, and 3D maps of indoor scenes.
     topics:
-      - Foundation and self-supervised models for medical image interpretation
-      - Ophthalmic AI for retinal imaging and clinical decision support
-      - Surgical AI for workflow understanding and intelligent assistance
-      - Human pose estimation and motion analysis from video
+      - Foundation models for medical and ophthalmic imaging
+      - Surgical video understanding
+      - Human pose and motion from video
       - Graph learning on brain connectivity
-      - 3D scene reconstruction and mapping for indoor robot navigation
+      - 3D mapping for indoor robots
     figure: overview-medical.svg
     short: Image, Video, and 3D Scenes
     banner:
-      note: Retinal photographs, OCT, ultrasound, and 3D maps built online by a moving robot
+      note: Retinal images, ultrasound, and 3D maps from a moving robot
       gallery:
-        - {image: med-fundus.jpg, shape: round, label: Fundus photograph, task: Diabetic retinopathy grading}
-        - {kind: oct, image: med-oct.png, label: OCT B-scan, task: 'Eight retinal layers, annotated (NR206)'}
-        - {images: [med-us-1.png, med-us-2.png, med-us-3.png], label: Compression ultrasound, task: DVT screening with deferral}
-        - {image: scene-slam.jpg, side: right, label: Indoor SLAM, task: 'A room mapped online as 3D Gaussians by a TurtleBot4, seen from outside; floaters removed'}
+        - {image: med-fundus.webp, shape: round, label: Fundus photograph, task: Diabetic retinopathy grading}
+        - {kind: oct, image: med-oct.webp, label: OCT B-scan, task: 'Eight retinal layers (NR206)'}
+        - {images: [med-us-1.webp, med-us-2.webp, med-us-3.webp], label: Compression ultrasound, task: DVT screening with deferral}
+        - {image: scene-slam.webp, side: right, label: Indoor SLAM, task: 'A room mapped online by a TurtleBot4'}
     papers:
       - "SegSTRONG-C: Segmenting Surgical Tools Robustly On Non-adversarial Generated 'Corruptions', an EndoVis'24 Challenge"
       - "RVO-MIS: Robust Visual Odometry for Minimally Invasive Surgery"
@@ -66,19 +64,19 @@ directions:
 
   - id: reliable
     title: Reliable and Efficient AI Systems
-    summary: Models that hold up under distribution shift and still run on the hardware available at the bedside or in the field. We develop test-time adaptation and knowledge distillation methods toward this goal.
+    summary: Models that hold up under distribution shift and run on the hardware at hand, through test-time adaptation and distillation.
     topics:
-      - Reliability under distribution and domain shift, including test-time adaptation
-      - Knowledge distillation and compact models for resource-constrained deployment
-      - Efficient adaptation of foundation models, with simulation and synthetic data
+      - Robustness to distribution shift; test-time adaptation
+      - Knowledge distillation and compact models
+      - Efficient adaptation of foundation models
     figure: overview-reliable.svg
     short: Reliable and Efficient AI
     banner:
-      image: banner-victory.jpg
+      image: banner-victory.webp
       position: 50% 34%
-      note: Models that hold up under shift and run on the hardware at hand, made smaller by pruning tokens and by distillation
+      note: Smaller, steadier models for the hardware at hand
       tokens:
-        image: tokens-victory.jpg
+        image: tokens-victory.webp
         # 12 x 16 patches, row by row: 1 = kept, 0 = pruned; kept are the 40% with the most local detail
         keep: '000000000000000000000000000000111000001111000100001101111100001111100000001110000000001111000000001111100000001111100000001111000000001111000000111111000000111111111110011111111110111000000010'
     papers:

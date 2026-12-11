@@ -230,7 +230,7 @@ def page_home():
             media = (f'<video src="assets/home/{e(bn["video"])}?v={ver("home/" + bn["video"])}" poster="{src}" muted loop playsinline '
                      f'preload="{"auto" if n == 0 else "none"}" style="object-position:{e(pos)}"></video>')
         else:
-            media = f'<img src="{src}" alt="" decoding="async"{"" if n == 0 else " loading=\"lazy\""} style="object-position:{e(pos)}">'
+            media = f'<img src="{src}" alt="" decoding="async"{" fetchpriority=\"high\"" if n == 0 else " loading=\"lazy\""} style="object-position:{e(pos)}">'
         num = ('I', 'II', 'III', 'IV', 'V', 'VI')[n]
         hidden = '' if n == 0 else ' aria-hidden="true"'
         # what the slide shows of the research, drawn over the photograph
@@ -249,14 +249,12 @@ def page_home():
                    f'<div class="eff-sec eff-prune"><div class="tok-frame"><img src="assets/home/{e(tk["image"])}?v={ver("home/" + tk["image"])}" alt="" decoding="async" loading="lazy">'
                    f'<div class="tok-grid" aria-hidden="true">{"".join("<i></i>" if c == "1" else "<i class=\"p\"></i>" for c in tk["keep"])}</div></div>'
                    f'<div class="eff-txt"><p class="ov-k">Token pruning</p>'
-                   f'<p class="eff-m">A vision transformer reads an image as patch tokens. Patches that carry little of the subject, '
-                   f'here the plain wall, are dropped early, so later layers run on the rest.</p></div></div>'
+                   f'<p class="eff-m">Patches that carry little of the subject, here the wall, are dropped early; later layers run on the rest.</p></div></div>'
                    f'<div class="eff-sec kd"><p class="ov-k">Knowledge distillation</p>'
                    f'<p class="kd-eq"><span class="kd-f"><i>p</i><sub><i>i</i></sub>(<i>T</i>) = exp(<i>z</i><sub><i>i</i></sub>/<i>T</i>)\u2009/\u2009Σ<sub><i>j</i></sub>\u2009exp(<i>z</i><sub><i>j</i></sub>/<i>T</i>)</span>'
                    f'<span class="kd-T"><i>T</i> = <span class="kd-tv">1.0</span></span></p>'
                    f'<div class="kd-bars" aria-hidden="true">{kd_bars()}</div>'
-                   f'<p class="eff-m">Raised to a higher temperature, a large teacher’s output shows that the statue looks more like an angel '
-                   f'or a bird than a car. A small student is trained to match these softened probabilities.</p></div></div>')
+                   f'<p class="eff-m">Softened, a large teacher’s output shows the statue is closer to an angel or a bird than to a car. A small student learns to match it.</p></div></div>')
         note = f'<p class="slide-note">{e(bn["note"])}</p>' if bn.get('note') else ''
         slides += (f'<div class="slide{" on" if n == 0 else ""}{" right" if bn.get("align") == "right" else ""}" role="group" aria-roledescription="slide" '
                    f'aria-label="{n + 1} of {len(ds)}"{hidden}>{media}{ov}'
@@ -277,7 +275,7 @@ def page_home():
               f'<p><a href="mailto:{e(SITE["email"])}">{e(SITE["email"])}</a></p></section>')
 
 def page_research():
-    out = [page_head('Research', 'Our work follows three connected directions. Each is listed below with related papers.')]
+    out = [page_head('Research', 'Three connected directions, each with related papers.')]
     for n, d in enumerate(RESEARCH['directions']):
         topics = ''.join(f'<li>{e(t)}</li>' for t in d['topics'])
         papers = ''
@@ -367,8 +365,8 @@ def page_resources():
 PAGES = [('index', 'Home', page_home), ('research', 'Research', page_research), ('people', 'Team', page_people),
          ('publications', 'Publications', page_publications), ('teaching', 'Teaching', page_teaching), ('resources', 'Resources', page_resources)]
 
-FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
-         '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500&display=swap">')
+FONTS = ('<link rel="preload" href="assets/fonts/eb-garamond-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>'
+         '<link rel="preload" href="assets/fonts/inter-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>')
 
 def ver(name):
     """Short content hash appended to asset URLs so phones and browsers fetch a changed file instead of a cached copy."""
@@ -388,7 +386,7 @@ def build_site(in_place=False):
             shutil.rmtree(OUT)
         shutil.copytree(os.path.join(ROOT, 'assets'), os.path.join(OUT, 'assets'))
     open(os.path.join(OUT, '.nojekyll'), 'w').close()
-    desc = SITE['intro'].strip().split('. ')[0] + '.'
+    desc = SITE.get('description') or SITE['intro'].strip().split('. ')[0] + '.'
     for key, name, fn in PAGES:
         title = f'{SITE["lab_name"]}, University of Arizona' if key == 'index' else f'{name}, {SITE["lab_name"]}'
         doc = f'''<!doctype html>
@@ -406,6 +404,20 @@ def build_site(in_place=False):
 '''
         with open(os.path.join(OUT, 'index.html' if key == 'index' else key + '.html'), 'w', encoding='utf-8') as f:
             f.write(sized(doc))
+        if key == 'index':
+            home_doc = doc
+    # 404: served by GitHub Pages for any missing address, so every link and asset is written from the site root
+    import re as _re
+    nf = home_doc.split('<main id="main" class="wrap">')[0] + (
+        '<main id="main" class="wrap"><section class="nf"><p class="nf-k">404</p><h1>This page does not exist.</h1>'
+        f'<p>It may have moved. The <a href="{href("index")}">home page</a> and <a href="{href("research")}">research</a> are good places to start.</p></section></main>'
+        + home_doc.split('</main>', 1)[1])
+    nf = nf.replace(f'<title>{e(SITE["lab_name"])}, University of Arizona</title>', f'<title>Page not found, {e(SITE["lab_name"])}</title><meta name="robots" content="noindex">')
+    nf = nf.replace('data-page="index"', 'data-page="404"').replace(' aria-current="page"', '')
+    nf = _re.sub(r'(href|src)="(?!https?:|mailto:|#|/)', r'\1="/', nf)
+    nf = nf.replace('url(assets/', 'url(/assets/')
+    with open(os.path.join(OUT, '404.html'), 'w', encoding='utf-8') as f:
+        f.write(nf)
 
 def _img_size(path):
     """Pixel size of a local JPEG or PNG, read from its header (no imaging library in CI)."""
@@ -415,6 +427,12 @@ def _img_size(path):
     except OSError: return None
     m = re.search(rb'viewBox="0 0 ([\d.]+) ([\d.]+)"', d[:4000]) if path.endswith('.svg') else None
     if m: return round(float(m.group(1))), round(float(m.group(2)))
+    if d[:4] == b'RIFF' and d[8:12] == b'WEBP':
+        k = d[12:16]
+        if k == b'VP8 ': w, h = struct.unpack('<HH', d[26:30]); return w & 0x3FFF, h & 0x3FFF
+        if k == b'VP8L':
+            b = int.from_bytes(d[21:25], 'little'); return (b & 0x3FFF) + 1, ((b >> 14) & 0x3FFF) + 1
+        if k == b'VP8X': return int.from_bytes(d[24:27], 'little') + 1, int.from_bytes(d[27:30], 'little') + 1
     if d[:8] == b'\x89PNG\r\n\x1a\n': return struct.unpack('>II', d[16:24])
     if d[:2] == b'\xff\xd8':
         i = 2

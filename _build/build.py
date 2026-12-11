@@ -278,7 +278,7 @@ def page_home():
               f'<p><a href="mailto:{e(SITE["email"])}">{e(SITE["email"])}</a></p></section>')
 
 def page_research():
-    out = [page_head('Research', 'Three connected directions, each with related papers.')]
+    out = [page_head('Research', 'Our research investigates how vision systems can make reliable decisions with limited visual evidence and computational resources. We pursue this question across medicine and the physical world.')]
     for n, d in enumerate(RESEARCH['directions']):
         topics = ''.join(f'<li>{e(t)}</li>' for t in d['topics'])
         papers = ''

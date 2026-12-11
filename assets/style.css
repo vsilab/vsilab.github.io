@@ -665,3 +665,6 @@ body{overflow-x:clip}
   .ov-eff .tok-n{font-size:24px}
   .ov-script.ov-eff p.kd-eq{font-size:13.5px;white-space:normal}
 }
+/* home: space under Join the lab brought in line with the space above the statement */
+.lux-join{padding-bottom:64px}
+@media (max-width:760px){.lux-join{padding-bottom:40px}}

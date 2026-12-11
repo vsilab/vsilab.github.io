@@ -111,6 +111,22 @@ def pub_item(p):
             f'<p class="pub-meta"><i>{e(p["venue"])}</i></p>'
             + (f'<p class="pub-links">{"".join(links)}</p>' if links else '') + '</div></li>')
 
+def works(d):
+    """Every line of work in a direction: one picture each, all the same size on a two-column grid."""
+    ws = d.get('works')
+    if not ws: return ''
+    cells = ''
+    for x in ws:
+        src = f'research/works/{x["image"]}'
+        img = f'<img src="assets/{e(src)}?v={ver(src)}" alt="{e(x["label"])}" loading="lazy" decoding="async">'
+        small = src.replace('.webp', '-2x2.webp')
+        if x.get('wide') and os.path.exists(os.path.join(ROOT, 'assets', small)):
+            img = f'<picture><source media="(max-width:760px)" srcset="assets/{e(small)}?v={ver(small)}">{img}</picture>'
+        cells += (f'<figure{" class=\"wide\"" if x.get("wide") else ""}>{img}'
+                  f'<figcaption><span>{e(x["label"])}</span>{e(x.get("note", ""))}</figcaption></figure>')
+    return f'<div class="works">{cells}</div>'
+
+
 def tiles(d):
     """An index of the direction's other lines of work: same-size pictures, a label and one line each.
     Each picture opens the full overview figure it was taken from."""
@@ -316,7 +332,7 @@ def page_research():
             papers += f'<li>{ttl}<span>{venue_year(p)}{status}</span></li>'
         numeral = ('I', 'II', 'III', 'IV', 'V', 'VI')[n]
         out.append(section(f'<span class="r-num" aria-hidden="true">{numeral}</span>{e(d["title"])}',
-            f'<div class="r-text"><p class="lead">{e(d["summary"])}</p>{plate(d)}{tiles(d) or f"<ul class=\"topics\">{topics}</ul>"}'
+            f'<div class="r-text"><p class="lead">{e(d["summary"])}</p>{works(d) or plate(d) + (tiles(d) or f"<ul class=\"topics\">{topics}</ul>")}'
             f'<h3 class="minor">Related papers</h3><ul class="r-papers">{papers}</ul></div>', d['id'], 'stack numbered'))
     collab = ''.join(f'<div class="co-group"><h3 class="minor">{e(g["institution"])}</h3><ul class="co">'
                      + ''.join(f'<li>{e(u)}</li>' for u in g.get('units', [])) + '</ul></div>'

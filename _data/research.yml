@@ -20,18 +20,12 @@ directions:
   - id: multimodal
     title: Multimodal Perception and Decision Systems
     summary: Models that combine images, video, audio, and text, and decide when the evidence is enough to act.
-    # plate: the picture shown for this direction on the Research page (layout: a named grid in style.css)
-    plate:
-      layout: row4
-      items:
-        - {image: home/robot-1.webp, label: Observe}
-        - {image: home/robot-2.webp, label: Remove cover}
-        - {image: home/robot-3.webp, label: Re-observe}
-        - {image: home/robot-4.webp, label: Grasp}
-    # tiles: smaller pictures of the other lines of work in this direction, all the same size
-    tiles:
-      - {image: research/tiles/multimodal-inputs.webp, label: Multimodal inputs, note: 'Image, video, text, and audio, read together'}
-      - {image: research/tiles/deferral.webp, label: Decision with deferral, note: 'Predict when confident; refer to an expert otherwise'}
+    # works: every line of work in this direction, one picture each (assets/research/works, made by
+    #        _build/figures/make_plates.py); wide: true spans the full width
+    works:
+      - {image: retrieval.webp, label: Language-guided object retrieval, note: 'Asked for a covered target, the robot removes the cover, looks again, and grasps', wide: true}
+      - {image: multimodal-inputs.webp, label: Multimodal inputs, note: 'Images, video, text, and audio, read together'}
+      - {image: deferral.webp, label: Decision with deferral, note: 'Predict when confident; refer the case to an expert otherwise'}
     topics:
       - Vision-language models for perception and robotics
       - Multimodal reasoning under uncertainty
@@ -54,18 +48,13 @@ directions:
   - id: medical
     title: Image, Video, and 3D Scene Understanding
     summary: Medical images, surgical video, human motion, brain connectivity, and 3D maps of indoor scenes.
-    plate:
-      layout: med
-      items:
-        - {image: home/med-fundus.webp, label: Fundus photograph}
-        - {image: home/scene-slam.webp, label: Indoor SLAM}
-        - {image: research/oct-layers.webp, label: 'OCT, annotated retinal layers'}
-    # tiles: smaller pictures of the other lines of work in this direction, all the same size
-    tiles:
-      - {image: research/tiles/retinal-grading.webp, label: Retinal grading, note: 'Diabetic retinopathy graded from fundus photographs'}
-      - {image: research/tiles/brain-connectivity.webp, label: Brain connectivity, note: 'Graph learning on networks of brain regions'}
-      - {image: research/tiles/endoscope-motion.webp, label: Endoscope motion, note: 'Camera motion estimated from surgical video'}
-      - {image: research/tiles/human-pose.webp, label: Human pose, note: 'Body pose and motion tracked over time'}
+    works:
+      - {image: retinal-grading.webp, label: Retinal grading, note: 'Diabetic retinopathy graded from fundus photographs'}
+      - {image: retinal-layers.webp, label: Retinal layers, note: 'OCT B-scan with annotated retinal layers (NR206)'}
+      - {image: indoor-slam.webp, label: Indoor SLAM, note: 'A room mapped online as 3D Gaussians by a mobile robot'}
+      - {image: brain-connectivity.webp, label: Brain connectivity, note: 'Graph learning on networks of brain regions'}
+      - {image: endoscope-motion.webp, label: Endoscope motion, note: 'Camera motion estimated from surgical video'}
+      - {image: human-pose.webp, label: Human pose, note: 'Body pose and motion tracked over time'}
     topics:
       - Foundation models for medical and ophthalmic imaging
       - Surgical video understanding
@@ -89,16 +78,11 @@ directions:
   - id: reliable
     title: Reliable and Efficient AI Systems
     summary: Models that hold up under distribution shift and run on the hardware at hand, through test-time adaptation and distillation.
-    plate:
-      layout: pair
-      items:
-        - {image: research/pruned-statue.webp, label: Token pruning}
-        - {image: research/shift-confidence.svg, label: Accuracy and confidence under image degradation}
-    # tiles: smaller pictures of the other lines of work in this direction, all the same size
-    tiles:
-      - {image: research/tiles/distillation.webp, label: Knowledge distillation, note: 'A compact student learns from a larger teacher'}
-      - {image: research/tiles/test-time-adaptation.webp, label: Test-time adaptation, note: 'Adjusting to new conditions without labels'}
-      - {image: research/tiles/feature-shift.webp, label: Feature shift, note: 'Degraded images blur the classes a model learned apart'}
+    works:
+      - {image: token-pruning.webp, label: Token pruning, note: 'A ViT drops the patches it attends to least; the subject remains'}
+      - {image: distribution-shift.webp, label: Distribution shift, note: 'As images degrade, accuracy falls to chance while confidence stays high'}
+      - {image: distillation.webp, label: Knowledge distillation, note: 'A compact student learns from a larger teacher'}
+      - {image: test-time-adaptation.webp, label: Test-time adaptation, note: 'Adjusting to new conditions without labels'}
     topics:
       - Robustness to distribution shift; test-time adaptation
       - Knowledge distillation and compact models

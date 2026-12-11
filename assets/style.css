@@ -499,3 +499,47 @@ body{overflow-x:clip}
   .lux-hero{padding:64px 0 70px}
 }
 @media (prefers-reduced-motion:reduce){.slide,.slide.on{transition:none}.slide img,.slide video{transition:none;transform:none}}
+/* banner overlays: what each slide shows of the research */
+.slide-note{font:400 12px/1.5 var(--sans);letter-spacing:.04em;color:rgba(255,255,255,.78);max-width:46ch;margin-top:-4px}
+.ov-k{font:500 10px/1 var(--sans);letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+.ov-script{position:absolute;right:max(32px,calc(50vw - 568px));top:18%;width:min(360px,34vw);display:grid;gap:12px;
+  padding:26px 28px;border:1px solid rgba(255,255,255,.35);background:rgba(10,12,16,.38);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.ov-script .ov-k+p{font-size:19px;line-height:1.4;font-style:italic;color:#fff;min-height:1.4em;margin-bottom:8px}
+.ov-script .ov-a{font-style:normal}
+.ov-script p.typing::after{content:"";display:inline-block;width:1px;height:1em;margin-left:3px;vertical-align:-.12em;background:#fff;animation:caret .9s steps(1) infinite}
+@keyframes caret{50%{opacity:0}}
+.ov-tokens{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ov-count{position:absolute;left:max(32px,calc(50vw - 568px));top:16%;display:grid;gap:10px;text-align:left}
+.ov-n{font-size:20px;color:#fff;font-variant-numeric:tabular-nums lining-nums}
+.ov-n b{font-weight:400;font-size:34px;letter-spacing:-.01em}
+@media (max-width:760px){
+  .ov-script{left:18px;right:18px;top:24px;width:auto;padding:16px 18px;gap:8px}
+  .ov-script .ov-k+p{font-size:16px;margin-bottom:4px}
+  .ov-count{left:18px;top:24px}
+  .ov-n b{font-size:26px}
+  .slide-note{font-size:11.5px}
+}
+.slide.right .slide-cap{left:auto;right:max(32px,calc(50vw - 568px));justify-items:end;text-align:right}
+@media (max-width:760px){.slide.right .slide-cap{right:18px;left:18px}}
+
+/* ── Home: where the lab is. A full-width, tilted, monochrome map with a card for the address. */
+.visit{position:relative;width:100vw;margin-left:calc(50% - 50vw);height:clamp(420px,62vh,620px);background:#ebe9e4;border-top:1px solid var(--rule);margin-bottom:-24px}
+.map{position:absolute;inset:0}
+.visit-card{position:absolute;left:max(32px,calc(50vw - 568px));top:50%;transform:translateY(-50%);width:min(340px,calc(100vw - 64px));
+  display:grid;gap:12px;justify-items:start;padding:34px 36px;background:var(--paper);border:1px solid var(--rule)}
+.visit-name{font-size:var(--fs-2);line-height:1.25}
+.visit-addr,.visit-uni{color:var(--muted);font-size:var(--fs-5);line-height:1.6}
+.visit-uni{margin-top:-8px}
+.visit-link{margin-top:10px;font:500 10.5px/1 var(--sans);letter-spacing:.28em;text-transform:uppercase;text-decoration:none;color:var(--ink);padding:14px 26px;border:1px solid var(--ink);transition:background .3s,color .3s}
+.visit-link:hover{background:var(--ink);color:var(--paper)}
+.lab-pin{display:grid;justify-items:center;gap:8px;pointer-events:none}
+.lab-pin b{font:500 10px/1 var(--sans);letter-spacing:.26em;text-transform:uppercase;color:#111;background:#fff;padding:9px 12px;border:1px solid #111;white-space:nowrap}
+.lab-pin i{width:1px;height:42px;background:#111}
+.lab-pin s{width:9px;height:9px;border-radius:50%;background:#111;box-shadow:0 0 0 5px rgba(17,17,17,.14);text-decoration:none}
+.maplibregl-ctrl-attrib{font:400 10px var(--sans)!important;background:rgba(255,255,255,.75)!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .visit{background:#1c1b19}}
+@media (max-width:760px){
+  .visit{height:auto;display:grid;background:none}
+  .map{position:relative;height:360px;order:1}
+  .visit-card{position:relative;left:auto;top:auto;transform:none;width:auto;margin:0 18px 0;padding:28px 0 40px;border:0;background:none}
+}

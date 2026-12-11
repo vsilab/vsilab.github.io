@@ -7,6 +7,8 @@
 # banner:  the home page's full-width banner slide for this direction: image (file in assets/home/) and
 #          position (which part of the image stays in view, as 'x% y%'). Add video: file.mp4 (in
 #          assets/home/) to play a muted loop instead of the image; the image is then its poster frame.
+#          note: one line under the title. script: a question and answer typed over the image.
+#          tokens: an outline; patches outside it are shown being pruned. align: right puts the title on the right.
 # papers:  two or three related papers, copied exactly from the titles in
 #          publications.yml, in the order to show them. Venue and year are added automatically.
 #
@@ -24,7 +26,13 @@ directions:
       - Vision-language models for robot perception under partial observability
     figure: overview-multimodal.svg
     short: Multimodal Perception
-    banner: {image: banner-thinker.jpg, position: 50% 36%}
+    banner:
+      image: banner-thinker.jpg
+      position: 50% 36%
+      note: A vision-language model answers a question about the scene
+      script:
+        query: What is the figure doing?
+        answer: Seated on a stone pedestal, chin resting on one hand, lost in thought.
     figure_alt: One garden scene in four modalities (a photo of a statue among clipped yews, video frames panning across the garden, the waveform of birdsong there, and a question about the scene); compression ultrasound (DVT) and ocular B-scan views above a model-confidence scale, where cases below a reliability threshold are deferred to expert review and the rest are accepted as pre-labels; and a real robot that removes a cover, looks again, and grasps the target
     papers:
       - "Prediction of Response to Spinal Cord Stimulation Using Machine Learning Based on Radiomics and Patient-Reported Outcomes"
@@ -42,7 +50,10 @@ directions:
       - 3D scene reconstruction and mapping for indoor robot navigation
     figure: overview-medical.svg
     short: Image, Video, and 3D Scenes
-    banner: {image: banner-garden.jpg, position: 50% 40%}
+    banner:
+      image: banner-gsmap.jpg
+      position: 50% 50%
+      note: A 3D Gaussian map built online from a mobile robot's camera
     figure_alt: A fundus photograph with the five-level diabetic retinopathy severity scale, retinal layers in OCT, brain regions on an MNI template linked as a graph with the matching connectivity matrix, human pose keypoints across video frames, an endoscope camera trajectory, and a robot camera frame with the 3D Gaussian map built from the robot's video
     papers:
       - "SegSTRONG-C: Segmenting Surgical Tools Robustly On Non-adversarial Generated 'Corruptions', an EndoVis'24 Challenge"
@@ -58,7 +69,12 @@ directions:
       - Efficient adaptation of foundation models, with simulation and synthetic data
     figure: overview-reliable.svg
     short: Reliable and Efficient AI
-    banner: {image: banner-victory.jpg, position: 50% 34%}
+    banner:
+      image: banner-victory.jpg
+      position: 50% 40%
+      note: Token pruning keeps the patches that carry the statue
+      # outline of the statue in the photograph, as fractions of its width and height; patches outside it are pruned
+      tokens: [[.37,.32],[.45,.30],[.52,.30],[.60,.30],[.72,.25],[.80,.24],[.83,.31],[.74,.34],[.63,.38],[.60,.43],[.64,.53],[.62,.59],[.57,.59],[.59,.70],[.55,.74],[.42,.73],[.37,.66],[.36,.56],[.38,.46],[.37,.38]]
     figure_alt: Two routes to compact models (a multi-head attention teacher distilled into a single-head student that fits a real-time budget, and pruning background tokens of a photograph of a statue so the model processes fewer tokens); a model that adapts on unlabeled images taken in clear, foggy, and rainy weather; and a shift in feature space between training and deployment data
     papers:
       - "Efficient Hyperspectral Image Classification Using Discrete Cosine Transform on Limited-Resource Systems"

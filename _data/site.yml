@@ -42,6 +42,8 @@ address:
   - 1230 East Speedway Boulevard
   - ECE Suite 557
   - Tucson, Arizona 85719
+# Point on the home page map (latitude, longitude of the ECE building)
+map: {lat: 32.2351, lng: -110.9535, building: Electrical and Computer Engineering Building}
 github: https://github.com/vsi-lab
 wiki: https://vsi-lab.github.io/wiki/
 

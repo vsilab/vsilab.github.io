@@ -198,9 +198,20 @@ def page_home():
             media = f'<img src="{src}" alt="" decoding="async"{"" if n == 0 else " loading=\"lazy\""} style="object-position:{e(pos)}">'
         num = ('I', 'II', 'III', 'IV', 'V', 'VI')[n]
         hidden = '' if n == 0 else ' aria-hidden="true"'
-        slides += (f'<div class="slide{" on" if n == 0 else ""}" role="group" aria-roledescription="slide" '
-                   f'aria-label="{n + 1} of {len(ds)}"{hidden}>{media}'
-                   f'<div class="slide-cap"><span class="slide-num">{num}</span><h2 class="slide-title">{e(d["title"])}</h2>'
+        # what the slide shows of the research, drawn over the photograph
+        ov = ''
+        sc = bn.get('script')
+        if sc:
+            ov += (f'<div class="ov-script"><p class="ov-k">Query</p><p class="ov-q" data-t="{e(sc["query"])}">{e(sc["query"])}</p>'
+                   f'<p class="ov-k">Response</p><p class="ov-a" data-t="{e(sc["answer"])}">{e(sc["answer"])}</p></div>')
+        if bn.get('tokens'):
+            import json
+            ov += (f'<canvas class="ov-tokens" data-poly="{e(json.dumps(bn["tokens"]))}" data-pos="{e(pos)}" aria-hidden="true"></canvas>'
+                   f'<div class="ov-count"><p class="ov-k">Image tokens</p><p class="ov-n"><b>0</b> of <span>0</span> kept</p></div>')
+        note = f'<p class="slide-note">{e(bn["note"])}</p>' if bn.get('note') else ''
+        slides += (f'<div class="slide{" on" if n == 0 else ""}{" right" if bn.get("align") == "right" else ""}" role="group" aria-roledescription="slide" '
+                   f'aria-label="{n + 1} of {len(ds)}"{hidden}>{media}{ov}'
+                   f'<div class="slide-cap"><span class="slide-num">{num}</span><h2 class="slide-title">{e(d["title"])}</h2>{note}'
                    f'<a class="slide-more" href="{href("research", d["id"])}"{"" if n == 0 else " tabindex=\"-1\""}>Explore</a></div></div>')
         short = d.get('short') or d['title']
         tabs += (f'<button type="button" class="btab{" on" if n == 0 else ""}" aria-pressed="{"true" if n == 0 else "false"}">'
@@ -214,7 +225,21 @@ def page_home():
             + f'<section class="lux-hero"><h1>{e(SITE["statement"])}</h1><span class="lux-rule" aria-hidden="true"></span>'
               f'<p class="lux-intro">{e(SITE["intro"].strip())}</p></section>'
             + f'<section class="lux-join"><p class="lux-num">Join the lab</p><p class="lux-join-t">{e(SITE["join"].strip())}</p>'
-              f'<p><a href="mailto:{e(SITE["email"])}">{e(SITE["email"])}</a></p></section>')
+              f'<p><a href="mailto:{e(SITE["email"])}">{e(SITE["email"])}</a></p></section>'
+            + visit())
+
+def visit():
+    """Where the lab is: a quiet tilted map of the campus (drawn in the browser by site.js) with the address beside it."""
+    m = SITE.get('map') or {}
+    if not m:
+        return ''
+    from urllib.parse import quote_plus
+    q = quote_plus(', '.join([SITE['address'][0], SITE['address'][-1]]))
+    lines = '<br>'.join(e(x) for x in SITE['address'])
+    return (f'<section class="visit" aria-label="Location"><div class="map" id="lab-map" data-lat="{m["lat"]}" data-lng="{m["lng"]}"></div>'
+            f'<div class="visit-card"><p class="lux-num">Visit</p><p class="visit-name">{e(m.get("building", ""))}</p>'
+            f'<p class="visit-addr">{lines}</p><p class="visit-uni">University of Arizona</p>'
+            f'<a class="visit-link" href="https://www.google.com/maps/search/?api=1&amp;query={q}" target="_blank" rel="noopener">Directions</a></div></section>')
 
 def page_research():
     out = [page_head('Research', 'Our work follows three connected directions. Each is listed below with related papers.')]

@@ -96,7 +96,7 @@ window.vsiFigError=function(img){if(img.dataset.fallback){img.src=img.dataset.fa
     slides[i].classList.add('on'); slides[i].removeAttribute('aria-hidden'); slides[i].querySelector('.slide-more').removeAttribute('tabindex');
     tabs[i].classList.add('on'); tabs[i].setAttribute('aria-pressed','true');
     v=media(i); if(v&&!still){v.preload='auto';v.play().catch(function(){});}
-    restartBar(); schedule();
+    restartBar(); schedule(); overlay(i);
   }
   function schedule(){clearTimeout(t); if(still||hold) return; t=setTimeout(function(){go(i+1);},dwell);}
   tabs.forEach(function(x,k){x.addEventListener('click',function(){go(k);});});
@@ -110,7 +110,91 @@ window.vsiFigError=function(img){if(img.dataset.fallback){img.src=img.dataset.fa
   b.addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>40)go(i+(dx<0?1:-1));});
   b.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1);});
   document.addEventListener('visibilitychange',function(){if(document.hidden)clearTimeout(t);else schedule();});
+  // overlays: a typed question and answer; image patches pruned to those that carry the subject
+  var otimers=[];
+  function later(ms,fn){otimers.push(setTimeout(fn,ms));}
+  function type(el,text,at,speed){
+    el.textContent='';
+    later(at,function(){el.classList.add('typing');});
+    for(var c=1;c<=text.length;c++)(function(c){later(at+c*speed,function(){el.textContent=text.slice(0,c);if(c===text.length)el.classList.remove('typing');});})(c);
+    return at+text.length*speed;
+  }
+  function inside(px,py,poly){var r=false;for(var a=0,z=poly.length-1;a<poly.length;z=a++){var xa=poly[a][0],ya=poly[a][1],xz=poly[z][0],yz=poly[z][1];
+    if(((ya>py)!==(yz>py))&&(px<(xz-xa)*(py-ya)/(yz-ya)+xa))r=!r;}return r;}
+  function tokens(slide){
+    var cv=slide.querySelector('.ov-tokens'), img=slide.querySelector('img'); if(!cv||!img) return;
+    var draw=function(){
+      var W=slide.clientWidth,H=slide.clientHeight,dpr=window.devicePixelRatio||1;
+      cv.width=W*dpr;cv.height=H*dpr;var g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+      var iw=img.naturalWidth,ih=img.naturalHeight; if(!iw) return;
+      var p=(cv.dataset.pos||'50% 50%').split(' ').map(function(x){return parseFloat(x)/100;});
+      var sc=Math.max(W/iw,H/ih),ox=(W-iw*sc)*p[0],oy=(H-ih*sc)*p[1];
+      var poly=JSON.parse(cv.dataset.poly), cell=W<760?36:56, cols=Math.ceil(W/cell), rows=Math.ceil(H/cell), cells=[], kept=0;
+      for(var r=0;r<rows;r++)for(var c=0;c<cols;c++){
+        var hit=false;
+        for(var s=0;s<9&&!hit;s++){var sx=c*cell+cell*((s%3)*.4+.1),sy=r*cell+cell*((Math.floor(s/3))*.4+.1);
+          hit=inside((sx-ox)/(iw*sc),(sy-oy)/(ih*sc),poly);}
+        cells.push({x:c*cell,y:r*cell,keep:hit}); if(hit)kept++;
+      }
+      // no outlines behind the title, so the words stay clean
+      var cap=slide.querySelector('.slide-cap').getBoundingClientRect(), sr=slide.getBoundingClientRect();
+      var cx0=cap.left-sr.left-12, cx1=cap.right-sr.left+12, cy0=cap.top-sr.top-12, cy1=cap.bottom-sr.top+12;
+      function under(q){return q.x<cx1&&q.x+cell>cx0&&q.y<cy1&&q.y+cell>cy0;}
+      var total=cells.length, n=slide.querySelector('.ov-n b'), tot=slide.querySelector('.ov-n span');
+      tot.textContent=total; n.textContent=total;
+      var pruned=cells.filter(function(q){return !q.keep;}).sort(function(){return Math.random()-.5;});
+      function paint(k){
+        g.clearRect(0,0,W,H);
+        g.fillStyle='rgba(8,10,14,.72)';
+        for(var q=0;q<k;q++)g.fillRect(pruned[q].x,pruned[q].y,cell,cell);
+        g.strokeStyle='rgba(255,255,255,.22)';g.lineWidth=1;g.beginPath();
+        for(var x=0;x<=W;x+=cell){g.moveTo(x+.5,0);g.lineTo(x+.5,H);} for(var y=0;y<=H;y+=cell){g.moveTo(0,y+.5);g.lineTo(W,y+.5);} g.stroke();
+        g.strokeStyle='rgba(255,255,255,.9)';
+        cells.forEach(function(q){if(q.keep&&!under(q))g.strokeRect(q.x+.5,q.y+.5,cell-1,cell-1);});
+        n.textContent=total-k;
+      }
+      if(still){paint(pruned.length);return;}
+      paint(0);
+      var steps=24;
+      for(var s2=1;s2<=steps;s2++)(function(s2){later(900+s2*90,function(){paint(Math.round(pruned.length*s2/steps));});})(s2);
+    };
+    if(img.complete&&img.naturalWidth)draw();else img.addEventListener('load',draw,{once:true});
+  }
+  function overlay(k){
+    otimers.forEach(clearTimeout); otimers=[];
+    var sl=slides[k], q=sl.querySelector('.ov-q'), a=sl.querySelector('.ov-a');
+    if(q&&!still){var t2=type(q,q.dataset.t,500,38);type(a,a.dataset.t,t2+500,28);}
+    tokens(sl);
+  }
+  var rz=0; window.addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(function(){tokens(slides[i]);},200);});
   if(!still) b.classList.add('playing');
   var v=media(0); if(v&&!still) v.play().catch(function(){});
-  schedule();
+  schedule(); overlay(0);
+})();
+// Home: the lab on a quiet tilted map (MapLibre with OpenFreeMap's monochrome style), loaded when it comes into view
+(function(){
+  var el=document.getElementById('lab-map'); if(!el) return;
+  var lat=+el.dataset.lat, lng=+el.dataset.lng, V='4.7.1';
+  var dark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+  function load(){
+    var css=document.createElement('link'); css.rel='stylesheet'; css.href='https://cdn.jsdelivr.net/npm/maplibre-gl@'+V+'/dist/maplibre-gl.css'; document.head.appendChild(css);
+    var js=document.createElement('script'); js.src='https://cdn.jsdelivr.net/npm/maplibre-gl@'+V+'/dist/maplibre-gl.js'; js.onload=draw; document.head.appendChild(js);
+  }
+  function draw(){
+    var wide=window.innerWidth>760;
+    var map=new maplibregl.Map({container:el,style:'https://tiles.openfreemap.org/styles/'+(dark?'dark':'positron'),
+      center:wide?[lng-0.0042,lat+0.0004]:[lng,lat],zoom:wide?16.1:15.6,pitch:52,bearing:-18,attributionControl:{compact:true},
+      cooperativeGestures:true,dragRotate:false,pitchWithRotate:false,touchPitch:false});
+    map.on('load',function(){
+      // buildings rise in 3D, in the map's own greys
+      try{map.addLayer({id:'vsi-3d',type:'fill-extrusion',source:'openmaptiles','source-layer':'building',minzoom:14,
+        paint:{'fill-extrusion-color':dark?'#2b2a27':'#e4e1db','fill-extrusion-height':['coalesce',['get','render_height'],10],
+          'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.92}});}catch(e){}
+      var pin=document.createElement('div'); pin.className='lab-pin'; pin.innerHTML='<b>VSI Lab</b><i></i><s></s>';
+      new maplibregl.Marker({element:pin,anchor:'bottom'}).setLngLat([lng,lat]).addTo(map);
+    });
+  }
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){io.disconnect();load();}},{rootMargin:'400px'}); io.observe(el);
+  } else load();
 })();

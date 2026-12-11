@@ -234,9 +234,11 @@ def page_research():
         out.append(section(f'<span class="r-num" aria-hidden="true">{numeral}</span>{e(d["title"])}',
             f'<div class="r-text"><p class="lead">{e(d["summary"])}</p>{figure(d)}<ul class="topics">{topics}</ul>'
             f'<h3 class="minor">Related papers</h3><ul class="r-papers">{papers}</ul></div>', d['id'], 'stack numbered'))
-    collab = ''.join(f'<li>{e(c)}</li>' for c in RESEARCH.get('collaborations', []))
+    collab = ''.join(f'<div class="co-group"><h3 class="minor">{e(g["institution"])}</h3><ul class="co">'
+                     + ''.join(f'<li>{e(u)}</li>' for u in g.get('units', [])) + '</ul></div>'
+                     for g in RESEARCH.get('collaborations', []))
     if collab:
-        out.append(section('Collaborations', f'<p>Our clinical and academic partners include:</p><ul class="plain">{collab}</ul>', 'collaborations', 'stack'))
+        out.append(section('Collaborations', f'<div class="co-grid">{collab}</div>', 'collaborations'))
     return ''.join(out)
 
 def page_publications():

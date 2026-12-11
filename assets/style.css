@@ -440,3 +440,11 @@ html{overflow-y:scroll}
 .nav-sub a:last-child{padding-bottom:16px}
 .nav-dd:hover .nav-sub,.nav-dd:focus-within .nav-sub{display:block}
 @media (max-width:900px){.nav-sub{display:none!important}}
+
+/* Research: collaborations, title in the left column like the other section titles, partners grouped by institution */
+#collaborations{border-top-color:color-mix(in srgb,var(--ink) 24%,var(--paper))}
+.co-grid{columns:2;column-gap:56px}
+.co-group{break-inside:avoid;display:grid;gap:12px;margin-bottom:30px}
+.co{display:grid;gap:8px}
+.co li{line-height:1.4}
+@media (max-width:760px){.co-grid{columns:1}}

@@ -6,7 +6,7 @@
 # papers:  two or three related papers, copied exactly from the titles in
 #          publications.yml, in the order to show them. Venue and year are added automatically.
 #
-# collaborations: partner groups listed at the bottom of the Research page
+# collaborations: partners listed at the bottom of the Research page, grouped by institution
 # ─────────────────────────────────────────────────────────────────────────────
 
 directions:
@@ -55,9 +55,16 @@ directions:
       - "BCG-Former: Toward Pareto-Efficient Hyperspectral Image Classification via Band-Contextual Gating"
 
 collaborations:
-  - Department of Ophthalmology and Vision Science, University of Arizona
-  - Division of Cardiothoracic Surgery and Department of Emergency Medicine, University of Arizona College of Medicine
-  - Wyant College of Optical Sciences, University of Arizona
-  - Arizona Center for Telemedicine and Digital Health, University of Arizona
-  - Schepens Eye Research Institute of Massachusetts Eye and Ear, Harvard Medical School
-  - Department of Ophthalmology, Jeju National University Hospital, Korea
+  # grouped by institution; each unit is one line under its institution
+  - institution: University of Arizona
+    units:
+      - Department of Ophthalmology and Vision Science
+      - Division of Cardiothoracic Surgery and Department of Emergency Medicine, College of Medicine
+      - Wyant College of Optical Sciences
+      - Arizona Center for Telemedicine and Digital Health
+  - institution: Harvard Medical School
+    units:
+      - Schepens Eye Research Institute of Massachusetts Eye and Ear
+  - institution: Jeju National University Hospital, Korea
+    units:
+      - Department of Ophthalmology

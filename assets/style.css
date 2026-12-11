@@ -804,3 +804,24 @@ h1,h2,h3,.slide-title{text-wrap:balance}
 .fig-open{display:block;cursor:zoom-in}
 .fig-open:focus-visible{outline:1px solid var(--ink);outline-offset:4px}
 @media (max-width:760px){.r-num{text-align:left !important;justify-self:start}}
+/* slide II: both columns start on the same top line; the block as a whole sits centred above the tabs */
+@media (min-width:761px){
+  .gallery{height:auto;top:calc((100% - 96px) / 2);transform:translateY(-50%);align-items:flex-start}
+  .gal-col{justify-content:flex-start}
+}
+/* slide II: the 3D column runs the full height of the medical column, its image filling the space */
+@media (min-width:761px){
+  .gallery{align-items:stretch}
+  .gal-col-r .gal-item{flex:1;display:flex;flex-direction:column;gap:12px}
+  .gal-col-r .gal-pics{flex:1;min-height:0;position:relative}
+  .gal-col-r .gal-pics img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:42% 50%}
+}
+/* slide II (final): a plain two-by-two grid, every example on the same column and row lines */
+@media (min-width:761px){
+  .gallery{display:grid;grid-template-columns:1fr 1fr;gap:40px 36px;align-items:start;padding:0}
+  .gal-col,.gal-col-r{display:contents}
+  .gal-col-r .gal-item{flex:none;display:grid;gap:12px}
+  .gal-col-r .gal-pics{flex:none;position:static}
+  .gal-col-r .gal-pics img{position:static;height:auto;object-fit:initial}
+  .gal-round{grid-template-columns:96px 1fr}
+}

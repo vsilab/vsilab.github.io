@@ -100,7 +100,7 @@ def pub_item(p):
             + (f'<p class="pub-links">{"".join(links)}</p>' if links else '') + '</div></li>')
 
 def figure(d):
-    """Overview illustration for the home page. A missing file shows a blank panel instead of a broken image."""
+    """Overview illustration for a research direction. A missing file shows a blank panel instead of a broken image."""
     f = d.get('figure') or ''
     if os.path.exists(os.path.join(ROOT, 'assets', 'figures', f)):
         img = (f'<img src="assets/figures/{e(f)}?v={ver("figures/" + f)}" alt="{e(d.get("figure_alt", d["title"]))}" loading="lazy" decoding="async" '
@@ -147,15 +147,17 @@ def footer():
             f'</div></footer>')
 
 # ───────────────────────── pages ─────────────────────────
-def page_home():
+def pi_block():
     pi = SITE['pi']
     links = [ext(pi['scholar'], 'Google Scholar'), ext(pi['orcid'], 'ORCID'), f'<a href="mailto:{e(SITE["email"])}">{e(SITE["email"])}</a>']
     if pi.get('cv'):
         links.insert(0, ext(pi['cv'], 'Curriculum vitae'))
-    pi_html = (f'<div class="pi"><div class="pi-text"><p class="pi-name">{e(pi["name"])}</p>'
-               f'<p class="pi-roles">{"<br>".join(e(t) for t in pi["titles"])}</p>'
-               + ''.join(f'<p>{e(b.strip())}</p>' for b in pi['bio'])
-               + f'<p class="pi-links">{"".join(links)}</p></div>{photo(pi["photo"], pi["name"], "pi-photo portrait")}</div>')
+    return (f'<div class="pi"><div class="pi-text"><p class="pi-name">{e(pi["name"])}</p>'
+            f'<p class="pi-roles">{"<br>".join(e(t) for t in pi["titles"])}</p>'
+            + ''.join(f'<p>{e(b.strip())}</p>' for b in pi['bio'])
+            + f'<p class="pi-links">{"".join(links)}</p></div>{photo(pi["photo"], pi["name"], "pi-photo portrait")}</div>')
+
+def service_block():
     rv = SERVICE['reviewer']
     rvhtml = (f'<div class="svc-rv"><h3 class="minor">Reviewer</h3>'
                f'<p class="rv"><span>Journals</span>{", ".join(e(x) for x in rv["journals"])}</p>'
@@ -165,15 +167,49 @@ def page_home():
         + ''.join(f'<li><span class="svc-what"><span class="svc-name">{e(i["name"])}</span><span class="svc-role">{e(i["role"])}</span></span>'
                   f'<span class="svc-year">{e(i.get("years", ""))}</span></li>' for i in g['items']) + '</ul></div>'
         for g in SERVICE['groups'])
-    dirs = ''.join(f'<article class="dir"><div class="dir-text">'
-                   f'<h3><a href="{href("research", d["id"])}">{e(d["title"])}</a></h3>'
-                   f'<p>{e(d["summary"])}</p></div>{figure(d)}</article>' for d in RESEARCH['directions'])
+    return f'<div class="svc-grid">{groups}</div>{rvhtml}'
+
+# Home visual: the lab's aim in one picture. A photograph is uncovered one patch at a time (limited visual evidence)
+# while the model's confidence that it can answer the question climbs; it answers once confidence passes the
+# threshold, with most of the image still unseen. site.js plays it; without script it shows the final state.
+HERO_GRID = (6, 8)                       # columns, rows of patches over the 3:4 photograph
+HERO_STEPS = [((3, 2), .12), ((2, 3), .22), ((3, 3), .30), ((2, 2), .33), ((3, 4), .38), ((4, 4), .55),
+              ((1, 4), .68), ((4, 3), .74), ((0, 4), .83), ((5, 4), .88), ((1, 5), .93)]
+HERO_THRESHOLD = .9
+
+def hero_visual():
+    cols, rows = HERO_GRID
+    order = {c: i for i, (c, _) in enumerate(HERO_STEPS)}
+    tiles = ''.join(f'<span class="ev-tile" data-step="{order[(x, y)]}"></span>' if (x, y) in order else '<span class="ev-tile"></span>'
+                    for y in range(rows) for x in range(cols))
+    n, total = len(HERO_STEPS), cols * rows
+    conf = ','.join(f'{c:.2f}' for _, c in HERO_STEPS)
+    # plot in a 300 x 150 box: x = patches observed (0..total/2), y = confidence (0..1)
+    W, H, xmax = 300, 150, 16
+    ty = H * (1 - HERO_THRESHOLD)
+    ticks = ''.join(f'<text x="{W * k / xmax:.1f}" y="{H + 16}" text-anchor="middle">{k}</text>' for k in (0, 4, 8, 12, 16))
+    plot = (f'<svg class="ev-plot" viewBox="-34 -14 {W + 74} {H + 46}" aria-hidden="true">'
+            f'<line class="ax" x1="0" y1="{H}" x2="{W}" y2="{H}"/><line class="ax" x1="0" y1="0" x2="0" y2="{H}"/>'
+            f'<text x="-8" y="{H + 4}" text-anchor="end">0</text><text x="-8" y="4" text-anchor="end">1</text>'
+            f'{ticks}<text class="ax-t" x="{W / 2}" y="{H + 34}" text-anchor="middle">Patches observed</text>'
+            f'<line class="thr" x1="0" y1="{ty:.1f}" x2="{W}" y2="{ty:.1f}"/><text class="thr-t" x="{W + 6}" y="{ty + 4:.1f}">Answer</text>'
+            f'<polyline class="trace" points="0,{H}"/><circle class="dot" cx="0" cy="{H}" r="4"/></svg>')
+    alt = (f'A photograph of Rodin\'s The Thinker in a garden is uncovered one patch at a time. As each patch is observed, '
+           f'the model\'s confidence that the statue stands in a garden rises; it answers yes once confidence passes the '
+           f'threshold, after {n} of {total} patches.')
+    return (f'<figure class="evidence" data-total="{total}" data-conf="{conf}" data-thr="{HERO_THRESHOLD}" data-w="{W}" data-h="{H}" data-xmax="{xmax}" '
+            f'role="img" aria-label="{e(alt)}">'
+            f'<div class="ev-photo" style="--cols:{cols};--rows:{rows}"><img src="assets/hero-thinker.jpg?v={ver("hero-thinker.jpg")}" alt="" decoding="async">'
+            f'<div class="ev-tiles">{tiles}</div></div>'
+            f'<div class="ev-side"><p class="ev-k">Question</p><p class="ev-q">Is the statue in a garden?</p>'
+            f'<p class="ev-k ev-k2">Confidence</p>{plot}'
+            f'<p class="ev-status"><span class="ev-wait">Looking for more evidence, <b class="ev-n">0</b> of {total} patches</span>'
+            f'<span class="ev-done">Yes, answered from {n} of {total} patches</span></p></div></figure>')
+
+def page_home():
     return (f'<section class="hero"><h1>{e(SITE["statement"])}</h1><p>{e(SITE["intro"].strip())}</p>'
-            f'<p class="join"><span>Join the lab.</span> {e(SITE["join"].strip())} <a href="mailto:{e(SITE["email"])}">{e(SITE["email"])}</a></p></section>'
-            + section('Principal Investigator', pi_html, 'pi')
-            + section('Academic and Professional Service', f'<div class="svc-grid">{groups}</div>{rvhtml}', 'service')
-            + section('Current Research', f'<div class="dirs">{dirs}</div>'
-                      f'<p class="sec-more"><a href="{href("research")}">More on our research</a></p>', 'current'))
+            f'{hero_visual()}'
+            f'<p class="join"><span>Join the lab.</span> {e(SITE["join"].strip())} <a href="mailto:{e(SITE["email"])}">{e(SITE["email"])}</a></p></section>')
 
 def page_research():
     out = [page_head('Research', 'Our work follows three connected directions. Each is listed below with related papers.')]
@@ -190,7 +226,7 @@ def page_research():
             papers += f'<li>{ttl}<span>{venue_year(p)}{status}</span></li>'
         numeral = ('I', 'II', 'III', 'IV', 'V', 'VI')[n]
         out.append(section(f'<span class="r-num" aria-hidden="true">{numeral}</span>{e(d["title"])}',
-            f'<div class="r-text"><p class="lead">{e(d["summary"])}</p><ul class="topics">{topics}</ul>'
+            f'<div class="r-text"><p class="lead">{e(d["summary"])}</p>{figure(d)}<ul class="topics">{topics}</ul>'
             f'<h3 class="minor">Related papers</h3><ul class="r-papers">{papers}</ul></div>', d['id'], 'stack numbered'))
     collab = ''.join(f'<li>{e(c)}</li>' for c in RESEARCH.get('collaborations', []))
     if collab:
@@ -213,7 +249,10 @@ def page_publications():
     return head + ''.join(groups) + '<p class="empty" id="pub-empty" hidden>No publications in this category.</p>'
 
 def page_people():
-    out = [page_head('People', 'Students, researchers, and collaborators in the lab.')]
+    """Two tabs: Professor (PI and service) and Lab Members (current members and alumni).
+    site.js shows one at a time from the URL hash; without script both show, one after the other."""
+    prof = section('Principal Investigator', pi_block(), 'pi') + section('Academic and Professional Service', service_block(), 'service')
+    mem = []
     for role, label in ROLES:
         ms = [m for m in PEOPLE['members'] if m.get('role') == role]
         if not ms:
@@ -221,7 +260,7 @@ def page_people():
         cards = ''.join(f'<li class="person">{photo(m.get("photo"), m["name"])}<p class="p-name">{e(m["name"])}</p>'
                         f'<p class="p-dept">{e(m.get("program", ""))}</p>'
                         + (f'<p class="p-dept">{e(m["note"])}</p>' if m.get('note') else '') + '</li>' for m in ms)
-        out.append(section(label, f'<ul class="people">{cards}</ul>', role))
+        mem.append(section(label, f'<ul class="people">{cards}</ul>', role))
     al = ''
     for g, label in ALUMNI_GROUPS:
         rows = [a for a in PEOPLE.get('alumni', []) if a.get('group') == g]
@@ -230,8 +269,12 @@ def page_people():
                    + ''.join(f'<li><span class="al-name">{e(a["name"])}</span><span>{e(a.get("years", ""))}</span>'
                              + (f'<span class="al-now">{e(a["now"])}</span>' if a.get('now') else '') + '</li>' for a in rows)
                    + '</ul></div>')
-    out.append(section('Alumni', f'<div class="al-grid">{al}</div>', 'alumni'))
-    return ''.join(out)
+    mem.append(section('Alumni', f'<div class="al-grid">{al}</div>', 'alumni'))
+    tabs = (f'<nav class="subtabs" aria-label="People"><a href="#professor" data-tab="professor" aria-current="page">Professor</a>'
+            f'<a href="#members" data-tab="members">Lab Members</a></nav>')
+    return (f'<section class="page-head"><h1>People</h1>{tabs}</section>'
+            f'<div class="tabpanel" data-panel="professor">{prof}</div>'
+            f'<div class="tabpanel" data-panel="members">{"".join(mem)}</div>')
 
 def keep_codes(text):
     """Keep course codes such as (ECE 599) on one line."""

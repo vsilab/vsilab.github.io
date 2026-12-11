@@ -383,3 +383,50 @@ figcaption a:hover{text-decoration:underline}
 /* keep the scrollbar on every page, so short pages (Teaching, Resources) don't sit a few pixels right of long ones.
    overflow-y:scroll also covers Safari, which ignores scrollbar-gutter */
 html{overflow-y:scroll}
+
+/* ── home: one visual for the lab's aim. A photograph uncovered patch by patch beside the model's confidence.
+   Drawn on the figure mat in the figure palette, so it reads the same in light and dark mode. */
+.evidence{--e-ink:#111418;--e-grey:#5f6670;--e-mid:#a0a6ae;--e-rule:#dde0e5;--e-cover:#eef0f2;--e-navy:#1b2a44;--e-green:#3e6a5a;
+  margin:22px 0 6px;padding:36px 40px;background:var(--mat);border:1px solid var(--rule);color:var(--e-ink);
+  display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr);gap:52px;align-items:center}
+.ev-photo{position:relative;aspect-ratio:3/4;overflow:hidden;background:var(--e-cover)}
+.ev-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ev-tiles{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--cols),1fr);grid-template-rows:repeat(var(--rows),1fr)}
+.ev-tile{background:var(--e-cover);box-shadow:inset 0 0 0 .5px #fff;transition:opacity .5s ease}
+.ev-tile.on{opacity:0}
+.ev-side{display:grid;gap:8px;align-content:center;min-width:0}
+.hero .evidence p{max-width:none;width:auto;color:var(--e-ink)}
+.evidence .ev-k{font:500 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--e-grey)}
+.ev-k2{margin-top:22px}
+.ev-q{font-size:var(--fs-2);font-style:italic;line-height:1.3;color:var(--e-ink)}
+.ev-plot{display:block;width:100%;max-width:400px;height:auto;overflow:visible;margin-top:6px}
+.ev-plot text{font:400 10.5px var(--sans);fill:var(--e-grey)}
+.ev-plot .ax-t{letter-spacing:.02em}
+.ev-plot .ax{stroke:var(--e-mid);stroke-width:1}
+.ev-plot .thr{stroke:var(--e-green);stroke-width:1;stroke-dasharray:4 4}
+.ev-plot .thr-t{fill:var(--e-green);font-weight:500}
+.ev-plot .trace{fill:none;stroke:var(--e-navy);stroke-width:1.8;stroke-linejoin:round}
+.ev-plot .dot{fill:var(--e-navy);transition:fill .3s}
+.evidence.done .ev-plot .dot{fill:var(--e-green)}
+.evidence .ev-status{font-size:var(--fs-5);margin-top:10px;min-height:1.5em;color:var(--e-grey)}
+.ev-status b{font-weight:500;font-variant-numeric:tabular-nums;color:var(--e-ink)}
+.ev-done{display:none;color:var(--e-green);font-weight:500}
+.evidence.done .ev-wait{display:none}
+.evidence.done .ev-done{display:inline}
+@media (max-width:760px){
+  .evidence{grid-template-columns:1fr;gap:26px;padding:22px 20px 26px}
+  .ev-photo{width:min(100%,250px);justify-self:center}
+  .ev-q{font-size:19px}
+  .ev-k2{margin-top:14px}
+}
+
+/* ── People: Professor and Lab Members tabs */
+.page-head .subtabs{display:flex;gap:36px;margin-top:10px;font:500 var(--fs-6)/1 var(--sans);letter-spacing:.14em;text-transform:uppercase}
+.subtabs a{color:var(--muted);text-decoration:none;padding-bottom:8px;border-bottom:1px solid transparent}
+.subtabs a:hover{color:var(--ink)}
+.subtabs a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--ink)}
+.js .tabpanel[hidden]{display:none}
+#pi,#service{--muted:color-mix(in srgb,var(--ink) 80%,var(--paper));--rule:color-mix(in srgb,var(--ink) 17%,var(--paper))}
+.r-text .fig{margin:6px 0 4px}
+.r-text .fig-mat{aspect-ratio:auto;padding:22px}
+.r-text .fig-mat img{height:auto}

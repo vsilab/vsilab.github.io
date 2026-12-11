@@ -57,3 +57,55 @@ window.vsiFigError=function(img){if(img.dataset.fallback){img.src=img.dataset.fa
   } else { ps.forEach(function(p){p.classList.add('on');}); }
   ps.forEach(function(p){p.addEventListener('click',function(){p.classList.toggle('on');});});
 })();
+// People: Professor and Lab Members tabs, chosen by the URL hash (#professor, #members, or any section inside one)
+(function(){
+  var d=document, panels=[].slice.call(d.querySelectorAll('[data-panel]')), tabs=[].slice.call(d.querySelectorAll('[data-tab]'));
+  if(!panels.length) return;
+  function pick(h){
+    h=(h||'').replace('#','');
+    for(var i=0;i<panels.length;i++){var p=panels[i];if(p.dataset.panel===h||(h&&p.querySelector('[id="'+h+'"]')))return p.dataset.panel;}
+    return panels[0].dataset.panel;
+  }
+  function show(name){
+    panels.forEach(function(p){p.hidden=p.dataset.panel!==name;});
+    tabs.forEach(function(t){if(t.dataset.tab===name)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current');});
+  }
+  tabs.forEach(function(t){t.addEventListener('click',function(ev){ev.preventDefault();show(t.dataset.tab);
+    try{history.replaceState(null,'','#'+t.dataset.tab);}catch(e){}});});
+  window.addEventListener('hashchange',function(){show(pick(location.hash));});
+  show(pick(location.hash));
+  var h=location.hash.replace('#','');
+  if(h&&h!=='professor'&&h!=='members'){var el=d.getElementById(h);if(el)el.scrollIntoView();}
+  else if(h) window.scrollTo(0,0);
+})();
+// Home: a photograph uncovered patch by patch while the confidence trace climbs to the answer threshold
+(function(){
+  var fig=document.querySelector('.evidence'); if(!fig) return;
+  var conf=fig.dataset.conf.split(',').map(Number), thr=+fig.dataset.thr, W=+fig.dataset.w, H=+fig.dataset.h, xmax=+fig.dataset.xmax;
+  var tiles=[].slice.call(fig.querySelectorAll('.ev-tile[data-step]')).sort(function(a,b){return a.dataset.step-b.dataset.step;});
+  var trace=fig.querySelector('.trace'), dot=fig.querySelector('.dot'), count=fig.querySelector('.ev-n');
+  var n=conf.length, timers=[], raf=0;
+  function P(k){return [W*k/xmax, H*(1-(k?conf[k-1]:0))];}
+  function pts(k){var a=['0,'+H];for(var i=1;i<=k;i++){var p=P(i-1),q=P(i);a.push(q[0]+','+p[1],q[0]+','+q[1]);}return a;}
+  function draw(k,f){            // state after k observed patches; f in [0,1] eases the k-th step in
+    var a=pts(k-1>0?k-1:0);
+    if(k>0){var p=P(k-1),q=P(k),x=p[0]+(q[0]-p[0])*Math.min(1,f*2),y=p[1]+(q[1]-p[1])*Math.max(0,f*2-1);a.push(x+','+p[1]);a.push(x+','+y);dot.setAttribute('cx',x);dot.setAttribute('cy',y);}
+    else{dot.setAttribute('cx',0);dot.setAttribute('cy',H);}
+    trace.setAttribute('points',a.join(' '));
+  }
+  function state(k){tiles.forEach(function(t,i){t.classList.toggle('on',i<k);});count.textContent=k;fig.classList.toggle('done',k>=n&&conf[n-1]>=thr);}
+  function final(){state(n);draw(n,1);}
+  function stop(){timers.forEach(clearTimeout);timers=[];cancelAnimationFrame(raf);}
+  function at(ms,fn){timers.push(setTimeout(fn,ms));}
+  function step(k){state(k);var t0=performance.now();(function go(now){var f=Math.min(1,(now-t0)/420);draw(k,f);if(f<1)raf=requestAnimationFrame(go);})(t0);}
+  function play(){
+    stop();state(0);draw(0,1);
+    var t=900, dt=720;
+    for(var k=1;k<=n;k++)(function(k){at(t,function(){step(k);});t+=dt;})(k);
+    at(t+3800,play);
+  }
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce||!('IntersectionObserver' in window)){final();return;}
+  final();
+  new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)play();else{stop();final();}});},{threshold:.35}).observe(fig);
+})();

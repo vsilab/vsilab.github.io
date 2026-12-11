@@ -35,7 +35,8 @@ for c in classes:
 F_=feats(np.array(src+tgt))
 E=TSNE(2,perplexity=30,init='pca',random_state=0).fit_transform(F_)
 n=len(src)
-json.dump({'xy':np.round(E,3).tolist(),'cls':ys+yt,'dom':[0]*n+[1]*len(tgt)},open('tsne.json','w'))
+json.dump({'xy':np.round(E,3).tolist(),'cls':ys+yt,'dom':[0]*n+[1]*len(tgt),
+           'ex_src':{str(c):np.round(src[ys.index(c)],3).tolist() for c in classes},'ex_tgt':{str(c):np.round(tgt[yt.index(c)],3).tolist() for c in classes}},open('tsne.json','w'))
 # a simple check of what the shift does: nearest-centroid classifier fit on source features
 cent={c:F_[:n][np.array(ys)==c].mean(0) for c in classes}
 pred=lambda X:[classes[int(np.argmin([np.linalg.norm(x-cent[c]) for c in classes]))] for x in X]

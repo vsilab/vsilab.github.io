@@ -613,25 +613,32 @@ def fig_reliable():
     sub(119.0, 'Token pruning', 'fewer image tokens')
 
     if os.environ.get('SHIFT_PANEL', 'tsne') == 'tsne':
-        # ── distribution shift (bottom right): a real t-SNE of ViT-B/16 class-token features. Handwritten digits 0, 3, 7
-        #    (scikit-learn): clean images as the source domain; other images of the same digits, blurred, noisier and lower in
-        #    contrast, as the target. Same classes, but the target forms its own clusters; a nearest-centroid classifier fit on
-        #    source features drops from 96% to 38% accuracy on the target. Computed by sources/tsne_digits_shift.py.
+        # ── distribution shift (bottom right): a real t-SNE of ViT-B/16 class-token features, handwritten digits 0, 3, 7
+        #    (scikit-learn). Left, clean images: the three digits form separate clusters. Right, other images of the same
+        #    digits, blurred, noisier and lower in contrast: the same model's features mix them. Below each, the accuracy
+        #    of a nearest-centroid classifier fit on clean features. Computed by sources/tsne_digits_shift.py.
         ax = axs
         import json as _json
         T = _json.load(open(os.path.join(os.path.dirname(__file__), 'sources', 'tsne-digits-shift.json')))
         E = np.array(T['xy']); cl = np.array(T['cls']); dm = np.array(T['dom'])
-        lo, hi = E.min(0), E.max(0)
-        X = lambda v: 10 + (v - lo[0]) / (hi[0] - lo[0]) * 66
-        Y = lambda v: 19 + (v - lo[1]) / (hi[1] - lo[1]) * 34
         ccol = {0: BLUE, 3: AMBER, 7: TEAL}
-        for c in (0, 3, 7):
-            P = E[(cl == c) & (dm == 0)]; ax.scatter(X(P[:, 0]), Y(P[:, 1]), s=13, color=ccol[c], lw=0, zorder=3)
-            P = E[(cl == c) & (dm == 1)]; ax.scatter(X(P[:, 0]), Y(P[:, 1]), s=14, facecolors='white', edgecolors=ccol[c], lw=.9, zorder=3)
-        ky = 10.5
-        ax.scatter([10], [ky], s=9, color=INK, lw=0); ax.text(12.2, ky, 'source', fontsize=T_NOTE, color=GREY, va='center')
-        ax.scatter([31], [ky], s=10, facecolors='white', edgecolors=INK, lw=.9); ax.text(33.2, ky, 'target', fontsize=T_NOTE, color=GREY, va='center')
-        ax.text(76, ky, 'accuracy 96% → 38%', fontsize=T_NOTE, color=INK, ha='right', va='center')
+        def thumb(img, x, y, w=3.9, col=INK):
+            ax.imshow(np.array(img), cmap='gray', vmin=0, vmax=1, extent=(x, x + w, y, y + w), zorder=4, interpolation='nearest')
+            ax.add_patch(Rectangle((x, y), w, w, fc='none', ec=col, lw=.8, zorder=5))
+        for d, x0, name, acc, ex in ((0, 6, 'Clean', '96%', 'ex_src'), (1, 45, 'Degraded', '38%', 'ex_tgt')):
+            bw, bh, by0 = 33, 27, 20.5
+            ax.add_patch(Rectangle((x0, by0), bw, bh, fc=LIGHT, ec='none', zorder=1))
+            P = E[dm == d]; lo, hi = P.min(0), P.max(0); pad = 3.2
+            sx = (bw - 2 * pad) / (hi[0] - lo[0]); sy = (bh - 2 * pad) / (hi[1] - lo[1])
+            for c in (0, 3, 7):
+                Q = P[cl[dm == d] == c]
+                kw = dict(s=12, color=ccol[c], lw=0) if d == 0 else dict(s=12, facecolors=ccol[c], edgecolors='white', lw=.4)
+                ax.scatter(x0 + pad + (Q[:, 0] - lo[0]) * sx, by0 + pad + (Q[:, 1] - lo[1]) * sy, zorder=3, **kw)
+            ax.text(x0, by0 + bh + 3.3, name, fontsize=T_LABEL, color=INK, ha='left', va='center')
+            for j, c in enumerate((0, 3, 7)):
+                thumb(T[ex][str(c)], x0 + bw - 3 * 3.9 - 2 * 1.0 + j * 4.9, by0 + bh + 1.3, col=ccol[c])
+            ax.text(x0 + bw / 2, by0 - 3.6, f'accuracy {acc}', fontsize=T_NOTE, color=INK if d else GREY, ha='center', va='center')
+        ax.text(41.5, 10.4, 'ViT-B/16 features, t-SNE', fontsize=T_NOTE, color=GREY, ha='center', va='center')
     else:
         # ── distribution shift (bottom right): covariate shift in a learned feature space. Two classes, a boundary
         #    fitted on the source domain, and the same classes after the shift; target points that land on the wrong

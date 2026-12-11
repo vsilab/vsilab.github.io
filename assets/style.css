@@ -795,3 +795,6 @@ body{overflow-x:clip}
 .oct-key span.lit{color:#fff}
 .oct-key span.lit::before{opacity:1}
 @media (max-width:760px){.oct-key{display:flex;margin-top:4px;min-height:12px}.oct-key span{display:none}.oct-key span.lit{display:inline-flex;font-size:8.5px}}
+/* OCT layer colour: muted amber, the one warm accent on the site */
+.oct-l{fill:#ee9a45;fill-opacity:.8}
+.oct-key span::before{background:#ee9a45}

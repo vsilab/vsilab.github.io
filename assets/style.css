@@ -798,3 +798,9 @@ body{overflow-x:clip}
 /* OCT layer colour: muted amber, the one warm accent on the site */
 .oct-l{fill:#ee9a45;fill-opacity:.8}
 .oct-key span::before{background:#ee9a45}
+/* final details: no single word left alone on a line; figures open at full size; mobile numerals in line with titles */
+p,li,figcaption,.pub-title,.m-name,.svc-name,.co{text-wrap:pretty}
+h1,h2,h3,.slide-title{text-wrap:balance}
+.fig-open{display:block;cursor:zoom-in}
+.fig-open:focus-visible{outline:1px solid var(--ink);outline-offset:4px}
+@media (max-width:760px){.r-num{text-align:left !important;justify-self:start}}

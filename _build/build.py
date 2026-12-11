@@ -115,8 +115,9 @@ def figure(d):
     """Overview illustration for a research direction. A missing file shows a blank panel instead of a broken image."""
     f = d.get('figure') or ''
     if os.path.exists(os.path.join(ROOT, 'assets', 'figures', f)):
-        img = (f'<img src="assets/figures/{e(f)}?v={ver("figures/" + f)}" alt="{e(d.get("figure_alt", d["title"]))}" loading="lazy" decoding="async" '
-               f'onerror="vsiFigError(this)">')
+        img = (f'<a class="fig-open" href="assets/figures/{e(f)}?v={ver("figures/" + f)}" target="_blank" rel="noopener" aria-label="Open the figure at full size">'
+               f'<img src="assets/figures/{e(f)}?v={ver("figures/" + f)}" alt="{e(d.get("figure_alt", d["title"]))}" loading="lazy" decoding="async" '
+               f'onerror="vsiFigError(this)"></a>')
         cls = ''
     else:
         img, cls = '', ' is-empty'

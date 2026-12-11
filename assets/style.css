@@ -892,3 +892,27 @@ body[data-page="research"] .page-head>p{max-width:none}
 /* Publications: the note under the title stays on one line where it fits */
 body[data-page="publications"] .page-head>p{max-width:none}
 @media (min-width:761px){body[data-page="publications"] .page-head>p{white-space:nowrap}}
+
+/* Research plates: real images on a quiet grid, no frames, one small label each */
+.plate{display:grid;gap:22px 14px;margin:34px 0 34px}
+.plate figure{margin:0;display:grid;gap:10px;align-content:start}
+.plate img{width:100%;height:100%;object-fit:cover;display:block}
+.plate figcaption{font:500 10.5px/1.4 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.plate-row4{grid-template-columns:repeat(4,1fr)}
+.plate-row4 img{aspect-ratio:243/178}
+.plate-med{grid-template-columns:1fr 2fr}
+.plate-med figure:nth-child(1) img{aspect-ratio:1}
+.plate-med figure:nth-child(2) img{aspect-ratio:2}
+.plate-med figure:nth-child(3){grid-column:1/-1}
+.plate-med figure:nth-child(3) img{aspect-ratio:750/191}
+.plate-pair{grid-template-columns:3fr 5fr;align-items:end}
+.plate-pair figure:nth-child(1) img{aspect-ratio:3/4}
+.plate-pair figure:nth-child(2) img{aspect-ratio:5.6/4;object-fit:contain}
+/* topics on one quiet line instead of a dashed list */
+.r-text .topics{list-style:none;padding:0;margin:0 0 30px;display:flex;flex-wrap:wrap;gap:4px 0;color:var(--muted)}
+.r-text .topics li{padding:0;margin:0}
+.r-text .topics li::before{content:none !important}
+.r-text .topics li:not(:last-child)::after{content:"·";margin:0 12px;color:var(--muted)}
+@media (max-width:760px){.plate{gap:16px 10px;margin:24px 0}.plate-row4{grid-template-columns:repeat(2,1fr)}.plate-pair{grid-template-columns:1fr 1.4fr}}
+@media (max-width:760px){.plate-pair{grid-template-columns:1fr}.plate-pair figure:nth-child(1) img{width:70%}}
+@media (prefers-color-scheme:dark){.plate-pair figure:nth-child(2) img{background:#f6f5f2;border-radius:2px}}

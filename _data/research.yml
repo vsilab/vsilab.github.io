@@ -20,6 +20,14 @@ directions:
   - id: multimodal
     title: Multimodal Perception and Decision Systems
     summary: Models that combine images, video, audio, and text, and decide when the evidence is enough to act.
+    # plate: the picture shown for this direction on the Research page (layout: a named grid in style.css)
+    plate:
+      layout: row4
+      items:
+        - {image: home/robot-1.webp, label: Observe}
+        - {image: home/robot-2.webp, label: Remove cover}
+        - {image: home/robot-3.webp, label: Re-observe}
+        - {image: home/robot-4.webp, label: Grasp}
     topics:
       - Vision-language models for perception and robotics
       - Multimodal reasoning under uncertainty
@@ -42,6 +50,12 @@ directions:
   - id: medical
     title: Image, Video, and 3D Scene Understanding
     summary: Medical images, surgical video, human motion, brain connectivity, and 3D maps of indoor scenes.
+    plate:
+      layout: med
+      items:
+        - {image: home/med-fundus.webp, label: Fundus photograph}
+        - {image: home/scene-slam.webp, label: Indoor SLAM}
+        - {image: research/oct-layers.webp, label: 'OCT, annotated retinal layers'}
     topics:
       - Foundation models for medical and ophthalmic imaging
       - Surgical video understanding
@@ -65,6 +79,11 @@ directions:
   - id: reliable
     title: Reliable and Efficient AI Systems
     summary: Models that hold up under distribution shift and run on the hardware at hand, through test-time adaptation and distillation.
+    plate:
+      layout: pair
+      items:
+        - {image: research/pruned-statue.webp, label: Token pruning}
+        - {image: research/shift-confidence.svg, label: Accuracy and confidence under image degradation}
     topics:
       - Robustness to distribution shift; test-time adaptation
       - Knowledge distillation and compact models

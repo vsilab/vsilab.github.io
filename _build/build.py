@@ -111,6 +111,15 @@ def pub_item(p):
             f'<p class="pub-meta"><i>{e(p["venue"])}</i></p>'
             + (f'<p class="pub-links">{"".join(links)}</p>' if links else '') + '</div></li>')
 
+def plate(d):
+    """One restrained picture per direction: a few real images on a named grid, each with a short label."""
+    pl = d.get('plate')
+    if not pl: return figure(d)
+    cells = ''.join(f'<figure><img src="assets/{e(it["image"])}?v={ver(it["image"])}" alt="{e(it["label"])}" loading="lazy" decoding="async">'
+                    f'<figcaption>{e(it["label"])}</figcaption></figure>' for it in pl['items'])
+    return f'<div class="plate plate-{e(pl["layout"])}">{cells}</div>'
+
+
 def figure(d):
     """Overview illustration for a research direction. A missing file shows a blank panel instead of a broken image."""
     f = d.get('figure') or ''
@@ -292,7 +301,7 @@ def page_research():
             papers += f'<li>{ttl}<span>{venue_year(p)}{status}</span></li>'
         numeral = ('I', 'II', 'III', 'IV', 'V', 'VI')[n]
         out.append(section(f'<span class="r-num" aria-hidden="true">{numeral}</span>{e(d["title"])}',
-            f'<div class="r-text"><p class="lead">{e(d["summary"])}</p>{figure(d)}<ul class="topics">{topics}</ul>'
+            f'<div class="r-text"><p class="lead">{e(d["summary"])}</p>{plate(d)}<ul class="topics">{topics}</ul>'
             f'<h3 class="minor">Related papers</h3><ul class="r-papers">{papers}</ul></div>', d['id'], 'stack numbered'))
     collab = ''.join(f'<div class="co-group"><h3 class="minor">{e(g["institution"])}</h3><ul class="co">'
                      + ''.join(f'<li>{e(u)}</li>' for u in g.get('units', [])) + '</ul></div>'

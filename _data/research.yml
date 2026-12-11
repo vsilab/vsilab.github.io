@@ -55,8 +55,8 @@ directions:
       gallery:
         - {image: med-fundus.webp, shape: round, label: Fundus photograph, task: Diabetic retinopathy grading}
         - {kind: oct, image: med-oct.webp, label: OCT B-scan, task: 'Eight retinal layers (NR206)'}
-        - {images: [med-us-1.webp, med-us-2.webp, med-us-3.webp], label: Compression ultrasound, task: DVT screening with deferral}
         - {image: scene-slam.webp, side: right, label: Indoor SLAM, task: 'A room mapped online by a TurtleBot4'}
+        - {side: right, images: [med-us-1.webp, med-us-2.webp, med-us-3.webp], label: Compression ultrasound, task: DVT screening with deferral}
     papers:
       - "SegSTRONG-C: Segmenting Surgical Tools Robustly On Non-adversarial Generated 'Corruptions', an EndoVis'24 Challenge"
       - "RVO-MIS: Robust Visual Odometry for Minimally Invasive Surgery"

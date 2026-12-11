@@ -98,13 +98,15 @@ window.vsiFigError=function(img){if(img.dataset.fallback){img.src=img.dataset.fa
     v=media(i); if(v&&!still){v.preload='auto';v.play().catch(function(){});}
     restartBar(); schedule(); overlay(i);
   }
-  function schedule(){clearTimeout(t); if(still||hold) return; t=setTimeout(function(){go(i+1);},dwell);}
+  function schedule(){clearTimeout(t); if(hold) return; t=setTimeout(function(){go(i+1);},dwellFor(i));}
+  function dwellFor(k){var sl=slides[k];return sl.querySelector('.ov-q')?10500:sl.querySelector('.ov-eff')?11000:sl.querySelector('.oct-svg')?9500:dwell;}
   tabs.forEach(function(x,k){x.addEventListener('click',function(){go(k);});});
   b.querySelector('.b-prev').addEventListener('click',function(){go(i-1);});
   b.querySelector('.b-next').addEventListener('click',function(){go(i+1);});
   function pause(p){hold=p;b.classList.toggle('paused',p);if(p)clearTimeout(t);else schedule();}
-  b.addEventListener('mouseenter',function(){pause(true);}); b.addEventListener('mouseleave',function(){pause(false);});
-  b.addEventListener('focusin',function(){pause(true);}); b.addEventListener('focusout',function(){pause(false);});
+  // only keyboard focus holds a slide; a mouse resting on the banner or a clicked tab does not stop it turning
+  b.addEventListener('focusin',function(e){var fv=false;try{fv=e.target.matches(':focus-visible');}catch(x){}if(fv)pause(true);});
+  b.addEventListener('focusout',function(){if(hold)pause(false);});
   var x0=null;
   b.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;},{passive:true});
   b.addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>40)go(i+(dx<0?1:-1));});
@@ -136,16 +138,19 @@ window.vsiFigError=function(img){if(img.dataset.fallback){img.src=img.dataset.fa
         cells.push({x:c*cw,y:r*ch,keep:hit});
       }
       var pruned=cells.filter(function(q){return !q.keep;}).sort(function(){return Math.random()-.5;});
+      var nEl=slide.querySelector('.tok-n'), cEl=slide.querySelector('.tok-cost'), total=cells.length;
+      function count(k){var kept=total-k;if(nEl)nEl.textContent=kept;if(cEl)cEl.textContent=Math.round(100*kept*kept/(total*total))+'%';}
       // a pruned patch fades back into the ground over a few frames rather than dropping out at once
       var t0=null, dur=2600, start=700;
       function frame(now){
         if(t0===null)t0=now; var t=now-t0-start, k=0;
         g.clearRect(0,0,W,H);
         pruned.forEach(function(q,j){var a=Math.max(0,Math.min(1,(t-j*(dur/pruned.length))/500));
-          if(a>=1)k++; if(a>0){g.fillStyle='rgba(12,13,15,'+(a*.82).toFixed(3)+')';g.fillRect(q.x,q.y,cw,ch);}});
+          if(a>=.5)k++; if(a>0){g.fillStyle='rgba(12,13,15,'+(a*.82).toFixed(3)+')';g.fillRect(q.x,q.y,cw,ch);}});
         g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=1;g.beginPath();
         for(var c=0;c<=cols;c++){var x=Math.round(c*cw)+.5;g.moveTo(x,0);g.lineTo(x,H);}
         for(var r=0;r<=rows;r++){var y=Math.round(r*ch)+.5;g.moveTo(0,y);g.lineTo(W,y);} g.stroke();
+        count(k);
         if(t<dur+600&&slide.classList.contains('on'))later(16,function(){requestAnimationFrame(frame);});
       }
       if(still){t0=-1e9;frame(0);return;}
@@ -161,7 +166,39 @@ window.vsiFigError=function(img){if(img.dataset.fallback){img.src=img.dataset.fa
     if(q&&!still){var t2=type(q,q.dataset.t,500,34);
       fr.forEach(function(f,j){later(t2+300+j*650,function(){f.classList.add('lit');});});
       type(a,a.dataset.t,t2+300+fr.length*650+200,26);}
-    tokens(sl);
+    tokens(sl); octLayers(sl); distill(sl); dvt(sl);
+  }
+  // OCT: each retinal layer is swept in over the scan in turn, and its name lights below
+  function octLayers(sl){
+    var ls=[].slice.call(sl.querySelectorAll('.oct-l')), ks=[].slice.call(sl.querySelectorAll('.oct-key span'));
+    if(!ls.length) return;
+    ls.concat(ks).forEach(function(x){x.classList.toggle('lit',still);});
+    if(still) return;
+    ls.forEach(function(l,j){later(700+j*750,function(){l.classList.add('lit');if(ks[j])ks[j].classList.add('lit');});});
+  }
+  // distillation: the student's class probabilities move to the teacher's softened ones
+  function distill(sl){
+    var bs=[].slice.call(sl.querySelectorAll('.kd-sb')); if(!bs.length) return;
+    bs.forEach(function(x){x.style.transition='none';x.style.height=still?x.dataset.t+'%':'40%';void x.offsetWidth;x.style.transition='';});
+    if(!still) later(4200,function(){bs.forEach(function(x){x.style.height=x.dataset.t+'%';});});
+  }
+  // compression ultrasound: the probe presses and releases; the healthy vein closes, the vein with clot does not
+  var draf=0;
+  function dvt(sl){
+    cancelAnimationFrame(draf);
+    var svg=sl.querySelector('.dvt-svg'); if(!svg) return;
+    var pr=[].slice.call(svg.querySelectorAll('.us-probe')), ve=[].slice.call(svg.querySelectorAll('.us-vein')), ar=[].slice.call(svg.querySelectorAll('.us-art'));
+    function set(p){
+      pr.forEach(function(r){r.setAttribute('y',(-8+7*p).toFixed(2));});
+      ve.forEach(function(v){var c=v.classList.contains('us-thr'),s=c?1-.07*p:1-.9*p;v.setAttribute('transform','translate(108,'+(72+(c?1:4)*p).toFixed(2)+') scale('+(1+(c?.02:.12)*p).toFixed(3)+','+s.toFixed(3)+')');});
+      ar.forEach(function(a){a.setAttribute('transform','translate(58,'+(70+1.5*p).toFixed(2)+') scale(1,'+(1-.08*p).toFixed(3)+')');});
+    }
+    if(still){set(.85);return;}
+    var t0=null;
+    function f(now){if(t0===null)t0=now;var t=((now-t0)/1000)%4.4,p;
+      p=t<.6?0:t<1.8?(t-.6)/1.2:t<3?1:t<4.2?1-(t-3)/1.2:0; p=p*p*(3-2*p); set(p);
+      if(sl.classList.contains('on'))draf=requestAnimationFrame(f);}
+    draf=requestAnimationFrame(f);
   }
   var rz=0; window.addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(function(){tokens(slides[i]);},200);});
   if(!still) b.classList.add('playing');

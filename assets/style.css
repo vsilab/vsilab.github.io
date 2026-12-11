@@ -603,3 +603,65 @@ body{overflow-x:clip}
 
 .ov-script p.typing .tw::after{position:absolute;margin-left:2px}
 .ov-script p .tw{position:relative}
+
+/* slide II: OCT layers drawn one at a time, named below the scan */
+.gal-oct .gal-pics,.gal-dvt .gal-pics{overflow:visible}
+.oct-svg,.dvt-svg{display:block;width:100%;height:auto}
+.oct-l{fill:var(--c);fill-opacity:.58;stroke:rgba(255,255,255,.75);stroke-width:.9;clip-path:inset(0 100% 0 0);transition:clip-path .8s cubic-bezier(.4,0,.2,1)}
+.oct-l.lit{clip-path:inset(0 0 0 0)}
+.oct-key{margin:8px 0 0;display:flex;flex-wrap:wrap;gap:4px 14px;font:500 9.5px/1.4 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.34)}
+.oct-key span{display:inline-flex;align-items:center;gap:6px;transition:color .4s}
+.oct-key span::before{content:"";width:10px;height:2px;background:var(--c);opacity:.4;transition:opacity .4s}
+.oct-key span.lit{color:rgba(255,255,255,.9)}
+.oct-key span.lit::before{opacity:1}
+/* slide II: compression ultrasound, schematic */
+.us-tex{opacity:.95}
+.us-lumen{fill:#040506;stroke:rgba(255,255,255,.28);stroke-width:1}
+.us-clot{fill:#5d6269;fill-opacity:.9}
+.us-probe{fill:#c4cad3}
+.us-lab{font:400 13px var(--face);fill:rgba(255,255,255,.82);text-anchor:middle}
+/* slide III: pruning with its count and cost, then distillation with its loss */
+.ov-eff{grid-template-columns:132px 1fr;row-gap:20px;width:min(480px,40vw);top:11%}
+.ov-eff .kd{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.16);padding-top:18px;display:grid;gap:10px}
+.tok-count{margin:0;font:400 15px/1.2 var(--face);color:rgba(255,255,255,.7)}
+.tok-n{font-size:34px;color:#fff;font-variant-numeric:tabular-nums;margin-right:2px}
+.eff-m,.kd-eq{margin:0;font:400 15px/1.5 var(--face);color:rgba(255,255,255,.86)}
+.kd-eq{font-size:16px;color:#fff;white-space:nowrap}
+.eff-m sup,.kd-eq sup{font-size:.7em;line-height:0}
+.kd-eq sub{font-size:.7em;line-height:0}
+.kd-bars{display:flex;align-items:flex-end;gap:12px;height:64px;margin-top:4px;border-bottom:1px solid rgba(255,255,255,.3)}
+.kd-b{position:relative;flex:1;height:100%}
+.kd-tb{position:absolute;left:0;right:0;bottom:0;border:1px solid rgba(255,255,255,.75);border-bottom:0}
+.kd-sb{position:absolute;left:22%;right:22%;bottom:0;height:20%;background:#7fa894;transition:height 1.6s cubic-bezier(.4,0,.2,1)}
+.kd-key{margin:0;display:flex;gap:18px;font:400 13px var(--face);color:rgba(255,255,255,.7)}
+.kd-key span{display:inline-flex;align-items:center;gap:7px}
+.kd-key span::before{content:"";width:10px;height:10px;box-sizing:border-box}
+.kd-t::before{border:1px solid rgba(255,255,255,.75)}
+.kd-s::before{background:#7fa894}
+@media (max-width:760px){
+  .ov-eff{grid-template-columns:84px 1fr;row-gap:12px;top:16px;padding:14px 16px}
+  .ov-eff .tok-frame{width:84px}
+  .ov-eff .kd{padding-top:12px;gap:7px}
+  .tok-n{font-size:26px}
+  .eff-m{font-size:13.5px}
+  .kd-eq{font-size:13.5px;white-space:normal}
+  .kd-bars{height:40px}
+  .kd-key{font-size:12px}
+  .oct-key{font-size:8.5px;gap:3px 10px}
+  .us-lab{font-size:15px}
+}
+.ov-eff .tok-count,.ov-eff .eff-m,.ov-eff .kd-eq,.ov-eff .kd-key{font-style:normal}
+.ov-eff .kd-eq i,.ov-eff .eff-m i,.ov-eff .kd-key i{font-style:italic}
+.ov-script.ov-eff p.tok-count,.ov-script.ov-eff p.kd-eq{font-style:normal;min-height:0;margin:0}
+.ov-script.ov-eff p.tok-count{font-size:15px;line-height:1.2;color:rgba(255,255,255,.7)}
+.ov-script.ov-eff p.kd-eq{font-size:16px;line-height:1.5}
+@media (max-width:760px){
+  .ov-eff{left:18px;right:18px;width:auto;top:16px;padding:14px 16px;grid-template-columns:72px 1fr;column-gap:16px;row-gap:10px}
+  .ov-eff .tok-frame{width:72px}
+  .ov-eff .eff-text{gap:6px}
+  .ov-eff .kd{padding-top:10px;gap:6px}
+  .ov-eff .kd-bars,.ov-eff .kd-key{display:none}
+  .ov-script.ov-eff p.tok-count{font-size:13px}
+  .ov-eff .tok-n{font-size:24px}
+  .ov-script.ov-eff p.kd-eq{font-size:13.5px;white-space:normal}
+}

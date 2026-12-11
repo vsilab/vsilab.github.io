@@ -183,6 +183,40 @@ def service_block():
         for g in SERVICE['groups'])
     return f'<div class="svc-grid">{groups}</div>{rvhtml}'
 
+OCT = None
+def oct_seg(image):
+    """OCT B-scan with its retinal layers drawn over it as separate bands, one name per band below."""
+    global OCT
+    if OCT is None:
+        import json
+        OCT = json.load(open(os.path.join(ROOT, '_data', 'oct_layers.json')))
+    w, h = OCT['w'], OCT['h']
+    bands = ''.join(f'<path class="oct-l" style="--c:{L["color"]}" d="{L["d"]}"/>' for L in OCT['layers'])
+    key = ''.join(f'<span style="--c:{L["color"]}">{e(L["name"])}</span>' for L in OCT['layers'])
+    return (f'<svg class="oct-svg" viewBox="0 0 {w} {h}" aria-hidden="true">'
+            f'<image href="assets/home/{e(image)}?v={ver("home/" + image)}" width="{w}" height="{h}"/>'
+            f'<clipPath id="oct-sweep"><rect class="oct-sweep" width="{w}" height="{h}"/></clipPath>'
+            f'<g clip-path="url(#oct-sweep)">{bands}</g></svg><p class="oct-key">{key}</p>')
+
+def dvt_svg(texture):
+    """Schematic of compression ultrasound: under probe pressure a healthy vein closes, a vein with clot does not."""
+    tex = f'assets/home/{e(texture)}?v={ver("home/" + texture)}'
+    def pane(x, clot, label):
+        thr = ('<ellipse class="us-clot" cx="0" cy="0" rx="20" ry="13"/>' if clot else '')
+        return (f'<g transform="translate({x},0)"><clipPath id="usc{x}"><rect width="170" height="128" rx="2"/></clipPath>'
+                f'<g clip-path="url(#usc{x})"><image href="{tex}" x="-6" y="-4" width="182" height="140" preserveAspectRatio="none" class="us-tex"/>'
+                f'<g class="us-art" transform="translate(58,70)"><circle r="12" class="us-lumen"/></g>'
+                f'<g class="us-vein{" us-thr" if clot else ""}" transform="translate(108,72)"><ellipse rx="22" ry="15" class="us-lumen"/>{thr}</g></g>'
+                f'<rect class="us-probe" x="20" y="-8" width="130" height="10" rx="2"/>'
+                f'<text x="85" y="146" class="us-lab">{label}</text></g>')
+    return (f'<svg class="dvt-svg" viewBox="0 0 360 152" aria-label="Schematic: a vein that closes under pressure, and one with clot that does not">'
+            + pane(0, False, 'Compresses · no clot') + pane(190, True, 'Stays open · clot') + '</svg>')
+
+def kd_bars():
+    """Teacher's softened class probabilities (outlined) and the student's (filled), which JS moves toward the teacher's."""
+    t = [0.46, 0.22, 0.14, 0.10, 0.08]
+    return ''.join(f'<span class="kd-b"><i class="kd-tb" style="height:{v * 100 / 0.5:.0f}%"></i><b class="kd-sb" data-t="{v * 100 / 0.5:.0f}"></b></span>' for v in t)
+
 def page_home():
     """A full-width banner that turns through the three directions (image or muted video loop). Each slide's
     Explore link opens that direction; the row of named tabs along the bottom moves between them."""
@@ -195,9 +229,15 @@ def page_home():
         if bn.get('gallery'):
             items = ''
             for g in bn['gallery']:
-                imgs = g.get('images') or [g['image']]
-                pics = ''.join(f'<img src="assets/home/{e(x)}?v={ver("home/" + x)}" alt="" decoding="async" loading="lazy">' for x in imgs)
-                items += (f'<figure class="gal-item{" gal-row" if len(imgs) > 1 else ""}"><div class="gal-pics">{pics}</div>'
+                if g.get('kind') == 'oct':
+                    pics, extra, cls = oct_seg(g['image']), '', ' gal-oct'
+                elif g.get('kind') == 'dvt':
+                    pics, extra, cls = dvt_svg(g['texture']), '', ' gal-dvt'
+                else:
+                    imgs = g.get('images') or [g['image']]
+                    pics = ''.join(f'<img src="assets/home/{e(x)}?v={ver("home/" + x)}" alt="" decoding="async" loading="lazy">' for x in imgs)
+                    cls = ' gal-row' if len(imgs) > 1 else ''
+                items += (f'<figure class="gal-item{cls}"><div class="gal-pics">{pics}</div>'
                           f'<figcaption><span>{e(g["label"])}</span>{e(g.get("task", ""))}</figcaption></figure>')
             media = f'<div class="gallery">{items}</div>'
         elif bn.get('video'):
@@ -213,7 +253,7 @@ def page_home():
         if sc:
             frames = ''.join(f'<figure><img src="assets/home/{e(f)}?v={ver("home/" + f)}" alt="" loading="lazy"><figcaption>{e(t)}</figcaption></figure>'
                              for f, t in zip(sc.get('frames', []), sc.get('steps', [])))
-            ov += (f'<div class="ov-script"><p class="ov-k">Request</p><p class="ov-q" data-t="{e(sc["query"])}">{e(sc["query"])}</p>'
+            ov += (f'<div class="ov-script"><p class="ov-k">Query</p><p class="ov-q" data-t="{e(sc["query"])}">{e(sc["query"])}</p>'
                    + (f'<div class="ov-frames">{frames}</div>' if frames else '')
                    + f'<p class="ov-k">Response</p><p class="ov-a" data-t="{e(sc["answer"])}">{e(sc["answer"])}</p></div>')
         tk = bn.get('tokens')
@@ -222,8 +262,13 @@ def page_home():
             ov += (f'<div class="ov-script ov-eff">'
                    f'<div class="tok-frame"><img src="assets/home/{e(tk["image"])}?v={ver("home/" + tk["image"])}" alt="" decoding="async" loading="lazy">'
                    f'<canvas class="ov-tokens" data-poly="{e(json.dumps(tk["outline"]))}" aria-hidden="true"></canvas></div>'
-                   f'<div class="eff-text"><p class="ov-k">Token pruning</p><p class="eff-t">The image is cut into patches. Those that carry '
-                   f'the statue are kept; the rest are dropped before the model runs.</p></div></div>')
+                   f'<div class="eff-text"><p class="ov-k">Token pruning</p>'
+                   f'<p class="tok-count"><span class="tok-n">192</span><span class="tok-of"> of 192 tokens</span></p>'
+                   f'<p class="eff-m">Attention cost ∝ <i>N</i><sup>2</sup>: <span class="tok-cost">100%</span> of the full model</p></div>'
+                   f'<div class="kd"><p class="ov-k">Knowledge distillation</p>'
+                   f'<p class="kd-eq"><i>ℒ</i> = (1 − <i>α</i>)\u2009CE(<i>y</i>, <i>p</i><sub>s</sub>) + <i>α</i><i>T</i><sup>2</sup>\u2009KL(<i>p</i><sub>t</sub><sup>(<i>T</i>)</sup> ‖ <i>p</i><sub>s</sub><sup>(<i>T</i>)</sup>)</p>'
+                   f'<div class="kd-bars" aria-hidden="true">{kd_bars()}</div>'
+                   f'<p class="kd-key"><span class="kd-t">Teacher, softened by <i>T</i></span><span class="kd-s">Student</span></p></div></div>')
         note = f'<p class="slide-note">{e(bn["note"])}</p>' if bn.get('note') else ''
         slides += (f'<div class="slide{" on" if n == 0 else ""}{" right" if bn.get("align") == "right" else ""}" role="group" aria-roledescription="slide" '
                    f'aria-label="{n + 1} of {len(ds)}"{hidden}>{media}{ov}'

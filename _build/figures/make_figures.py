@@ -612,20 +612,41 @@ def fig_reliable():
     ax.text(kx0 + (cols * (kw + gap) - gap) / 2, cy0 - 14.6, 'kept tokens', fontsize=T_NOTE, color=BLUE, ha='center', va='top')
     sub(119.0, 'Token pruning', 'fewer image tokens')
 
-    # ── distribution shift (bottom right)
+    # ── distribution shift (bottom right): covariate shift in a learned feature space. Two classes, a boundary
+    #    fitted on the source domain, and the same classes after the shift; target points that land on the wrong
+    #    side of the source boundary are the errors the shift causes. Illustrative points (seeded), not measured.
     ax = axs
-    x = np.linspace(-4, 7, 400)
-    X = lambda v: 6 + (v + 4) / 11 * 74
-    Y = lambda v: 18 + v * 27
-    s_ = np.exp(-(x / 1.0) ** 2 / 2); tg = 0.82 * np.exp(-((x - 2.7) / 1.35) ** 2 / 2)
-    ax.fill_between(X(x), Y(0), Y(s_), color=BLUE_L, lw=0); ax.plot(X(x), Y(s_), color=BLUE, lw=1.6)
-    ax.fill_between(X(x), Y(0), Y(tg), color=AMBER_L, lw=0, alpha=0.85); ax.plot(X(x), Y(tg), color=AMBER, lw=1.6)
-    ax.plot([X(-4), X(7)], [18, 18], color=INK, lw=1.0)
-    arrow(ax, (X(0.0), Y(1.13)), (X(2.7), Y(1.13)), color=GREY, head=9)
-    ax.text(X(1.35), Y(1.17), 'shift', fontsize=T_NOTE, color=GREY, ha='center', va='bottom')
-    ax.text(X(-2.55), Y(0.55), 'Training\ndata', fontsize=T_LABEL, color=BLUE, ha='center', linespacing=1.1)
-    ax.text(X(5.3), Y(0.55), 'Deployment\ndata', fontsize=T_LABEL, color=AMBER_D, ha='center', linespacing=1.1)
-    ax.text(X(1.5), 15.6, 'Feature space', fontsize=T_NOTE, color=GREY, ha='center', va='top')
+    rs = np.random.default_rng(11)
+    X = lambda v: 10 + (v + 3.2) / 7.2 * 66          # feature axis 1 -> panel x
+    Y = lambda v: 20 + (v + 2.4) / 5.2 * 34          # feature axis 2 -> panel y
+    def cloud(cx, cy, n, sx=.42, sy=.42):
+        return np.c_[rs.normal(cx, sx, n), rs.normal(cy, sy, n)]
+    srcA, srcB = cloud(-1.3, .9, 16), cloud(.2, -.9, 16)
+    th = np.deg2rad(30); R = np.array([[np.cos(th), -np.sin(th)], [np.sin(th), np.cos(th)]])
+    shift = np.array([1.55, .55])
+    tgtA, tgtB = cloud(-1.3, .9, 16) @ R.T + shift, cloud(.2, -.9, 16) @ R.T + shift
+    # linear boundary fitted on source (perpendicular bisector of the class means)
+    mA, mB = srcA.mean(0), srcB.mean(0); w = mA - mB; c = (mA + mB) / 2
+    side = lambda P: (P - c) @ w                       # > 0: predicted class A
+    u = np.array([-w[1], w[0]]) / np.hypot(*w)
+    t = np.linspace(-3.0, 3.0, 2); L = c + np.outer(t, u)
+    ax.plot(X(L[:, 0]), Y(L[:, 1]), color=INK, lw=1.2, zorder=2)
+    for P, col in ((srcA, BLUE), (srcB, AMBER)):
+        ax.scatter(X(P[:, 0]), Y(P[:, 1]), s=13, color=col, lw=0, zorder=3)
+    for P, col, isA in ((tgtA, BLUE, True), (tgtB, AMBER, False)):
+        wrong = (side(P) > 0) != isA
+        ax.scatter(X(P[~wrong, 0]), Y(P[~wrong, 1]), s=15, facecolors='white', edgecolors=col, lw=1.1, zorder=3)
+        ax.scatter(X(P[wrong, 0]), Y(P[wrong, 1]), s=15, facecolors='white', edgecolors=col, lw=1.1, zorder=3)
+        ax.scatter(X(P[wrong, 0]), Y(P[wrong, 1]), s=58, facecolors='none', edgecolors=INK, lw=.8, zorder=4)
+    arrow(ax, (X(-1.0), Y(1.95)), (X(.35), Y(2.3)), color=GREY, head=8, rad=-.25)
+    ax.text(X(-.35), Y(2.55), 'shift', fontsize=T_NOTE, color=GREY, ha='center', va='bottom')
+    tip = L[np.argmax(L[:, 1])]; ax.text(X(tip[0]) + 1.6, Y(tip[1]) + 3.2, 'source\nboundary', fontsize=T_NOTE, color=INK, ha='left', va='top', linespacing=1.05)
+    # key and the assumption that defines covariate shift
+    ky = 13.2
+    ax.scatter([10], [ky], s=13, color=INK, lw=0); ax.text(12.2, ky, 'source', fontsize=T_NOTE, color=GREY, va='center')
+    ax.scatter([31], [ky], s=15, facecolors='white', edgecolors=INK, lw=1.1); ax.text(33.2, ky, 'target', fontsize=T_NOTE, color=GREY, va='center')
+    ax.scatter([52], [ky], s=58, facecolors='none', edgecolors=INK, lw=.8); ax.text(54.6, ky, 'error', fontsize=T_NOTE, color=GREY, va='center')
+    ax.text(43, 6.2, 'P(x) changes;  P(y | x) does not', fontsize=T_NOTE, color=INK, ha='center', va='center', style='italic')
 
     # ── test-time adaptation (bottom left)
     ax = axr

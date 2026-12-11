@@ -32,7 +32,10 @@ INK, GREY, MID, LIGHT, RULE = '#111418', '#5f6670', '#a0a6ae', '#f2f3f5', '#dde0
 BLUE, BLUE_L = '#1b2a44', '#e7eaf0'          # deep navy
 AMBER, AMBER_L, AMBER_D = '#3e6a5a', '#e6eee9', '#2d5245'   # deep green
 TEAL, RED = '#7a828c', '#1b2a44'
-T_LABEL, T_SMALL, T_TITLE = 17.5, 16, 18.5
+# Type scale, the same in all three figures: panel titles, labels (what a thing is), notes (grey captions,
+# axis names, small descriptors). One typeface, EB Garamond; italic only for quoted language.
+T_TITLE, T_LABEL, T_NOTE = 18.5, 16, 13.5
+T_SMALL = T_LABEL
 
 W, H = 8.0, 7.0          # inches; drawing units are 160 x 140
 
@@ -199,7 +202,7 @@ def fig_multimodal():
 
     def frame(x_, y_, label):
         ax.add_patch(Rectangle((x_, y_), tw, th, fc='none', ec=RULE, lw=0.7, zorder=6))
-        ax.text(x_, y_ - 1.2, label, fontsize=T_SMALL, color=INK, va='top')
+        ax.text(x_, y_ - 1.2, label, fontsize=T_LABEL, color=INK, va='top')
 
     # one garden scene in four modalities (photographs by Eungjoo Lee, Musée Rodin garden, Paris)
     garden = plt.imread(os.path.join(os.path.dirname(__file__), 'sources', 'garden-statue.jpg')).astype(float) / 255
@@ -220,7 +223,7 @@ def fig_multimodal():
         fr = view(px_, py_, 0.36, fw / th)
         ax.imshow(fr, extent=(fx, fx + fw, cells[1][1], cells[1][1] + th), aspect='auto', zorder=2)
     ax.add_patch(Rectangle((cells[1][0], cells[1][1]), tw, th, fc='none', ec=RULE, lw=0.7, zorder=6))
-    ax.text(cells[1][0], cells[1][1] - 1.2, 'Video', fontsize=T_SMALL, color=INK, va='top')
+    ax.text(cells[1][0], cells[1][1] - 1.2, 'Video', fontsize=T_LABEL, color=INK, va='top')
     # audio: waveform of a garden recording (illustrative, synthesised): pink wind noise with gusts, two birds at
     # different distances singing trills and whistles that overlap, drawn as a filled min/max envelope like an editor.
     sr = 16000; dur_all = 3.0; n_ = int(sr * dur_all); t = np.arange(n_) / sr
@@ -298,8 +301,8 @@ def fig_multimodal():
         ax.imshow(g_, cmap='gray', extent=(fx, fx + b_, fy, fy + b_), zorder=2)
     cL = 104.6 + 2 * off_ + d_ / 2                         # centre of the front frame, which the eye reads
     cR = bx0 + b_ + gap_ / 2
-    ax.text(cL, 103.6, 'Compression US', fontsize=T_SMALL - 2.5, color=INK, ha='center', va='top')
-    ax.text(cR, 103.6, 'Ocular B-scan', fontsize=T_SMALL - 2.5, color=INK, ha='center', va='top')
+    ax.text(cL, 103.6, 'Compression US', fontsize=T_NOTE, color=INK, ha='center', va='top')
+    ax.text(cR, 103.6, 'Ocular B-scan', fontsize=T_NOTE, color=INK, ha='center', va='top')
     bx_l, bx_r = 104.6, bx0 + 2 * b_ + gap_                # full width of the two inputs
 
     # selective prediction as a quiet gauge (no boxes or arrows): each case gets a model confidence; cases below
@@ -313,13 +316,13 @@ def fig_multimodal():
     for x_ in xs_:
         acc = x_ > thr
         ax.plot([x_], [gy + 2.2], 'o', ms=3.0, mfc=AMBER if acc else 'white', mec=AMBER if acc else MID, mew=0.8, zorder=4)
-    ax.text(gx0, gy - 2.6, 'Defer', fontsize=T_SMALL - 2, color=INK, ha='left', va='top')
-    ax.text(gx0, gy - 6.4, 'expert review', fontsize=T_SMALL - 4.5, color=GREY, ha='left', va='top')
-    ax.text(gx1, gy - 2.6, 'Accept', fontsize=T_SMALL - 2, color=AMBER_D, ha='right', va='top')
-    ax.text(gx1, gy - 6.4, 'pre-label', fontsize=T_SMALL - 4.5, color=GREY, ha='right', va='top')
+    ax.text(gx0, gy - 2.6, 'Defer', fontsize=T_LABEL, color=INK, ha='left', va='top')
+    ax.text(gx0, gy - 6.4, 'expert review', fontsize=T_NOTE, color=GREY, ha='left', va='top')
+    ax.text(gx1, gy - 2.6, 'Accept', fontsize=T_LABEL, color=AMBER_D, ha='right', va='top')
+    ax.text(gx1, gy - 6.4, 'pre-label', fontsize=T_NOTE, color=GREY, ha='right', va='top')
 
     # ── language-guided object retrieval: real-robot sequence (Koh et al., Fig. 1)
-    ax.text(4, 54.5, '“Pick up the target inside the covered container.”', fontsize=T_SMALL, color=INK,
+    ax.text(4, 54.5, '“Pick up the target inside the covered container.”', fontsize=T_LABEL, color=INK,
             style='italic', va='center')
     steps = (('Observe', 'target occluded'), ('Remove cover', 'container exposed'),
              ('Re-observe', 'new visual evidence'), ('Grasp target', 'target lifted'))
@@ -332,8 +335,8 @@ def fig_multimodal():
         photo = mute(plt.imread(os.path.join(os.path.dirname(__file__), 'sources', f'retrieval-{k + 1}.png')), keep=0.55)
         ax.imshow(photo, extent=(x_, x_ + pw, py0, py0 + ph), zorder=2, interpolation='antialiased')
         ax.add_patch(Rectangle((x_, py0), pw, ph, fc='none', ec=RULE, lw=0.6, zorder=3))
-        ax.text(x_ + pw / 2, py0 - 1.4, f"{('I', 'II', 'III', 'IV')[k]}. {lab_}", fontsize=T_SMALL, color=INK, ha='center', va='top')
-        ax.text(x_ + pw / 2, py0 - 7.0, sub_, fontsize=T_SMALL - 1.5, color=GREY, ha='center', va='top')
+        ax.text(x_ + pw / 2, py0 - 1.4, f"{('I', 'II', 'III', 'IV')[k]}. {lab_}", fontsize=T_LABEL, color=INK, ha='center', va='top')
+        ax.text(x_ + pw / 2, py0 - 7.0, sub_, fontsize=T_NOTE, color=GREY, ha='center', va='top')
         if k < 3:
             arrow(ax, (x_ + pw + 0.25, py0 + ph / 2), (x_ + pw + gap - 0.25, py0 + ph / 2), color=MID, head=8, lw=1.0, z=5)
     save(fig, 'overview-multimodal.svg')
@@ -357,7 +360,7 @@ def fig_medical():
     sw_ = (sx1 - sx0) / 5
     for k, (c, nm) in enumerate(zip(shades, names)):
         ax.add_patch(Rectangle((sx0 + k * sw_ + 0.2, sy), sw_ - 0.4, 3.0, fc=c, ec='none', zorder=2))
-        ax.text(sx0 + (k + 0.5) * sw_, sy - 1.0, nm, fontsize=T_SMALL - 3.5, color=GREY, ha='center', va='top')
+        ax.text(sx0 + (k + 0.5) * sw_, sy - 1.0, nm, fontsize=T_NOTE, color=GREY, ha='center', va='top')
     # retinal layers in OCT: right half shows the predicted layers as colored bands
     img, lines = oct_scan()
     img = img[::2, ::2]; lines = [l[::2] / 2 for l in lines]
@@ -373,8 +376,8 @@ def fig_medical():
     for k in range(6):
         ax.plot(xs[half], Yo(lines[k])[half], color='white', lw=0.7, zorder=4)
     ax.plot([79, 79], [oy0 + 0.5, oy1 - 0.5], color='white', lw=1.0, ls=(0, (2.5, 2)), zorder=5)
-    ax.text(68.5, 68.5, 'OCT', fontsize=T_SMALL, color=GREY, ha='center', va='top')
-    ax.text(89.5, 68.5, 'Layers', fontsize=T_SMALL, color=GREY, ha='center', va='top')
+    ax.text(68.5, 68.5, 'OCT', fontsize=T_NOTE, color=GREY, ha='center', va='top')
+    ax.text(89.5, 68.5, 'Layers', fontsize=T_NOTE, color=GREY, ha='center', va='top')
     # brain connectivity: MNI152 template slice with network regions, and the region-by-region matrix
     import json
     src = os.path.join(os.path.dirname(__file__), 'sources')
@@ -425,8 +428,8 @@ def fig_medical():
     ax.imshow(np.clip(C, -1, 1), cmap=div, vmin=-1, vmax=1, extent=(mx0, mx0 + ms_, my0, my0 + ms_), interpolation='nearest', zorder=2)
     ax.add_patch(Rectangle((mx0, my0), ms_, ms_, fc='none', ec=RULE, lw=0.5, zorder=3))
     arrow(ax, (brain_r + 1.2, brain_cy), (mx0 - 1.0, brain_cy), head=8, lw=1.0)
-    ax.text(bx0 + bw_ / 2, 68.5, 'Region graph', fontsize=T_SMALL - 1.5, color=GREY, ha='center', va='top')
-    ax.text(mx0 + ms_ / 2, 68.5, 'Connectivity\nmatrix', fontsize=T_SMALL - 1.5, color=GREY, ha='center', va='top', linespacing=1.1)
+    ax.text(bx0 + bw_ / 2, 68.5, 'Region graph', fontsize=T_NOTE, color=GREY, ha='center', va='top')
+    ax.text(mx0 + ms_ / 2, 68.5, 'Connectivity\nmatrix', fontsize=T_NOTE, color=GREY, ha='center', va='top', linespacing=1.1)
 
     ax = axb
     # human pose: keypoint skeletons across video frames (right)
@@ -454,7 +457,7 @@ def fig_medical():
             ax.plot([p1[0], p2[0]], [p1[1], p2[1]], color=c_, lw=1.6, solid_capstyle='round', zorder=3)
         for v in P.values():
             ax.plot(*(v + off), 'o', ms=3.2, mfc='white', mec=INK, mew=0.9, zorder=4)
-        ax.text(fx + 6.5, 11, f't{k + 1}', fontsize=T_SMALL - 1, color=GREY, ha='center', va='top')
+        ax.text(fx + 6.5, 11, f't{k + 1}', fontsize=T_NOTE, color=GREY, ha='center', va='top')
 
     # endoscope trajectory (middle)
     t = np.linspace(0, 1, 300)
@@ -468,8 +471,8 @@ def fig_medical():
         R = np.array([[np.cos(a), -np.sin(a)], [np.sin(a), np.cos(a)]])
         tri = np.array([[0, 0], [4.2, 2.2], [4.2, -2.2]]) @ R.T + [cx, cy]
         ax.add_patch(Polygon(tri, closed=True, fc='white', ec=BLUE, lw=1.1, zorder=4))
-    ax.plot([59, 64], [11, 11], color=BLUE, lw=1.8); ax.text(65.2, 11, 'Estimated', fontsize=T_SMALL - 2, color=INK, va='center')
-    ax.plot([83, 88], [11, 11], color=MID, lw=1.2, ls=(0, (3.5, 2.5))); ax.text(89.2, 11, 'Reference', fontsize=T_SMALL - 2, color=INK, va='center')
+    ax.plot([59, 64], [11, 11], color=BLUE, lw=1.8); ax.text(65.2, 11, 'Estimated', fontsize=T_NOTE, color=INK, va='center')
+    ax.plot([83, 88], [11, 11], color=MID, lw=1.2, ls=(0, (3.5, 2.5))); ax.text(89.2, 11, 'Reference', fontsize=T_NOTE, color=INK, va='center')
 
     # robot 3D mapping (left): a frame from the robot camera and the full 3D Gaussian map built from the
     # robot's video (TurtleBot4, Gaussian Splatting SLAM vs. offline SfM)
@@ -482,7 +485,7 @@ def fig_medical():
         top = max(0, (im_.shape[0] - hh) // 2)
         ax.imshow(im_[top:top + hh], extent=(x_, x_ + w_, y_, y_ + h_), aspect='auto', zorder=2)
         ax.add_patch(Rectangle((x_, y_), w_, h_, fc='none', ec=RULE, lw=0.5, zorder=3))
-        ax.text(x_ + 1.2, y_ + 1.0, lab, fontsize=T_SMALL - 2, color='white', ha='left', va='bottom', zorder=4)
+        ax.text(x_ + 1.2, y_ + 1.0, lab, fontsize=T_NOTE, color='white', ha='left', va='bottom', zorder=4)
     save(fig, 'overview-medical.svg')
 
 
@@ -513,30 +516,30 @@ def fig_reliable():
         ax.add_patch(Rectangle((cx - size / 2, cy - size / 2), size, size, fc='none', ec=RULE, lw=0.5, zorder=4))
     head_y, cap_y, cy0 = 112.0, 68.5, 91.0
     def sub(xc, title, caption):
-        ax.text(xc, head_y, title, fontsize=T_SMALL, color=INK, ha='center', va='baseline')
-        ax.text(xc, cap_y, caption, fontsize=T_SMALL - 2.5, color=GREY, ha='center', va='top')
+        ax.text(xc, head_y, title, fontsize=T_LABEL, color=INK, ha='center', va='baseline')
+        ax.text(xc, cap_y, caption, fontsize=T_NOTE, color=GREY, ha='center', va='top')
     ax.plot([80.0, 80.0], [67.0, 115.0], color=RULE, lw=0.7)          # hairline between the two routes
 
     # distillation under a real-time budget: the multi-head teacher sits past the budget on the cost axis,
     # the single-head student it trains sits inside it
     ay, ax0, ax1 = 72.5, 6.0, 76.0
     arrow(ax, (ax0, ay), (ax1, ay), color=INK, lw=1.0, head=9)
-    ax.text((ax0 + ax1) / 2, cap_y + 0.4, 'Inference cost per frame', fontsize=T_SMALL - 2.5, color=GREY, ha='center', va='top')
+    ax.text((ax0 + ax1) / 2, cap_y + 0.4, 'Inference cost per frame', fontsize=T_NOTE, color=GREY, ha='center', va='top')
     bxl = 41.0
     ax.plot([bxl, bxl], [ay + 0.9, 104.5], color=TEAL, lw=1.1, ls=(0, (3, 2)), zorder=1)   # stops just above the axis
-    ax.text(bxl, 105.4, 'real-time budget', fontsize=T_SMALL - 3, color=TEAL, ha='center', va='bottom')
+    ax.text(bxl, 105.4, 'real-time budget', fontsize=T_NOTE, color=TEAL, ha='center', va='bottom')
     sz = 7.6; tcx = 61.0; dcy = 89.0
     for k, (dx, dy) in enumerate(((-1, 1), (1, 1), (-1, -1), (1, -1))):
         attn(tcx + dx * (sz / 2 + 0.5), dcy + dy * (sz / 2 + 0.5), sz, k + 1)
     scx, ssz = 21.0, 11.5
     attn(scx, dcy, ssz, 9)
     arrow(ax, (tcx - sz - 2.0, dcy), (scx + ssz / 2 + 1.6, dcy), color=GREY, ls=(0, (3, 2)), head=9)
-    ax.text(33.8, dcy + 1.0, 'distill', fontsize=T_SMALL - 2.5, color=GREY, ha='center', va='bottom')
-    ax.text(tcx, dcy - sz - 1.9, 'multi-head', fontsize=T_SMALL - 3, color=GREY, ha='center', va='top')
-    ax.text(scx, dcy - sz - 1.9, 'single-head', fontsize=T_SMALL - 3, color=BLUE, ha='center', va='top')
-    ax.text(tcx, dcy + sz + 1.8, 'Teacher', fontsize=T_SMALL - 1.5, color=INK, ha='center', va='bottom')
-    ax.text(scx, dcy + sz + 1.8, 'Student', fontsize=T_SMALL - 1.5, color=BLUE, ha='center', va='bottom')
-    ax.text(41.0, head_y, 'Distillation', fontsize=T_SMALL, color=INK, ha='center', va='baseline')
+    ax.text(33.8, dcy + 1.0, 'distill', fontsize=T_NOTE, color=GREY, ha='center', va='bottom')
+    ax.text(tcx, dcy - sz - 1.9, 'multi-head', fontsize=T_NOTE, color=GREY, ha='center', va='top')
+    ax.text(scx, dcy - sz - 1.9, 'single-head', fontsize=T_NOTE, color=BLUE, ha='center', va='top')
+    ax.text(tcx, dcy + sz + 1.8, 'Teacher', fontsize=T_LABEL, color=INK, ha='center', va='bottom')
+    ax.text(scx, dcy + sz + 1.8, 'Student', fontsize=T_LABEL, color=BLUE, ha='center', va='bottom')
+    ax.text(41.0, head_y, 'Distillation', fontsize=T_LABEL, color=INK, ha='center', va='baseline')
 
     # token pruning on a general image: the image is split into patch tokens; uninformative ones are dropped
     from skimage import data as skd
@@ -566,7 +569,7 @@ def fig_reliable():
         ax.plot([ix0 + a * tw_] * 2, [iy0, iy0 + ih], color='white', lw=0.45, alpha=0.85, zorder=3)
     for b in range(gy + 1):
         ax.plot([ix0, ix0 + iw], [iy0 + b * th_] * 2, color='white', lw=0.45, alpha=0.85, zorder=3)
-    ax.text(ix0 + iw / 2, cy0 - 14.6, 'image tokens', fontsize=T_SMALL - 2.5, color=GREY, ha='center', va='top')
+    ax.text(ix0 + iw / 2, cy0 - 14.6, 'image tokens', fontsize=T_NOTE, color=GREY, ha='center', va='top')
     # the kept tokens, lined up as the shorter sequence the model processes
     kept = [(b, a) for b in range(gy) for a in range(gx) if keep[b, a]]
     cols = 6
@@ -580,7 +583,7 @@ def fig_reliable():
         kh = kw * th_ / tw_
         x_ = kx0 + c_ * (kw + gap); y_ = ky_top - (r_ + 1) * kh - r_ * gap
         ax.imshow(photo[b * ph_:(b + 1) * ph_, a * pw_:(a + 1) * pw_], extent=(x_, x_ + kw, y_, y_ + kh), zorder=3)
-    ax.text(kx0 + (cols * (kw + gap) - gap) / 2, cy0 - 14.6, 'kept tokens', fontsize=T_SMALL - 2.5, color=BLUE, ha='center', va='top')
+    ax.text(kx0 + (cols * (kw + gap) - gap) / 2, cy0 - 14.6, 'kept tokens', fontsize=T_NOTE, color=BLUE, ha='center', va='top')
     sub(119.0, 'Token pruning', 'fewer image tokens')
 
     # ── distribution shift (bottom right)
@@ -593,10 +596,10 @@ def fig_reliable():
     ax.fill_between(X(x), Y(0), Y(tg), color=AMBER_L, lw=0, alpha=0.85); ax.plot(X(x), Y(tg), color=AMBER, lw=1.6)
     ax.plot([X(-4), X(7)], [18, 18], color=INK, lw=1.0)
     arrow(ax, (X(0.0), Y(1.13)), (X(2.7), Y(1.13)), color=GREY, head=9)
-    ax.text(X(1.35), Y(1.17), 'shift', fontsize=T_SMALL - 1, color=GREY, ha='center', va='bottom')
-    ax.text(X(-2.55), Y(0.55), 'Training\ndata', fontsize=T_SMALL - 1, color=BLUE, ha='center', linespacing=1.1)
-    ax.text(X(5.3), Y(0.55), 'Deployment\ndata', fontsize=T_SMALL - 1, color=AMBER_D, ha='center', linespacing=1.1)
-    ax.text(X(1.5), 15.6, 'Feature space', fontsize=T_SMALL - 1, color=GREY, ha='center', va='top')
+    ax.text(X(1.35), Y(1.17), 'shift', fontsize=T_NOTE, color=GREY, ha='center', va='bottom')
+    ax.text(X(-2.55), Y(0.55), 'Training\ndata', fontsize=T_LABEL, color=BLUE, ha='center', linespacing=1.1)
+    ax.text(X(5.3), Y(0.55), 'Deployment\ndata', fontsize=T_LABEL, color=AMBER_D, ha='center', linespacing=1.1)
+    ax.text(X(1.5), 15.6, 'Feature space', fontsize=T_NOTE, color=GREY, ha='center', va='top')
 
     # ── test-time adaptation (bottom left)
     ax = axr
@@ -620,17 +623,17 @@ def fig_reliable():
         fx = 4.5 + k * (fw_ + gap_)
         ax.imshow(np.clip(img, 0, 1), extent=(fx, fx + fw_, 28.0, 28.0 + fh_), zorder=2, aspect='auto')
         ax.add_patch(Rectangle((fx, 28.0), fw_, fh_, fc='none', ec=RULE, lw=0.6, zorder=3))
-        ax.text(fx + fw_ / 2, 26.8, nm, fontsize=T_SMALL - 2.5, color=GREY, ha='center', va='top')
-    ax.text(4.5 + 1.5 * fw_ + gap_, 19.6, 'Unlabeled test data', fontsize=T_SMALL - 1, color=GREY, ha='center', va='top')
+        ax.text(fx + fw_ / 2, 26.8, nm, fontsize=T_NOTE, color=GREY, ha='center', va='top')
+    ax.text(4.5 + 1.5 * fw_ + gap_, 19.6, 'Unlabeled test data', fontsize=T_NOTE, color=GREY, ha='center', va='top')
     arrow(ax, (37.6, 32.0), (40.6, 32.0), head=8, lw=1.1)
     ax.add_patch(FancyBboxPatch((41, 26), 17, 12, boxstyle='round,pad=0,rounding_size=1.4', fc=BLUE_L, ec=BLUE, lw=1.1))
-    ax.text(49.5, 32, 'Model', fontsize=T_SMALL, color=BLUE, ha='center', va='center')
+    ax.text(49.5, 32, 'Model', fontsize=T_LABEL, color=BLUE, ha='center', va='center')
     ax.add_patch(FancyArrowPatch((54.5, 38.6), (44.5, 38.6), connectionstyle='arc3,rad=1.25', arrowstyle='-|>',
                                  mutation_scale=9, lw=1.1, color=BLUE))
-    ax.text(49.5, 47.2, 'adapt', fontsize=T_SMALL, color=BLUE, ha='center', va='bottom')
+    ax.text(49.5, 47.2, 'adapt', fontsize=T_LABEL, color=BLUE, ha='center', va='bottom')
     arrow(ax, (58.6, 32.0), (63.0, 32.0), head=9, lw=1.1)
-    ax.text(63.8, 32.0, 'Predict', fontsize=T_SMALL, color=INK, ha='left', va='center')
-    ax.text(49.5, 22.6, 'no labels', fontsize=T_SMALL - 1, color=GREY, ha='center', va='top', style='italic')
+    ax.text(63.8, 32.0, 'Predict', fontsize=T_LABEL, color=INK, ha='left', va='center')
+    ax.text(49.5, 22.6, 'no labels', fontsize=T_NOTE, color=GREY, ha='center', va='top')
 
     save(fig, 'overview-reliable.svg')
 

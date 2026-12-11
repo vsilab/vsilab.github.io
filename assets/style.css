@@ -916,3 +916,13 @@ body[data-page="publications"] .page-head>p{max-width:none}
 @media (max-width:760px){.plate{gap:16px 10px;margin:24px 0}.plate-row4{grid-template-columns:repeat(2,1fr)}.plate-pair{grid-template-columns:1fr 1.4fr}}
 @media (max-width:760px){.plate-pair{grid-template-columns:1fr}.plate-pair figure:nth-child(1) img{width:70%}}
 @media (prefers-color-scheme:dark){.plate-pair figure:nth-child(2) img{background:#f6f5f2;border-radius:2px}}
+
+/* Research: an index of the other work in each direction, every picture the same size */
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:26px 14px;margin:6px 0 40px;padding-top:28px;border-top:1px solid var(--rule)}
+.tiles figure{margin:0;display:grid;gap:10px;align-content:start}
+.tiles img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#fff}
+.tiles figcaption{font:400 13.5px/1.45 var(--face);color:var(--muted)}
+.tiles figcaption span{display:block;margin-bottom:3px;font:500 10px/1.4 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--ink)}
+@media (max-width:760px){.tiles{grid-template-columns:repeat(2,1fr);gap:20px 12px}}
+@media (prefers-color-scheme:dark){.tiles img{filter:brightness(.94)}}
+.tile-open{display:block;cursor:zoom-in}.tile-open:focus-visible{outline:1px solid var(--ink);outline-offset:3px}

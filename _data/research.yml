@@ -28,6 +28,10 @@ directions:
         - {image: home/robot-2.webp, label: Remove cover}
         - {image: home/robot-3.webp, label: Re-observe}
         - {image: home/robot-4.webp, label: Grasp}
+    # tiles: smaller pictures of the other lines of work in this direction, all the same size
+    tiles:
+      - {image: research/tiles/multimodal-inputs.webp, label: Multimodal inputs, note: 'Image, video, text, and audio, read together'}
+      - {image: research/tiles/deferral.webp, label: Decision with deferral, note: 'Predict when confident; refer to an expert otherwise'}
     topics:
       - Vision-language models for perception and robotics
       - Multimodal reasoning under uncertainty
@@ -56,6 +60,12 @@ directions:
         - {image: home/med-fundus.webp, label: Fundus photograph}
         - {image: home/scene-slam.webp, label: Indoor SLAM}
         - {image: research/oct-layers.webp, label: 'OCT, annotated retinal layers'}
+    # tiles: smaller pictures of the other lines of work in this direction, all the same size
+    tiles:
+      - {image: research/tiles/retinal-grading.webp, label: Retinal grading, note: 'Diabetic retinopathy graded from fundus photographs'}
+      - {image: research/tiles/brain-connectivity.webp, label: Brain connectivity, note: 'Graph learning on networks of brain regions'}
+      - {image: research/tiles/endoscope-motion.webp, label: Endoscope motion, note: 'Camera motion estimated from surgical video'}
+      - {image: research/tiles/human-pose.webp, label: Human pose, note: 'Body pose and motion tracked over time'}
     topics:
       - Foundation models for medical and ophthalmic imaging
       - Surgical video understanding
@@ -84,6 +94,11 @@ directions:
       items:
         - {image: research/pruned-statue.webp, label: Token pruning}
         - {image: research/shift-confidence.svg, label: Accuracy and confidence under image degradation}
+    # tiles: smaller pictures of the other lines of work in this direction, all the same size
+    tiles:
+      - {image: research/tiles/distillation.webp, label: Knowledge distillation, note: 'A compact student learns from a larger teacher'}
+      - {image: research/tiles/test-time-adaptation.webp, label: Test-time adaptation, note: 'Adjusting to new conditions without labels'}
+      - {image: research/tiles/feature-shift.webp, label: Feature shift, note: 'Degraded images blur the classes a model learned apart'}
     topics:
       - Robustness to distribution shift; test-time adaptation
       - Knowledge distillation and compact models

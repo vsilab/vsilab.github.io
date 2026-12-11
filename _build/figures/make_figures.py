@@ -85,7 +85,7 @@ def arrow(ax, p, q, color=MID, lw=1.3, ls='-', rad=0.0, head=11, z=1):
 def save(fig, name):
     path = os.path.join(OUT, name)
     if os.environ.get('FIG_PNG'):                               # optional PNG preview for checking
-        fig.savefig(os.path.join(os.environ['FIG_PNG'], name.replace('.svg', '.png')), dpi=110, facecolor='white')
+        fig.savefig(os.path.join(os.environ['FIG_PNG'], name.replace('.svg', '.png')), dpi=int(os.environ.get('FIG_DPI', 110)), facecolor='white')
     fig.savefig(path, format='svg', dpi=220, facecolor='white')
     plt.close(fig)
     import re
@@ -612,7 +612,7 @@ def fig_reliable():
     ax.text(kx0 + (cols * (kw + gap) - gap) / 2, cy0 - 14.6, 'kept tokens', fontsize=T_NOTE, color=BLUE, ha='center', va='top')
     sub(119.0, 'Token pruning', 'fewer image tokens')
 
-    if os.environ.get('SHIFT_PANEL', 'conf') == 'conf':
+    if os.environ.get('SHIFT_PANEL', 'tsne') == 'conf':
         # ── distribution shift: accuracy and confidence of the same classifier as the images degrade (severity 0-5).
         #    ViT-B/16 features + logistic regression fit on clean digits; computed by sources/shift_eval_digits.py.
         ax = axs
@@ -639,7 +639,7 @@ def fig_reliable():
             im = (_gf(base, b) if b else base) * a + rr.normal(0, nz, base.shape); im = np.clip(1 - im, 0, 1)
             w = 3.8; ax.imshow(im, cmap='gray', vmin=0, vmax=1, extent=(X(k) - w / 2, X(k) + w / 2, 12.5, 12.5 + w), zorder=3, interpolation='nearest')
         ax.text((x0 + x1) / 2, 8.6, 'image degradation \u2192', fontsize=T_NOTE, color=GREY, ha='center', va='center')
-    elif os.environ.get('SHIFT_PANEL', 'conf') == 'rc':
+    elif os.environ.get('SHIFT_PANEL', 'tsne') == 'rc':
         ax = axs
         import json as _json
         R = _json.load(open(os.path.join(os.path.dirname(__file__), 'sources', 'shift-eval-digits.json')))
@@ -651,7 +651,7 @@ def fig_reliable():
             ax.plot(X(cv), Y(rk), color=col, lw=1.6); ax.text(X(1) + 1.5, Y(rk[-1]), nm, fontsize=T_NOTE, color=col, va='center')
         ax.text((x0 + x1) / 2, 12, 'coverage (share of cases accepted)', fontsize=T_NOTE, color=GREY, ha='center')
         ax.text(x0 - 2, (y0 + y1) / 2, 'error', fontsize=T_NOTE, color=GREY, ha='right', va='center')
-    elif os.environ.get('SHIFT_PANEL', 'conf') == 'tsne':
+    elif os.environ.get('SHIFT_PANEL', 'tsne') == 'tsne':
         # ── distribution shift (bottom right): a real t-SNE of ViT-B/16 class-token features, handwritten digits 0, 3, 7
         #    (scikit-learn). Left, clean images: the three digits form separate clusters. Right, other images of the same
         #    digits, blurred, noisier and lower in contrast: the same model's features mix them. Below each, the accuracy

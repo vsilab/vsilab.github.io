@@ -9,8 +9,7 @@
 #          assets/home/) to play a muted loop instead of the image; the image is then its poster frame.
 #          note: one line under the title. script: a request and answer typed over the image, with frames.
 #          gallery: images set side by side on a dark ground instead of one photograph.
-#          tokens: an image and an outline; patches outside the outline are shown being pruned, in a panel beside
-#          a teacher-to-student distillation sketch.
+#          tokens: true adds a panel on token pruning and knowledge distillation (softmax temperature) beside the photograph
 # papers:  two or three related papers, copied exactly from the titles in
 #          publications.yml, in the order to show them. Venue and year are added automatically.
 #
@@ -54,11 +53,12 @@ directions:
     figure: overview-medical.svg
     short: Image, Video, and 3D Scenes
     banner:
-      note: Retinal photographs, OCT, and ultrasound, read by models built for clinical decisions
+      note: Retinal photographs, ultrasound, and 3D maps built from a moving robot’s camera
       gallery:
         - {image: med-fundus.jpg, label: Fundus photograph, task: Diabetic retinopathy grading}
-        - {kind: oct, image: med-oct-scan.jpg, label: OCT B-scan, task: Retinal layers segmented one by one}
-        - {kind: dvt, texture: us-speckle.jpg, label: Compression ultrasound, task: 'Schematic: under the probe a healthy vein closes; a vein with clot stays open'}
+        - {images: [scene-camera.jpg, scene-map.jpg], label: 3D scene mapping, task: 'A robot’s camera frame, and the Gaussian map it builds online, rendered from the same pose'}
+        - {images: [med-us-1.png, med-us-2.png, med-us-3.png], label: Compression ultrasound, task: DVT screening with deferral}
+        - {image: scene-slam.jpg, label: Indoor SLAM, task: 'The whole room as 3D Gaussians, mapped online by a TurtleBot4 and seen from outside'}
     papers:
       - "SegSTRONG-C: Segmenting Surgical Tools Robustly On Non-adversarial Generated 'Corruptions', an EndoVis'24 Challenge"
       - "RVO-MIS: Robust Visual Odometry for Minimally Invasive Surgery"
@@ -76,11 +76,8 @@ directions:
     banner:
       image: banner-victory.jpg
       position: 50% 34%
-      note: Models that run on the hardware at hand, for example by pruning the image patches that carry nothing of the subject
-      tokens:
-        image: tokens-victory.jpg
-        # outline of the statue, as fractions of the image's width and height; patches outside it are pruned
-        outline: [[0.2,0.24],[0.307,0.213],[0.4,0.213],[0.507,0.213],[0.667,0.147],[0.773,0.133],[0.813,0.227],[0.693,0.267],[0.547,0.32],[0.507,0.387],[0.56,0.52],[0.533,0.6],[0.467,0.6],[0.493,0.747],[0.44,0.8],[0.267,0.787],[0.2,0.693],[0.187,0.56],[0.213,0.427],[0.2,0.32]]
+      note: Models that hold up under shift and run on the hardware at hand, made smaller by pruning tokens and by distillation
+      tokens: true
     papers:
       - "Efficient Hyperspectral Image Classification Using Discrete Cosine Transform on Limited-Resource Systems"
       - "BCG-Former: Toward Pareto-Efficient Hyperspectral Image Classification via Band-Contextual Gating"

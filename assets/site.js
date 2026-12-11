@@ -68,6 +68,8 @@ window.vsiFigError=function(img){if(img.dataset.fallback){img.src=img.dataset.fa
   }
   function show(name){
     panels.forEach(function(p){p.hidden=p.dataset.panel!==name;});
+    // photos in a tab that was hidden start loading as soon as the tab is shown (some browsers wait otherwise)
+    panels.forEach(function(p){if(!p.hidden)[].slice.call(p.querySelectorAll('img[loading=lazy]')).forEach(function(im){im.loading='eager';});});
     tabs.forEach(function(t){if(t.dataset.tab===name)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current');});
   }
   tabs.forEach(function(t){t.addEventListener('click',function(ev){ev.preventDefault();show(t.dataset.tab);
@@ -99,7 +101,7 @@ window.vsiFigError=function(img){if(img.dataset.fallback){img.src=img.dataset.fa
     restartBar(); schedule(); overlay(i);
   }
   function schedule(){clearTimeout(t); if(hold) return; t=setTimeout(function(){go(i+1);},dwellFor(i));}
-  function dwellFor(k){var sl=slides[k];return sl.querySelector('.ov-q')?10500:sl.querySelector('.ov-eff')?11500:sl.querySelector('.oct-svg')?10000:8000;}
+  function dwellFor(k){var sl=slides[k];return sl.querySelector('.ov-q')?10500:sl.querySelector('.ov-eff')?12500:sl.querySelector('.oct-svg')?10000:8000;}
   tabs.forEach(function(x,k){x.addEventListener('click',function(){go(k);});});
   b.querySelector('.b-prev').addEventListener('click',function(){go(i-1);});
   b.querySelector('.b-next').addEventListener('click',function(){go(i+1);});
@@ -131,7 +133,7 @@ window.vsiFigError=function(img){if(img.dataset.fallback){img.src=img.dataset.fa
       bs.forEach(function(b,j){b.firstChild.style.height=(100*ex[j]/s/.9).toFixed(1)+'%';});
       if(tv)tv.textContent=T.toFixed(1);}
     set(still?4:1); if(still) return;
-    var t0=null,start=5800,dur=3000;
+    var t0=null,start=7000,dur=3000;
     function f(now){if(t0===null)t0=now;var u=Math.max(0,Math.min(1,(now-t0-start)/dur));u=u*u*(3-2*u);set(1+3*u);
       if(u<1&&sl.classList.contains('on'))requestAnimationFrame(f);}
     requestAnimationFrame(f);
@@ -145,15 +147,19 @@ window.vsiFigError=function(img){if(img.dataset.fallback){img.src=img.dataset.fa
       fr.forEach(function(f,j){later(t2+300+j*650,function(){f.classList.add('lit');});});
       type(a,a.dataset.t,t2+300+fr.length*650+200,26);}
     distill(sl); octLayers(sl);
-    // token pruning in stages, as in EViT-style models: after layers 3, 6 and 9 only the top 70% of the remaining patches go on
+    // token pruning as a ViT-B/16 did it on this image (EViT-style): three steps, and within each step the patches
+    // with the least class-token attention fade out first, so the cut happens gradually rather than all at once
     var tg=sl.querySelector('.tok-grid');
     if(tg){
-      var cells=[].slice.call(tg.children), st=[].slice.call(sl.querySelectorAll('.tok-stage span')), keep=[1,.7,.49,.34];
-      var stage=function(k){var lim=Math.round(cells.length*keep[k]);
-        cells.forEach(function(c){c.classList.toggle('p',+c.dataset.r>=lim);});
-        st.forEach(function(s,j){s.classList.toggle('on',j===k);});};
-      stage(still?3:0);
-      if(!still) for(var k=1;k<4;k++)(function(k){later(900+k*1500,function(){stage(k);});})(k);
+      var cells=[].slice.call(tg.children), st=[].slice.call(sl.querySelectorAll('.tok-stage span')), T=[0,1200,3000,4800];
+      var lit=function(k){st.forEach(function(s,j){s.classList.toggle('on',j===k);});};
+      cells.forEach(function(c){c.style.transitionDelay='0s';c.classList.toggle('p',still&&+c.dataset.s>0);});
+      lit(still?3:0);
+      if(!still){
+        cells.forEach(function(c){var s=+c.dataset.s; if(!s) return;
+          later(T[s]+(+c.dataset.d)*1300,function(){c.classList.add('p');});});
+        [1,2,3].forEach(function(k){later(T[k],function(){lit(k);});});
+      }
     }
   }
   // OCT: each annotated retinal layer is swept in over the scan in turn, and its name lights below

@@ -854,3 +854,8 @@ body{font-kerning:normal;font-variant-ligatures:common-ligatures;text-rendering:
 .tok-stage span{transition:color .4s}
 .tok-stage span.on{color:#fff}
 @media (max-width:760px){.tok-stage{font-size:8.5px;gap:6px}}
+
+/* pruning (real run): patches fade out one by one; the grid lines stay put */
+.tok-grid{background-image:linear-gradient(rgba(255,255,255,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.22) 1px,transparent 1px);background-size:calc(100% / 12) calc(100% / 16)}
+.tok-grid i,.tok-grid i:not(.p){box-shadow:none;background:rgba(12,13,15,.84);opacity:0;transition:opacity .9s ease}
+.tok-grid i.p{opacity:1;background:rgba(12,13,15,.84)}

@@ -154,7 +154,7 @@ window.vsiFigError=function(img){if(img.dataset.fallback){img.src=img.dataset.fa
     if(!ls.length) return;
     ls.concat(ks).forEach(function(x){x.classList.toggle('lit',still);});
     if(still) return;
-    ls.forEach(function(l,j){later(600+j*600,function(){l.classList.add('lit');if(ks[j])ks[j].classList.add('lit');});});
+    ls.forEach(function(l,j){later(700+j*850,function(){l.classList.add('lit');if(ks[j])ks[j].classList.add('lit');});});
   }
   if(!still) b.classList.add('playing');
   var v=media(0); if(v&&!still) v.play().catch(function(){});

@@ -783,3 +783,7 @@ body{overflow-x:clip}
   .tabpanel[hidden]{display:block !important}
   h1,h2,h3{break-after:avoid}
 }
+/* OCT: each layer appears whole, top to bottom, one after another */
+.oct-l,.oct-l.lit{clip-path:none}
+.oct-l{opacity:0;transition:opacity 1.1s ease}
+.oct-l.lit{opacity:1}

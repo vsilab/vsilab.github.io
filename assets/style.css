@@ -384,26 +384,35 @@ figcaption a:hover{text-decoration:underline}
    overflow-y:scroll also covers Safari, which ignores scrollbar-gutter */
 html{overflow-y:scroll}
 
-/* ── home: the statement, then the three directions as photographs with the venues where the work appears */
-.hero{padding-bottom:52px}
-.home-dirs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:44px;padding-bottom:72px}
-.hd{display:grid;align-content:start;gap:8px;color:var(--ink);text-decoration:none}
-.hd .hd-pic{margin-bottom:14px;background:var(--rule)}
-.hd:hover .hd-pic img{filter:none}
-.hd-num{font:500 11.5px/1 var(--sans);letter-spacing:.16em;color:var(--muted)}
-.hd-title{font-size:var(--fs-2);line-height:1.25;text-wrap:balance}
-.hd:hover .hd-title{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
-.hd-venues{font:400 11.5px/1.7 var(--sans);letter-spacing:.06em;color:var(--muted)}
-.hd-venues span[aria-hidden]{padding:0 4px}
-.hd-venues .nw{white-space:nowrap}
-.home-join{padding:0 0 80px calc(var(--title-col) + var(--gap))}
-.home-join .join{font-size:var(--fs-5);padding-top:18px;border-top:1px solid var(--rule);max-width:760px}
-.home-join .join span{font-weight:500}
-@media (max-width:1060px){.home-dirs{gap:28px}.hd-title{font-size:19px}}
+/* ── home: editorial. The statement large and centred; each direction a large photograph beside its name and one
+   sentence, alternating sides, with wide margins; then a quiet invitation to join. */
+.lux-hero{display:grid;justify-items:center;gap:30px;text-align:center;padding:128px 0 120px}
+.lux-hero h1{font-size:clamp(34px,4.3vw,56px);font-weight:400;line-height:1.1;letter-spacing:-.012em;max-width:22ch;text-wrap:balance}
+.lux-rule{width:44px;height:1px;background:var(--ink)}
+.lux-intro{max-width:60ch;color:var(--muted);line-height:1.75;text-wrap:pretty}
+.lux-dirs{display:grid;gap:150px;padding-bottom:150px}
+.lux-row{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(40px,8vw,120px);align-items:center;color:inherit;text-decoration:none}
+.lux-row.alt{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.lux-row.alt .lux-pic{order:2}
+.lux-pic{aspect-ratio:4/5;overflow:hidden;background:var(--rule)}
+.lux-pic img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.04);transform:scale(1.001);transition:transform 1.4s cubic-bezier(.2,.6,.2,1),filter .8s ease}
+.lux-row:hover .lux-pic img{transform:scale(1.035);filter:grayscale(0)}
+.lux-text{display:grid;justify-items:start;align-content:center}
+.lux-num{font:500 11.5px/1 var(--sans);letter-spacing:.26em;text-transform:uppercase;color:var(--muted)}
+.lux-text h2{font-size:clamp(27px,2.7vw,36px);font-weight:400;line-height:1.14;letter-spacing:-.01em;margin:22px 0 22px;text-wrap:balance}
+.lux-text p{color:var(--muted);max-width:34ch;line-height:1.7}
+.lux-more{margin-top:34px;font:500 11.5px/1 var(--sans);letter-spacing:.24em;text-transform:uppercase;padding-bottom:8px;border-bottom:1px solid var(--ink)}
+.lux-join{display:grid;justify-items:center;gap:18px;text-align:center;padding:0 0 140px}
+.lux-join-t{max-width:52ch;color:var(--muted);line-height:1.7}
+.lux-join a{font-size:var(--fs-5)}
 @media (max-width:760px){
-  .home-dirs{grid-template-columns:1fr;gap:40px;padding-bottom:48px}
-  .hd .hd-pic{aspect-ratio:1/1}
-  .home-join{padding-left:0;padding-bottom:56px}
+  .lux-hero{padding:72px 0 76px;gap:24px}
+  .lux-dirs{gap:84px;padding-bottom:96px}
+  .lux-row,.lux-row.alt{grid-template-columns:1fr;gap:28px}
+  .lux-row.alt .lux-pic{order:0}
+  .lux-text h2{margin:16px 0 14px}
+  .lux-more{margin-top:24px}
+  .lux-join{padding-bottom:88px}
 }
 
 /* ── People: Professor and Lab Members tabs */

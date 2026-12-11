@@ -176,21 +176,23 @@ def service_block():
     return f'<div class="svc-grid">{groups}</div>{rvhtml}'
 
 def page_home():
-    """The lab's statement, then its three directions, each as a photograph with the venues where the work appears."""
-    tiles = ''
+    """An editorial home page: the statement set large and centred, then each direction as a large photograph
+    beside its name and one sentence, alternating sides, then the invitation to join."""
+    import re
+    rows = ''
     for n, d in enumerate(RESEARCH['directions']):
         img = d.get('home_image')
-        pic = (f'<div class="portrait hd-pic"><img src="assets/home/{e(img)}?v={ver("home/" + img)}" alt="" '
-               f'decoding="async"{" loading=\"lazy\"" if n else ""}></div>') if img else ''
-        venues = ' <span aria-hidden="true">·</span> '.join(f'<span class="nw">{e(v)}</span>' for v in d.get('venues', []))
-        tiles += (f'<a class="hd" href="{href("research", d["id"])}">{pic}'
-                  f'<span class="hd-num">{("I", "II", "III", "IV", "V", "VI")[n]}</span>'
-                  f'<span class="hd-title">{e(d["title"])}</span>'
-                  + (f'<span class="hd-venues">{venues}</span>' if venues else '') + '</a>')
-    return (f'<section class="hero"><h1>{e(SITE["statement"])}</h1><p>{e(SITE["intro"].strip())}</p></section>'
-            f'<section class="home-dirs" aria-label="Research directions">{tiles}</section>'
-            f'<section class="home-join"><p class="join"><span>Join the lab.</span> {e(SITE["join"].strip())} '
-            f'<a href="mailto:{e(SITE["email"])}">{e(SITE["email"])}</a></p></section>')
+        pic = (f'<div class="lux-pic"><img src="assets/home/{e(img)}?v={ver("home/" + img)}" alt="" decoding="async"'
+               f'{" loading=\"lazy\"" if n else ""}></div>') if img else ''
+        line = re.split(r'(?<=\.)\s', d['summary'].strip(), maxsplit=1)[0]
+        rows += (f'<a class="lux-row{" alt" if n % 2 else ""}" href="{href("research", d["id"])}">{pic}'
+                 f'<div class="lux-text"><span class="lux-num">{("I", "II", "III", "IV", "V", "VI")[n]}</span>'
+                 f'<h2>{e(d["title"])}</h2><p>{e(line)}</p><span class="lux-more">Explore</span></div></a>')
+    return (f'<section class="lux-hero"><h1>{e(SITE["statement"])}</h1><span class="lux-rule" aria-hidden="true"></span>'
+            f'<p class="lux-intro">{e(SITE["intro"].strip())}</p></section>'
+            f'<section class="lux-dirs" aria-label="Research directions">{rows}</section>'
+            f'<section class="lux-join"><p class="lux-num">Join the lab</p><p class="lux-join-t">{e(SITE["join"].strip())}</p>'
+            f'<p><a href="mailto:{e(SITE["email"])}">{e(SITE["email"])}</a></p></section>')
 
 def page_research():
     out = [page_head('Research', 'Our work follows three connected directions. Each is listed below with related papers.')]

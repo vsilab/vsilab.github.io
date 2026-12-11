@@ -183,6 +183,20 @@ def service_block():
         for g in SERVICE['groups'])
     return f'<div class="svc-grid">{groups}</div>{rvhtml}'
 
+OCT = None
+def oct_seg(image):
+    """OCT B-scan with its annotated retinal layers drawn over it as bands, swept in one at a time; names below."""
+    global OCT
+    if OCT is None:
+        import json
+        OCT = json.load(open(os.path.join(ROOT, '_data', 'oct_layers.json')))
+    w, h = OCT['w'], OCT['h']
+    bands = ''.join(f'<path class="oct-l" style="--c:{L["color"]}" d="{L["d"]}"/>' for L in OCT['layers'])
+    key = ''.join(f'<span style="--c:{L["color"]}">{e(L["name"])}</span>' for L in OCT['layers'])
+    return (f'<svg class="oct-svg" viewBox="0 0 {w} {h}" aria-hidden="true">'
+            f'<image href="assets/home/{e(image)}?v={ver("home/" + image)}" width="{w}" height="{h}"/>{bands}</svg>'
+            f'<p class="oct-key">{key}</p>')
+
 KD_CLASSES = [('statue', 6.0), ('angel', 3.6), ('bird', 2.6), ('person', 2.2), ('car', -1.0)]
 def kd_bars():
     """Class bars for one image; JS sets their heights from the logits at the current temperature."""
@@ -198,15 +212,20 @@ def page_home():
         img, pos = bn.get('image', ''), bn.get('position', '50% 50%')
         src = f'assets/home/{e(img)}?v={ver("home/" + img)}' if img else ''
         if bn.get('gallery'):
-            items = ''
+            items, right = '', ''
             for g in bn['gallery']:
                 imgs = g.get('images') or [g['image']]
                 pics = ''.join(f'<img src="assets/home/{e(x)}?v={ver("home/" + x)}" alt="" decoding="async" loading="lazy">' for x in imgs)
                 cls = ' gal-row' if len(imgs) > 1 else ''
                 pics_style = f' style="grid-template-columns:repeat({len(imgs)},1fr)"' if len(imgs) > 1 else ''
-                items += (f'<figure class="gal-item{cls}"><div class="gal-pics"{pics_style}>{pics}</div>'
-                          f'<figcaption><span>{e(g["label"])}</span>{e(g.get("task", ""))}</figcaption></figure>')
-            media = f'<div class="gallery">{items}</div>'
+                if g.get('kind') == 'oct':
+                    pics, cls, pics_style = oct_seg(g['image']), ' gal-oct', ''
+                if g.get('shape') == 'round': cls += ' gal-round'
+                fig = (f'<figure class="gal-item{cls}"><div class="gal-pics"{pics_style}>{pics}</div>'
+                       f'<figcaption><span>{e(g["label"])}</span>{e(g.get("task", ""))}</figcaption></figure>')
+                if g.get('side') == 'right': right += fig
+                else: items += fig
+            media = f'<div class="gallery"><div class="gal-col">{items}</div><div class="gal-col gal-col-r">{right}</div></div>'
         elif bn.get('video'):
             media = (f'<video src="assets/home/{e(bn["video"])}?v={ver("home/" + bn["video"])}" poster="{src}" muted loop playsinline '
                      f'preload="{"auto" if n == 0 else "none"}" style="object-position:{e(pos)}"></video>')
@@ -227,9 +246,11 @@ def page_home():
         if tk:
             import json
             ov += (f'<div class="ov-script ov-eff">'
-                   f'<div class="eff-sec"><p class="ov-k">Token pruning</p>'
-                   f'<p class="eff-m">A vision transformer reads an image as a sequence of patch tokens. Tokens that draw little '
-                   f'attention are dropped in early layers, so the rest of the network runs on fewer of them.</p></div>'
+                   f'<div class="eff-sec eff-prune"><div class="tok-frame"><img src="assets/home/{e(tk["image"])}?v={ver("home/" + tk["image"])}" alt="" decoding="async" loading="lazy">'
+                   f'<div class="tok-grid" aria-hidden="true">{"".join("<i></i>" if c == "1" else "<i class=\"p\"></i>" for c in tk["keep"])}</div></div>'
+                   f'<div class="eff-txt"><p class="ov-k">Token pruning</p>'
+                   f'<p class="eff-m">A vision transformer reads an image as patch tokens. Patches that carry little of the subject, '
+                   f'here the plain wall, are dropped early, so later layers run on the rest.</p></div></div>'
                    f'<div class="eff-sec kd"><p class="ov-k">Knowledge distillation</p>'
                    f'<p class="kd-eq"><span class="kd-f"><i>p</i><sub><i>i</i></sub>(<i>T</i>) = exp(<i>z</i><sub><i>i</i></sub>/<i>T</i>)\u2009/\u2009Σ<sub><i>j</i></sub>\u2009exp(<i>z</i><sub><i>j</i></sub>/<i>T</i>)</span>'
                    f'<span class="kd-T"><i>T</i> = <span class="kd-tv">1.0</span></span></p>'

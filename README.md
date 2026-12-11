@@ -54,6 +54,7 @@ The overview figures are drawn by `_build/figures/make_figures.py`. They use:
 - Fundus photograph: Mikael Häggström, Wikimedia Commons, CC0 (distributed with scikit-image).
 - Coffee photograph: Rachel Michetti, CC0; rocket launch photograph: SpaceX, public domain (both distributed with scikit-image).
 - Brain template: MNI ICBM152 2009 nonlinear symmetric template, © McConnell Brain Imaging Centre, Montreal Neurological Institute; region coordinates from Seitzman et al. (2018). Both are distributed with nilearn.
+- OCT B-scan and retinal layer annotations: NR206 dataset sample (He et al., "Exploiting multi-granularity visual features for retinal layer segmentation in human eyes," Front. Bioeng. Biotechnol. 11:1191803, 2023; github.com/Medical-Image-Analysis/Retinal-layer-segmentation).
 - Ultrasound images: compression ultrasound frames (Lee and Srivastav, DVT selective prediction) and ocular B-scan views (Poonkundran et al., selective prelabeling), Fig. 1 of each.
 - Robot 3D mapping images: DeBough, Koh, and Lee, Gaussian splatting SLAM on a TurtleBot 4, Figs. 1 and 2 (camera frame, online map from the same pose, and full-room map).
 - Home-page photographs (The Thinker, Musée Rodin garden, Paris; Winged Victory of Samothrace, Louvre) and multimodal input photographs: Eungjoo Lee. The home-page fundus photograph is the CC0 image credited below.

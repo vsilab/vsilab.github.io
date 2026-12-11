@@ -364,20 +364,23 @@ def fig_medical():
     for k, (c, nm) in enumerate(zip(shades, names)):
         ax.add_patch(Rectangle((sx0 + k * sw_ + 0.2, sy), sw_ - 0.4, 3.0, fc=c, ec='none', zorder=2))
         ax.text(sx0 + (k + 0.5) * sw_, sy - 1.0, nm, fontsize=T_NOTE, color=GREY, ha='center', va='top')
-    # retinal layers in OCT: right half shows the predicted layers as colored bands
-    img, lines = oct_scan()
-    img = img[::2, ::2]; lines = [l[::2] / 2 for l in lines]
+    # retinal layers in OCT: a real B-scan (NR206, healthy eye) with its annotated layers over the right half
+    src_ = os.path.join(os.path.dirname(__file__), 'sources')
+    scan = plt.imread(os.path.join(src_, 'nr206-normal129.png'))
+    scan = scan if scan.ndim == 2 else scan[..., 0]
+    labs = (plt.imread(os.path.join(src_, 'nr206-normal129-labels.png'))[..., :3] * 255).round().astype(int)
+    r0, r1, c0, c1 = 80, 267, 175, 420
+    scan, labs = scan[r0:r1, c0:c1], labs[r0:r1, c0:c1]
     ox0, ox1, oy0, oy1 = 58, 100, 76, 108
-    ax.imshow(img, cmap='gray', extent=(ox0, ox1, oy0, oy1), aspect='auto', zorder=2, vmin=0, vmax=1)
-    xs = np.linspace(ox0, ox1, img.shape[1])
-    Yo = lambda ln: oy1 - ln / img.shape[0] * (oy1 - oy0)
-    half = xs >= 79
-    band_cols = ['#1b2a44', '#3e6a5a', '#a0a6ae', '#33486b', '#5f6670']
-    for k in range(5):
-        top, bot = Yo(lines[k]), Yo(lines[k + 1])
-        ax.fill_between(xs[half], bot[half], top[half], color=band_cols[k], alpha=0.55, lw=0, zorder=3)
-    for k in range(6):
-        ax.plot(xs[half], Yo(lines[k])[half], color='white', lw=0.7, zorder=4)
+    ax.imshow(scan, cmap='gray', extent=(ox0, ox1, oy0, oy1), aspect='auto', zorder=2, vmin=0, vmax=scan.max())
+    order = [(255, 0, 0), (128, 128, 0), (255, 255, 0), (0, 128, 0), (0, 255, 0), (0, 255, 255), (0, 0, 255), (255, 0, 255)]
+    band_cols = ['#1b2a44', '#3e6a5a', '#a0a6ae', '#33486b', '#5f6670', '#2d5245', '#7a828c', '#111418']
+    from matplotlib.colors import to_rgb
+    ov = np.zeros(labs.shape[:2] + (4,))
+    for c, col in zip(order, band_cols):
+        m = np.all(labs == c, axis=2); ov[m, :3] = to_rgb(col); ov[m, 3] = 0.6
+    ov[:, : ov.shape[1] // 2, 3] = 0
+    ax.imshow(ov, extent=(ox0, ox1, oy0, oy1), aspect='auto', zorder=3, interpolation='nearest')
     ax.plot([79, 79], [oy0 + 0.5, oy1 - 0.5], color='white', lw=1.0, ls=(0, (2.5, 2)), zorder=5)
     ax.text(68.5, 68.5, 'OCT', fontsize=T_NOTE, color=GREY, ha='center', va='top')
     ax.text(89.5, 68.5, 'Layers', fontsize=T_NOTE, color=GREY, ha='center', va='top')

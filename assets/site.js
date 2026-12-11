@@ -99,7 +99,7 @@ window.vsiFigError=function(img){if(img.dataset.fallback){img.src=img.dataset.fa
     restartBar(); schedule(); overlay(i);
   }
   function schedule(){clearTimeout(t); if(hold) return; t=setTimeout(function(){go(i+1);},dwellFor(i));}
-  function dwellFor(k){var sl=slides[k];return sl.querySelector('.ov-q')?10500:sl.querySelector('.ov-eff')?9000:8000;}
+  function dwellFor(k){var sl=slides[k];return sl.querySelector('.ov-q')?10500:sl.querySelector('.ov-eff')?9000:sl.querySelector('.oct-svg')?9000:8000;}
   tabs.forEach(function(x,k){x.addEventListener('click',function(){go(k);});});
   b.querySelector('.b-prev').addEventListener('click',function(){go(i-1);});
   b.querySelector('.b-next').addEventListener('click',function(){go(i+1);});
@@ -131,7 +131,7 @@ window.vsiFigError=function(img){if(img.dataset.fallback){img.src=img.dataset.fa
       bs.forEach(function(b,j){b.firstChild.style.height=(100*ex[j]/s/.9).toFixed(1)+'%';});
       if(tv)tv.textContent=T.toFixed(1);}
     set(still?4:1); if(still) return;
-    var t0=null,start=1600,dur=3600;
+    var t0=null,start=2600,dur=3600;
     function f(now){if(t0===null)t0=now;var u=Math.max(0,Math.min(1,(now-t0-start)/dur));u=u*u*(3-2*u);set(1+3*u);
       if(u<1&&sl.classList.contains('on'))requestAnimationFrame(f);}
     requestAnimationFrame(f);
@@ -144,7 +144,17 @@ window.vsiFigError=function(img){if(img.dataset.fallback){img.src=img.dataset.fa
     if(q&&!still){var t2=type(q,q.dataset.t,500,34);
       fr.forEach(function(f,j){later(t2+300+j*650,function(){f.classList.add('lit');});});
       type(a,a.dataset.t,t2+300+fr.length*650+200,26);}
-    distill(sl);
+    distill(sl); octLayers(sl);
+    var tg=sl.querySelector('.tok-grid');
+    if(tg){tg.classList.toggle('on',still);if(!still)later(900,function(){tg.classList.add('on');});}
+  }
+  // OCT: each annotated retinal layer is swept in over the scan in turn, and its name lights below
+  function octLayers(sl){
+    var ls=[].slice.call(sl.querySelectorAll('.oct-l')), ks=[].slice.call(sl.querySelectorAll('.oct-key span'));
+    if(!ls.length) return;
+    ls.concat(ks).forEach(function(x){x.classList.toggle('lit',still);});
+    if(still) return;
+    ls.forEach(function(l,j){later(600+j*600,function(){l.classList.add('lit');if(ks[j])ks[j].classList.add('lit');});});
   }
   if(!still) b.classList.add('playing');
   var v=media(0); if(v&&!still) v.play().catch(function(){});

@@ -612,7 +612,46 @@ def fig_reliable():
     ax.text(kx0 + (cols * (kw + gap) - gap) / 2, cy0 - 14.6, 'kept tokens', fontsize=T_NOTE, color=BLUE, ha='center', va='top')
     sub(119.0, 'Token pruning', 'fewer image tokens')
 
-    if os.environ.get('SHIFT_PANEL', 'tsne') == 'tsne':
+    if os.environ.get('SHIFT_PANEL', 'conf') == 'conf':
+        # ── distribution shift: accuracy and confidence of the same classifier as the images degrade (severity 0-5).
+        #    ViT-B/16 features + logistic regression fit on clean digits; computed by sources/shift_eval_digits.py.
+        ax = axs
+        import json as _json
+        R = _json.load(open(os.path.join(os.path.dirname(__file__), 'sources', 'shift-eval-digits.json')))
+        T = _json.load(open(os.path.join(os.path.dirname(__file__), 'sources', 'tsne-digits-shift.json')))
+        sev = np.array(R['sev']); acc = np.array(R['acc']); conf = np.array([R['rc'][str(k)]['conf'] for k in sev])
+        x0, x1, y0, y1 = 12, 58, 22, 50
+        X = lambda v: x0 + v / 5 * (x1 - x0); Y = lambda v: y0 + (v - .2) / .8 * (y1 - y0)
+        for g in (.2, .6, 1.0):
+            ax.plot([x0, x1], [Y(g), Y(g)], color=RULE, lw=.8, zorder=1)
+            ax.text(x0 - 1.6, Y(g), f'{int(g*100)}%', fontsize=T_NOTE, color=GREY, ha='right', va='center')
+        ax.plot([x0, x1], [Y(1/3), Y(1/3)], color=MID, lw=.8, ls=(0, (2, 2)), zorder=1)
+        ax.text(x1 + 1.5, Y(1/3) - 2.6, 'chance', fontsize=T_NOTE, color=GREY, ha='left', va='center')
+        ax.plot(X(sev), Y(conf), color=AMBER, lw=1.6, zorder=3); ax.scatter(X(sev), Y(conf), s=14, color=AMBER, zorder=4)
+        ax.plot(X(sev), Y(acc), color=BLUE, lw=1.6, zorder=3); ax.scatter(X(sev), Y(acc), s=14, color=BLUE, zorder=4)
+        ax.text(X(5) + 1.5, Y(conf[-1]), 'confidence', fontsize=T_NOTE, color=AMBER_D, ha='left', va='center')
+        ax.text(X(5) + 1.5, Y(acc[-1]) + 1.6, 'accuracy', fontsize=T_NOTE, color=BLUE, ha='left', va='center')
+        from scipy.ndimage import gaussian_filter as _gf
+        base = 1 - np.array(T['ex_src']['3'])
+        rr = np.random.default_rng(5)
+        for k in range(6):
+            b = [0, .4, .7, .9, 1.1, 1.4][k]; a = [1, .85, .7, .55, .45, .35][k]; nz = [0, .04, .08, .12, .16, .2][k]
+            im = (_gf(base, b) if b else base) * a + rr.normal(0, nz, base.shape); im = np.clip(1 - im, 0, 1)
+            w = 3.8; ax.imshow(im, cmap='gray', vmin=0, vmax=1, extent=(X(k) - w / 2, X(k) + w / 2, 12.5, 12.5 + w), zorder=3, interpolation='nearest')
+        ax.text((x0 + x1) / 2, 8.6, 'image degradation \u2192', fontsize=T_NOTE, color=GREY, ha='center', va='center')
+    elif os.environ.get('SHIFT_PANEL', 'conf') == 'rc':
+        ax = axs
+        import json as _json
+        R = _json.load(open(os.path.join(os.path.dirname(__file__), 'sources', 'shift-eval-digits.json')))
+        x0, x1, y0, y1 = 12, 70, 18, 50
+        X = lambda v: x0 + v * (x1 - x0); Y = lambda v: y0 + v / .7 * (y1 - y0)
+        ax.plot([x0, x1], [y0, y0], color=INK, lw=.9); ax.plot([x0, x0], [y0, y1], color=INK, lw=.9)
+        for k, col, nm in (('0', BLUE, 'clean'), ('3', TEAL, 'degraded'), ('5', AMBER, 'severe')):
+            cv = np.array(R['rc'][k]['cov']); rk = np.array(R['rc'][k]['risk'])
+            ax.plot(X(cv), Y(rk), color=col, lw=1.6); ax.text(X(1) + 1.5, Y(rk[-1]), nm, fontsize=T_NOTE, color=col, va='center')
+        ax.text((x0 + x1) / 2, 12, 'coverage (share of cases accepted)', fontsize=T_NOTE, color=GREY, ha='center')
+        ax.text(x0 - 2, (y0 + y1) / 2, 'error', fontsize=T_NOTE, color=GREY, ha='right', va='center')
+    elif os.environ.get('SHIFT_PANEL', 'conf') == 'tsne':
         # ── distribution shift (bottom right): a real t-SNE of ViT-B/16 class-token features, handwritten digits 0, 3, 7
         #    (scikit-learn). Left, clean images: the three digits form separate clusters. Right, other images of the same
         #    digits, blurred, noisier and lower in contrast: the same model's features mix them. Below each, the accuracy

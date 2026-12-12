@@ -31,9 +31,9 @@ OUT = os.path.join(ROOT, 'assets', 'research', 'works'); os.makedirs(OUT, exist_
 SRC = os.path.join(HERE, 'sources')
 THEMES = {
     'light': dict(GROUND='#fdfdfb', INK='#1b1a17', GREY='#6a665e', MID='#a7a39b', RULE='#e2dfd8', TRACK='#ebe8e2',
-                  NAVY='#1b2a44', GREEN='#3e6a5a', SUFFIX=''),
+                  NAVY='#1b2a44', GREEN='#3e6a5a', AMBER='#ee9a45', SUFFIX=''),
     'dark':  dict(GROUND='#141312', INK='#ebe7df', GREY='#a19b90', MID='#6f6a62', RULE='#36322d', TRACK='#2a2724',
-                  NAVY='#a9b8d3', GREEN='#8fbca8', SUFFIX='-dark'),
+                  NAVY='#a9b8d3', GREEN='#8fbca8', AMBER='#f0a65a', SUFFIX='-dark'),
 }
 LAB = 14.5                         # one label size everywhere (pt; about 13.5 px on the page)
 CX, CY = 60, 46                    # centre of the subject; subjects fill about 112 x 82 of the 120 x 90 canvas
@@ -107,7 +107,7 @@ def neutral():
             if val == '0':
                 fc, ec, tc = TRACK, TRACK, GREY
             else:
-                fc, ec, tc = GROUND, GREEN if val == '+' else NAVY, GREEN if val == '+' else NAVY
+                fc, ec, tc = GROUND, GREEN if val == '+' else AMBER, GREEN if val == '+' else AMBER   # positive green, negative orange
             ax.add_patch(plt.Circle((x, y), r, fc=fc, ec=ec, lw=1.3, zorder=3))
             ax.text(x, y - .3, val, fontsize=LAB, color=tc, ha='center', va='center', zorder=4)
     save(fig, 'neutral-sentiment')
@@ -321,7 +321,7 @@ def rehab():
     K = json.load(open(os.path.join(SRC, 'rehab-sts-pose.json')))
     cx0, cy0, cw, ch = 266, 40, 180, 356
     w, gap = 21.6, 1.2; x0 = (120 - 5 * w - 4 * gap) / 2; h = w * ch / cw; ytop = 81.0
-    AMB = '#ee9a45' if SUFFIX == '' else '#f0a65a'
+    AMB = AMBER
     limbs = [(5, 6), (5, 7), (7, 9), (6, 8), (8, 10), (5, 11), (6, 12), (11, 12), (11, 13), (13, 15), (12, 14), (14, 16)]
     for k in range(5):
         im = Image.open(os.path.join(SRC, f'rehab-sts-{k + 1}.jpg')).convert('L')

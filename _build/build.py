@@ -314,12 +314,13 @@ def page_home():
         tabs += (f'<button type="button" class="btab{" on" if n == 0 else ""}" aria-pressed="{"true" if n == 0 else "false"}">'
                  f'<i aria-hidden="true"></i><span class="btab-n">{num}</span><span class="btab-t">{e(short)}</span></button>')
     banner = (f'<section class="banner" aria-roledescription="carousel" aria-label="Research directions">'
+              f'<h1 class="b-thesis">{e(SITE["statement"])}</h1>'               # the lab's thesis stays while slides turn
               f'<div class="slides">{slides}</div>'
               f'<button type="button" class="b-arrow b-prev" aria-label="Previous direction"></button>'
               f'<button type="button" class="b-arrow b-next" aria-label="Next direction"></button>'
               f'<div class="btabs" role="group" aria-label="Choose a direction">{tabs}</div></section>')
     return (banner
-            + f'<section class="lux-hero"><h1>{e(SITE["statement"])}</h1><span class="lux-rule" aria-hidden="true"></span>'
+            + f'<section class="lux-hero"><span class="lux-rule" aria-hidden="true"></span>'
               f'<p class="lux-intro">{e(SITE["intro"].strip())}</p>'
               + (f'<p class="lux-partners"><span>In collaboration with</span>{"".join(f"<em>{e(x)}</em>" for x in SITE.get("partners", []))}</p>' if SITE.get('partners') else '')
               + '</section>'

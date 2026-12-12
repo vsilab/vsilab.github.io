@@ -53,9 +53,9 @@ directions:
       - {image: retinal-grading.webp, label: Retinal grading, note: 'Diabetic retinopathy graded on five levels'}
       - {image: retinal-layers.webp, label: Retinal layers, note: 'OCT B-scan with annotated layer boundaries (NR206)'}
       - {image: indoor-slam.webp, label: Indoor SLAM, note: 'A room mapped online as 3D Gaussians by a robot'}
-      - {image: brain-connectivity.webp, label: Brain connectivity, note: 'Brain regions as a graph and a connectivity matrix'}
+      - {image: brain-connectivity.webp, label: Brain connectivity, note: 'Brain regions as a graph, read by a graph transformer'}
       - {image: endoscope-motion.webp, label: Endoscope motion, note: 'Camera path between first and last endoscope frames'}
-      - {image: human-pose.webp, label: Human pose, note: 'Keypoints found by a pose network on a COCO image'}
+      - {image: human-pose.webp, label: Pose for rehabilitation, note: 'Sit-to-stand for rehabilitation: pose and knee angle (schematic)'}
     topics:
       - Foundation models for medical and ophthalmic imaging
       - Surgical video understanding

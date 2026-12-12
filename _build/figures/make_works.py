@@ -13,8 +13,8 @@ Sources:
   patch selection         TCGA-BRCA slide and the patches the lab's model pooled (efficient WSI classification, Fig. 5)
   distribution shift      ViT-B/16 features + logistic regression on degraded digits (sources/shift_eval_digits.py)
   endoscope frames        EndoSLAM (MIT licence); the camera path drawn over them illustrates the task
-  pose                    COCO val2014 image 192 (from the OpenPose repository), keypoints by YOLOv8m-pose
-Diagrams (brain connectivity, distillation, test-time adaptation) illustrate the work.
+  pose                    sit-to-stand schematic (rehabilitation), knee angle computed from the drawn poses
+Diagrams (brain connectivity network, sit-to-stand, distillation, test-time adaptation) illustrate the work.
 Run from the repository root:  python3 _build/figures/make_works.py
 """
 import os, sys, json, io
@@ -220,11 +220,12 @@ def indoor_slam():
 
 
 def brain():
+    """Brain connectivity (ISBI 2025): brain regions as a graph, read by a graph transformer whose layers pass messages
+    between connected regions, ending in a subject-level prediction (autism or typical development)."""
     fig, ax = tile()
     mni = plt.imread(os.path.join(SRC, 'mni152-axial.png')); g_ = mni if mni.ndim == 2 else mni[..., 0]
     info = json.load(open(os.path.join(SRC, 'mni152-rois.json'))); H_, W_ = info['shape']
-    bh = 80.0; bw = bh * W_ / H_; ms = 30.0; gap = 14.0
-    bx0 = CX - (bw + gap + ms) / 2; by0 = CY - bh / 2
+    bh = 58.0; bw = bh * W_ / H_; bx0 = 2; by0 = CY - bh / 2 + 4
     tone = .55 if SUFFIX == '' else .38
     show(ax, np.dstack([g_, g_, g_, np.clip((g_ - .04) * 12, 0, 1) * tone]), bx0, by0, bw, bh, z=1)
     net_col = {'DefaultMode': NAVY, 'Visual': GREEN, 'Auditory': MID, 'FrontoParietal': INK}
@@ -236,17 +237,32 @@ def brain():
         same = sorted([b for b in range(n) if b != a and nets[b] == nets[a]], key=lambda b: np.hypot(*(P[a] - P[b])))
         for b in same[:2]: edges.add((min(a, b), max(a, b)))
     for a, b in edges:
-        ax.plot(*zip(P[a], P[b]), color=net_col.get(nets[a], MID), lw=1.4, alpha=.9, zorder=2)
+        ax.plot(*zip(P[a], P[b]), color=net_col.get(nets[a], MID), lw=1.2, alpha=.9, zorder=2)
     for (x, y), nt in zip(P, nets):
-        ax.plot([x], [y], 'o', ms=6.2, mfc=net_col.get(nt, MID), mec=GROUND, mew=1.0, zorder=4)
-    order = ['DefaultMode', 'FrontoParietal', 'Auditory', 'Visual', 'Other']
-    rng = np.random.default_rng(11)
-    lab = np.array(sorted(range(n), key=lambda q: order.index(nets[q]))); gg = np.array([order.index(nets[q]) for q in lab])
-    C = np.where(gg[:, None] == gg[None, :], .6, .05) + rng.normal(0, .14, (n, n)); C = (C + C.T) / 2; np.fill_diagonal(C, 1)
-    div = LinearSegmentedColormap.from_list('d', [GREEN, GROUND, NAVY])
-    mx0 = bx0 + bw + gap
-    ax.imshow(np.clip(C, -1, 1), cmap=div, vmin=-1, vmax=1, extent=(mx0, mx0 + ms, CY - ms / 2, CY + ms / 2), interpolation='nearest', zorder=3)
-    arrow(ax, (bx0 + bw + 2.5, CY), (mx0 - 2.5, CY), head=10, lw=1.1)
+        ax.plot([x], [y], 'o', ms=5.0, mfc=net_col.get(nt, MID), mec=GROUND, mew=.9, zorder=4)
+    lab_y = by0 + 4.0                                               # both labels on one line
+    text(ax, bx0 + bw / 2, lab_y, 'region graph')
+    # the network: two message-passing layers over the same small graph, then a readout
+    gx0 = bx0 + bw + 9; lw_ = 15; gap = 6
+    arrow(ax, (bx0 + bw + 2.5, CY + 4), (gx0 - 2.0, CY + 4), head=10, lw=1.1)
+    rng = np.random.default_rng(4)
+    pts = np.array([[.2, .85], [.75, .9], [.5, .55], [.1, .3], [.85, .35], [.45, .1]])
+    E = [(0, 1), (0, 2), (1, 2), (2, 3), (2, 4), (3, 5), (4, 5)]
+    for L in range(2):
+        x0_ = gx0 + L * (lw_ + gap); y0_ = CY + 4 - lw_ * 1.6 / 2
+        Q = np.c_[x0_ + pts[:, 0] * lw_, y0_ + pts[:, 1] * lw_ * 1.6]
+        for a, b in E: ax.plot(*zip(Q[a], Q[b]), color=MID, lw=1.0, zorder=2)
+        hot = 2
+        for k_, (x, y) in enumerate(Q):
+            ax.plot([x], [y], 'o', ms=6.4, mfc=NAVY if k_ == hot else GROUND, mec=NAVY, mew=1.1, zorder=3)
+        for nb in (0, 1, 3, 4):                                     # messages into one node
+            v = Q[hot] - Q[nb]; ax.add_patch(FancyArrowPatch(Q[nb] + v * .22, Q[nb] + v * .72, arrowstyle='-|>', mutation_scale=6,
+                                                             lw=.9, color=GREEN, zorder=4))
+    text(ax, gx0 + lw_ + gap / 2, lab_y, 'graph transformer')
+    ox = gx0 + 2 * lw_ + gap + 3
+    arrow(ax, (ox, CY + 4), (ox + 5.0, CY + 4), head=10, lw=1.1)
+    text(ax, ox + 6.4, CY + 8.5, 'ASD', color=INK, ha='left', va='center')
+    text(ax, ox + 6.4, CY - .5, 'TD', ha='left', va='center')
     save(fig, 'brain-connectivity')
 
 
@@ -273,43 +289,74 @@ def endoscope():
 
 
 def pose():
-    """Human pose: keypoints found by a pose network (YOLOv8m-pose, COCO keypoints) on a COCO val2014 photograph."""
+    """Sit-to-stand, as used in rehabilitation: a side-view skeleton from seated to standing, and the knee angle it
+    gives over the movement (schematic; computed from the drawn poses, not measured)."""
     fig, ax = tile()
-    ph = rgb(os.path.join(SRC, 'pose-coco-192.jpg')); K = json.load(open(os.path.join(SRC, 'pose-coco-192.json')))
-    W_, H_ = K['size']; w = 104; h = w * H_ / W_; x0 = CX - w / 2; y0 = CY - h / 2
-    show(ax, mf.mute(ph, keep=.7), x0, y0, w, h)
-    sk = [(5, 7), (7, 9), (6, 8), (8, 10), (5, 6), (5, 11), (6, 12), (11, 12), (11, 13), (13, 15), (12, 14), (14, 16), (0, 5), (0, 6)]
-    for p in K['people']:
-        kp = np.array(p['kp']); cf = np.array(p['conf'])
-        P = np.c_[x0 + kp[:, 0] / W_ * w, y0 + h - kp[:, 1] / H_ * h]
-        for a, b in sk:
-            if cf[a] > .5 and cf[b] > .5 and P[a].min() > 0 and P[b].min() > 0:
-                ax.plot(*zip(P[a], P[b]), color='#ee9a45', lw=1.6, solid_capstyle='round', zorder=4)
-        for k_, ((x, y), q) in enumerate(zip(P, cf)):
-            if q > .5 and k_ not in (1, 2, 3, 4) and x0 < x < x0 + w and y0 < y < y0 + h:
-                ax.plot([x], [y], 'o', ms=3.6, mfc='white', mec='#ee9a45', mew=.9, zorder=5)
+    D = np.deg2rad
+    keys = np.array([[0, 10, 0, 12], [.38, 22, 6, 48], [.62, 12, 48, 30], [1, 0, 90, 2]])   # t, shank, thigh, trunk (deg)
+    def pose_at(t):
+        from scipy.interpolate import PchipInterpolator as Pc
+        th, al, be = (float(Pc(keys[:, 0], keys[:, j])(t)) for j in (1, 2, 3))
+        A = np.array([0., 0.]); K = A + 4.3 * np.array([np.sin(D(th)), np.cos(D(th))])
+        Hh = K + 4.5 * np.array([-np.cos(D(al)), np.sin(D(al))])
+        S = Hh + 5.6 * np.array([np.sin(D(be)), np.cos(D(be))])
+        He = S + 1.5 * np.array([np.sin(D(be)) + .25, np.cos(D(be))])
+        E_ = S + 2.4 * np.array([np.sin(D(be + 150)), np.cos(D(be + 150))])
+        W = E_ + 2.0 * np.array([np.sin(D(be + 60)), np.cos(D(be + 60))])
+        v1, v2 = Hh - K, A - K
+        knee = np.degrees(np.arccos(np.dot(v1, v2) / np.linalg.norm(v1) / np.linalg.norm(v2)))
+        return dict(A=A, K=K, H=Hh, S=S, He=He, E=E_, W=W), knee
+    snaps = [0, .38, .62, 1]; sc = 1.95; gy = 44
+    for k, t in enumerate(snaps):
+        J, _ = pose_at(t); off = np.array([20 + k * 27, gy])
+        Q = {kk: v * sc + off for kk, v in J.items()}
+        if k == 0:                                                   # the chair
+            sx = Q['H'][0]; sy = Q['H'][1] - .6
+            ax.plot([sx - 3, sx + 7.5], [sy, sy], color=MID, lw=1.6, solid_capstyle='butt', zorder=1)
+            ax.plot([sx - 3, sx - 3], [gy, sy + 10], color=MID, lw=1.6, zorder=1)
+            ax.plot([sx + 7.5, sx + 7.5], [gy, sy], color=MID, lw=1.6, zorder=1)
+        for a, b, c in (('A', 'K', GREEN), ('K', 'H', GREEN), ('H', 'S', INK), ('S', 'E', NAVY), ('E', 'W', NAVY)):
+            ax.plot(*zip(Q[a], Q[b]), color=c, lw=2.0, solid_capstyle='round', zorder=3)
+        ax.add_patch(plt.Circle(tuple(Q['He']), 1.5, fc=GROUND, ec=INK, lw=1.2, zorder=4))
+        for kk in ('A', 'K', 'H', 'S', 'E', 'W'):
+            ax.plot(*Q[kk], 'o', ms=3.8, mfc=GROUND, mec=INK, mew=.9, zorder=4)
+    ax.plot([6, 114], [gy, gy], color=RULE, lw=1.0, zorder=0)
+    # knee angle over the movement
+    ts = np.linspace(0, 1, 120); kn = np.array([pose_at(t)[1] for t in ts])
+    x0, x1, y0, y1 = 20, 101, 8, 32
+    X = lambda t: x0 + t * (x1 - x0); Y = lambda a: y0 + (a - 60) / 120 * (y1 - y0)
+    for a_ in (90, 180):
+        ax.plot([x0, x1], [Y(a_)] * 2, color=RULE, lw=.9, zorder=1)
+        text(ax, x0 - 2, Y(a_), f'{a_}\u00b0', ha='right', va='center')
+    ax.plot(X(ts), Y(kn), color=NAVY, lw=2.0, zorder=3)
+    for k, t in enumerate(snaps):
+        ax.plot([X(t)], [Y(pose_at(t)[1])], 'o', ms=4.6, mfc=GROUND, mec=NAVY, mew=1.2, zorder=4)
+    text(ax, x1 + 2, Y(kn[-1]), 'knee', color=NAVY, ha='left', va='center')
     save(fig, 'human-pose')
 
 
 # ───────────── III. Reliable and efficient AI ─────────────
 def wsi_selection():
-    """A TCGA-BRCA slide (126,401 x 86,891 px) and the patches the lab's model pooled from it (Fig. 5, Example 2, high
-    ambiguity); patch colour is the routing score, red to yellow on a square-root scale."""
+    """A TCGA-BRCA slide (126,401 x 86,891 px) with the patches the lab's model pooled from it (Fig. 5, Example 2, high
+    ambiguity; red to yellow = increasing routing score), and one region magnified four times."""
     fig, ax = tile()
-    raw, pooled = rgb(os.path.join(SRC, 'wsi-raw.jpg')), rgb(os.path.join(SRC, 'wsi-pooled.jpg'))
-    tissue = raw.min(axis=2) < .8                                     # crop both to the tissue
-    ys, xs = np.where(tissue); pad = 8
-    y0_, y1_, x0_, x1_ = max(ys.min() - pad, 0), ys.max() + pad, max(xs.min() - pad, 0), xs.max() + pad
-    raw, pooled = raw[y0_:y1_, x0_:x1_], pooled[y0_:y1_, x0_:x1_]
+    im = rgb(os.path.join(SRC, 'wsi-pooled-hi.jpg'))
     gr = ground_rgb()
-    def on_ground(im):                                               # the slide's glass takes the page colour
-        m = np.clip((im.min(axis=2) - .86) / .07, 0, 1)[..., None]
-        return im * (1 - m) + gr * m
-    raw, pooled = on_ground(raw), on_ground(pooled)
-    g = 2; w = (118 - g) / 2; h = w * raw.shape[0] / raw.shape[1]; x0 = CX - 59; y0 = CY - h / 2 + 3
-    for k, (im, nm) in enumerate(((raw, 'Whole slide'), (pooled, 'Selected patches'))):
-        x = x0 + k * (w + g); show(ax, im, x, y0, w, h)
-        text(ax, x + w / 2, y0 - 1.2, nm, color=INK if k else GREY)
+    if SUFFIX == '':                                                # on the light page the glass takes the page colour
+        m = np.clip((im.min(axis=2) - .86) / .07, 0, 1)[..., None]; im = im * (1 - m) + gr * m
+    H_, W_ = im.shape[:2]
+    w = 100; h = w * H_ / W_; x0 = 2; y0 = CY - h / 2 + 2
+    show(ax, im, x0, y0, w, h)
+    cx, cy, half = 1460, 600, 210                                    # source region, in image pixels
+    sub = im[cy - half:cy + half, cx - half:cx + half]
+    bx, by = x0 + (cx - half) / W_ * w, y0 + h - (cy + half) / H_ * h; bs = 2 * half / W_ * w
+    ax.add_patch(Rectangle((bx, by), bs, bs, fc='none', ec=INK, lw=1.0, zorder=4))
+    s_ = 34; ix, iy = 117 - s_, 4
+    ax.plot([bx + bs, ix + s_], [by, iy + s_], color=INK, lw=.8, zorder=3)
+    ax.add_patch(Rectangle((ix - .6, iy - .6), s_ + 1.2, s_ + 1.2, fc=GROUND, ec='none', zorder=4))
+    show(ax, sub, ix, iy, s_, s_, z=5)
+    ax.add_patch(Rectangle((ix, iy), s_, s_, fc='none', ec=INK, lw=1.0, zorder=6))
+    text(ax, ix - 1.6, iy + 1.0, '\u00d74', ha='right', va='bottom')
     save(fig, 'wsi-selection')
 
 

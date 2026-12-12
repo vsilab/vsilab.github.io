@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://vsilab.github.io/sitemap.xml

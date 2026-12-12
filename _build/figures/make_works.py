@@ -72,6 +72,11 @@ def save(fig, name):
     g = np.round(np.array(to_rgb(GROUND)) * 255).astype(np.uint8)
     alpha = np.where((a == g).all(-1), 0, 255).astype(np.uint8)
     Image.fromarray(np.dstack([a, alpha]), 'RGBA').save(os.path.join(OUT, name + SUFFIX + '.webp'), quality=90, alpha_quality=100)
+    # a 600-px copy for screens that show the picture at about 400 px (the page picks it with srcset);
+    # shrunk opaque, then its ground made transparent the same way, so the mask stays two-valued
+    s = np.asarray(Image.fromarray(a).resize((600, 450), Image.LANCZOS))
+    m = np.where((s == g).all(-1), 0, 255).astype(np.uint8)
+    Image.fromarray(np.dstack([s, m]), 'RGBA').save(os.path.join(OUT, name + SUFFIX + '-600.webp'), quality=90, alpha_quality=100)
 
 
 def rgb(path):

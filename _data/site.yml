@@ -6,6 +6,13 @@ lab_name: Vision Systems and Intelligence Lab
 statement: Reliable decisions from limited visual evidence.
 # description: the sentence search engines and link previews show
 description: The Vision Systems and Intelligence Lab at the University of Arizona builds vision systems that decide reliably with limited information and computing resources.
+# page_descriptions: the same, for each page other than Home (search results show these under the page title)
+page_descriptions:
+  research: "The lab’s three research directions: multimodal perception and decision systems, visual representation and 3D understanding, and reliable, efficient AI."
+  people: "Eungjoo Lee, Ph.D., principal investigator, and the members of the Vision Systems and Intelligence Lab at the University of Arizona."
+  publications: "Journal articles, conference papers, book chapters, workshop papers, abstracts, and technical reports from the Vision Systems and Intelligence Lab."
+  teaching: "Courses and research advising by Eungjoo Lee at the University of Arizona, including ECE 696B, Applications of Machine Learning in Image and Video Processing."
+  resources: "Public code that accompanies the papers of the Vision Systems and Intelligence Lab, and the lab wiki for members."
 intro: >
   We build vision systems that decide reliably with limited information and computing resources,
   for surgical and ophthalmic imaging, robotics, and intelligent sensing.

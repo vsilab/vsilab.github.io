@@ -25,5 +25,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A *.html .nojekyll
+          git add -A *.html .nojekyll sitemap.xml robots.txt
           if git diff --cached --quiet; then echo "Pages already up to date"; else git commit -m "Rebuild pages" && git push; fi

@@ -117,12 +117,21 @@ def works(d):
     ws = d.get('works')
     if not ws: return ''
     cells = ''
-    for x in ws:
+    first = d is RESEARCH["directions"][0]
+    sizes = '(max-width: 760px) calc(100vw - 36px), (max-width: 1180px) 45vw, 408px'   # the picture's shown width
+    def srcset(path):
+        small = path.replace('.webp', '-600.webp')
+        both = os.path.exists(os.path.join(ROOT, 'assets', small))
+        return (f'assets/{e(small)}?v={ver(small)} 600w, assets/{e(path)}?v={ver(path)} 1200w') if both else f'assets/{e(path)}?v={ver(path)}'
+    for k, x in enumerate(ws):
         src = f'research/works/{x["image"]}'
         dark = src.replace('.webp', '-dark.webp')
-        img = f'<img src="assets/{e(src)}?v={ver(src)}" alt="{e(x["label"])}" loading="lazy" decoding="async">'
+        # the first picture is on screen when the page opens on any device: fetched first, not lazily
+        load = ' fetchpriority="high"' if first and k == 0 else ' loading="lazy"'
+        img = (f'<img src="assets/{e(src)}?v={ver(src)}" srcset="{srcset(src)}" sizes="{sizes}" '
+               f'alt="{e(x["label"])}"{load} decoding="async">')
         if os.path.exists(os.path.join(ROOT, 'assets', dark)):
-            img = f'<picture><source media="(prefers-color-scheme: dark)" srcset="assets/{e(dark)}?v={ver(dark)}">{img}</picture>'
+            img = f'<picture><source media="(prefers-color-scheme: dark)" srcset="{srcset(dark)}" sizes="{sizes}">{img}</picture>'
         cells += f'<figure>{img}<figcaption><span>{e(x["label"])}</span>{e(x.get("note", ""))}</figcaption></figure>'
     return f'<div class="works">{cells}</div>'
 
@@ -453,10 +462,12 @@ def build_site(in_place=False):
     desc = SITE.get('description') or SITE['intro'].strip().split('. ')[0] + '.'
     for key, name, fn in PAGES:
         title = f'{SITE["lab_name"]}, University of Arizona' if key == 'index' else f'{name}, {SITE["lab_name"]}'
+        pdesc = (SITE.get('page_descriptions') or {}).get(key, desc)
+        url = f'https://vsilab.github.io/{"" if key == "index" else key + ".html"}'
         doc = f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>{e(title)}</title><meta name="description" content="{e(desc)}">
-<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:type" content="website"><meta property="og:site_name" content="{e(SITE["lab_name"])}"><meta property="og:url" content="https://vsilab.github.io/{"" if key == "index" else key + ".html"}">
+<title>{e(title)}</title><meta name="description" content="{e(pdesc)}"><link rel="canonical" href="{url}">
+<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(pdesc)}"><meta property="og:type" content="website"><meta property="og:site_name" content="{e(SITE["lab_name"])}"><meta property="og:url" content="{url}">
 <meta property="og:image" content="https://vsilab.github.io/assets/og-image.png?v={ver('og-image.png')}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{e(SITE["lab_name"])}, University of Arizona"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://vsilab.github.io/assets/og-image.png?v={ver('og-image.png')}">
 <link rel="icon" href="assets/favicon.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <script>document.documentElement.classList.add('js')</script>
@@ -479,10 +490,17 @@ def build_site(in_place=False):
         + home_doc.split('</main>', 1)[1])
     nf = nf.replace(f'<title>{e(SITE["lab_name"])}, University of Arizona</title>', f'<title>Page not found, {e(SITE["lab_name"])}</title><meta name="robots" content="noindex">')
     nf = nf.replace('data-page="index"', 'data-page="404"').replace(' aria-current="page"', '')
+    nf = nf.replace('<link rel="canonical" href="https://vsilab.github.io/">', '')   # a missing page names no address of its own
     nf = _re.sub(r'(href|src)="(?!https?:|mailto:|#|/)', r'\1="/', nf)
     nf = nf.replace('url(assets/', 'url(/assets/')
     with open(os.path.join(OUT, '404.html'), 'w', encoding='utf-8') as f:
         f.write(nf)
+    # the page list for search engines, and where to find it (no dates, so these change only with the pages)
+    locs = ''.join(f'\n  <url><loc>https://vsilab.github.io/{"" if key == "index" else key + ".html"}</loc></url>' for key, _, _ in PAGES)
+    with open(os.path.join(OUT, 'sitemap.xml'), 'w', encoding='utf-8') as f:
+        f.write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{locs}\n</urlset>\n')
+    with open(os.path.join(OUT, 'robots.txt'), 'w', encoding='utf-8') as f:
+        f.write('User-agent: *\nAllow: /\nSitemap: https://vsilab.github.io/sitemap.xml\n')
 
 def _img_size(path):
     """Pixel size of a local JPEG or PNG, read from its header (no imaging library in CI)."""

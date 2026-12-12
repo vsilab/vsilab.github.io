@@ -13,8 +13,8 @@ Sources:
   patch selection         TCGA-BRCA slide and the patches the lab's model pooled (efficient WSI classification, Fig. 5)
   distribution shift      ViT-B/16 features + logistic regression on degraded digits (sources/shift_eval_digits.py)
   endoscope frames        EndoSLAM (MIT licence); the camera path drawn over them illustrates the task
-  pose photograph         The Thinker (photograph by Eungjoo Lee), keypoints by YOLOv8n-pose
-Diagrams (brain connectivity, distillation, test-time adaptation, small skeletons) illustrate the work.
+  pose                    COCO val2014 image 192 (from the OpenPose repository), keypoints by YOLOv8m-pose
+Diagrams (brain connectivity, distillation, test-time adaptation) illustrate the work.
 Run from the repository root:  python3 _build/figures/make_works.py
 """
 import os, sys, json, io
@@ -114,11 +114,11 @@ def neutral():
 
 
 def deferral(name, draw_images, outcome):
-    """Shared layout: the examination on the left, an arrow, and on the right what selective prediction does with it."""
+    """Shared layout: the examination on the left, a hairline, and what selective prediction does with it on the right."""
     fig, ax = tile()
-    right_edge = draw_images(ax)
-    arrow(ax, (right_edge + 1.6, CY), (right_edge + 7.4, CY), head=10, lw=1.1)
-    outcome(ax, right_edge + 10)
+    draw_images(ax)                                                 # images in x 3 .. 55, centred on CY
+    ax.plot([61, 61], [CY - 27, CY + 27], color=RULE, lw=1.0)
+    outcome(ax, 67)
     save(fig, name)
 
 
@@ -127,20 +127,19 @@ def ranked(ax, x0):
     reliable are accepted, the rest deferred for review. Shapes are predicted classes; a cross marks an error."""
     x1 = 117; n = 8; step = (x1 - x0) / n
     kinds = ['o', 's', 'o', 'o', 's', 'o', 's', 'o']; err = [False, False, False, True, False, False, True, False]
-    cut = 5; y = CY + 2
+    cut = 5; y = CY - 1
     for k in range(n):
         x = x0 + step * (k + .5); acc = k < cut
         col = (GREEN if kinds[k] == 'o' else NAVY) if acc else MID
-        ax.plot([x], [y], kinds[k], ms=12 if kinds[k] == 'o' else 10.8, mfc=GROUND if not acc else col, mec=col, mew=1.4, zorder=3)
+        ax.plot([x], [y], kinds[k], ms=11 if kinds[k] == 'o' else 10, mfc=GROUND if not acc else col, mec=col, mew=1.4, zorder=3)
         if err[k]:
-            ax.plot([x], [y + 7.4], 'x', ms=8, mec=INK if acc else MID, mew=1.4, zorder=3)
+            ax.plot([x], [y + 8], 'x', ms=7.5, mec=INK if acc else MID, mew=1.4, zorder=3)
     xc = x0 + step * cut
-    ax.plot([xc, xc], [y - 9, y + 13], color=INK, lw=1.0, zorder=2)
-    ax.plot([x0 + 1, xc - 1.6], [y + 13] * 2, color=GREEN, lw=1.4); ax.plot([xc + 1.6, x1 - 1], [y + 13] * 2, color=MID, lw=1.4)
-    text(ax, (x0 + xc) / 2, y + 15.5, 'Accept', color=GREEN, va='bottom')
-    text(ax, (xc + x1) / 2, y + 15.5, 'Review', color=INK, va='bottom')
-    arrow(ax, (x0 + 1, y - 12), (x1 - 1, y - 12), color=MID, lw=1.0, head=9)
-    text(ax, (x0 + x1) / 2, y - 14.5, 'less confident')
+    ax.plot([x0, xc - 1.2], [y + 15] * 2, color=GREEN, lw=1.4); ax.plot([xc + 1.2, x1], [y + 15] * 2, color=MID, lw=1.4)
+    text(ax, (x0 + xc) / 2, y + 17, 'Accept', color=GREEN, va='bottom')
+    text(ax, (xc + x1) / 2, y + 17, 'Review', color=INK, va='bottom')
+    ax.plot([xc, xc], [y - 7, y + 12], color=INK, lw=1.0, zorder=2)
+    text(ax, (x0 + x1) / 2, y - 11, 'ranked by confidence')
 
 
 def operating(ax, x0):
@@ -149,7 +148,7 @@ def operating(ax, x0):
     x1 = 117; w = x1 - x0
     rows = [('Conservative', .583, '1 error in 70'), ('Balanced', .808, '5 errors in 97')]
     for k, (nm, cov, er) in enumerate(rows):
-        y = CY + 15 - k * 30
+        y = CY + 16 - k * 28
         text(ax, x0, y + 1, nm, color=INK, ha='left', va='bottom')
         text(ax, x1, y + 1, f'{cov * 100:.0f}%', color=GREEN, ha='right', va='bottom')
         ax.add_patch(Rectangle((x0, y - 2.4), w, 2.4, fc=TRACK, ec='none', zorder=2))
@@ -160,24 +159,22 @@ def operating(ax, x0):
 def ultrasound(ax):
     """The four video categories of the lab's DVT compression ultrasound dataset (823 videos)."""
     cl = [('clot', 'Clot'), ('suboptimal', 'Suboptimal'), ('good', 'Good'), ('incompressible', 'Incompressible')]
-    s_, g = 25, 2.2; x0 = 2; ytop = CY + (2 * (s_ + 6.4) + g) / 2
+    s_, g, lab = 24.5, 3.0, 6.6; x0 = 3; ytop = CY + (2 * (s_ + lab) + g) / 2
     for k, (f, nm) in enumerate(cl):
-        x = x0 + (k % 2) * (s_ + g); y = ytop - (k // 2) * (s_ + 6.4 + g) - s_
+        x = x0 + (k % 2) * (s_ + g); y = ytop - (k // 2) * (s_ + lab + g) - s_
         show(ax, rgb(os.path.join(SRC, f'dvt-{f}.png')), x, y, s_, s_)
-        text(ax, x + s_ / 2, y - 1.0, nm, size=LAB - 1.5)
-    return x0 + 2 * s_ + g
+        text(ax, x + s_ / 2, y - 1.2, nm)
 
 
 def bscan(ax):
     """Multi-view ocular B-scan examination (the lab's selective prelabeling study): views of one eye."""
     fr = [rgb(os.path.join(SRC, f'bscan-view-{k}.png')) for k in range(1, 6)]
-    s_, g = 16.2, 1.5; x0 = 3
+    s_, g = 16, 2.0; x0 = 3
     pos = [(0, 1), (1, 1), (2, 1), (0.5, 0), (1.5, 0)]
-    y0 = CY - s_ - g / 2
+    y0 = CY - s_ - g / 2 + 3
     for f, (i, j) in zip(fr, pos):
         show(ax, f, x0 + i * (s_ + g), y0 + j * (s_ + g), s_, s_)
-    text(ax, x0 + 1.5 * s_ + g, y0 - 1.6, 'one eye, several views')
-    return x0 + 3 * s_ + 2 * g
+    text(ax, x0 + 1.5 * s_ + g, y0 - 1.2, 'one eye, several views')
 
 
 # ───────────── II. Image, video and 3D scene understanding ─────────────
@@ -186,7 +183,7 @@ def retinal_grading():
     d = 64; fy = 23
     show(ax, mf.real_fundus(800), CX - d / 2, fy, d, d)
     names = ['None', 'Mild', 'Moderate', 'Severe', 'PDR']
-    shades = ['#e4e6ea', '#c9d0da', '#97a4b8', '#58698a', '#1b2a44']
+    shades = ['#e4e6ea', '#c9d0da', '#97a4b8', '#58698a', '#1b2a44'] if SUFFIX == '' else ['#3a3d43', '#56606f', '#7c8aa1', '#a8b6cd', '#d6dfee']
     x0, x1, y = 8, 112, 14.5; sw = (x1 - x0) / 5
     for k, (c, nm) in enumerate(zip(shades, names)):
         ax.add_patch(Rectangle((x0 + k * sw + .3, y), sw - .6, 3.4, fc=c, ec='none'))
@@ -259,7 +256,7 @@ def endoscope():
     fig, ax = tile()
     f0, f1 = rgb(os.path.join(SRC, 'endo-first.jpg')), rgb(os.path.join(SRC, 'endo-last.jpg'))
     w = 42; h = w * .75; y = 90 - 4 - h
-    show(ax, mf.mute(f0, keep=.7), 3, y, w, h); show(ax, mf.mute(f1, keep=.7), 117 - w, y, w, h)
+    show(ax, f0, 3, y, w, h); show(ax, f1, 117 - w, y, w, h)
     text(ax, 3 + w / 2, y - 1.2, 'first frame'); text(ax, 117 - w / 2, y - 1.2, 'last frame')
     t = np.linspace(0, 1, 400); px = 22 + 76 * t; py = 25 + 7 * np.sin(2 * np.pi * t * 1.05) - 2 * t
     ax.plot(px, py - 2.2 + 2.4 * np.sin(8 * t + .4), color=MID, lw=1.5, ls=(0, (4, 3)))
@@ -276,39 +273,21 @@ def endoscope():
 
 
 def pose():
-    """Human pose: keypoints found by a pose network (YOLOv8n-pose, COCO keypoints) on a photograph of The Thinker
-    (by Eungjoo Lee), top right; and a skeleton tracked across frames, small, on the left."""
+    """Human pose: keypoints found by a pose network (YOLOv8m-pose, COCO keypoints) on a COCO val2014 photograph."""
     fig, ax = tile()
-    ph = rgb(os.path.join(SRC, 'pose-thinker.jpg')); K = json.load(open(os.path.join(SRC, 'pose-thinker.json')))
-    S = 62; px0, py0 = 117 - S, 90 - 4 - S
-    show(ax, mf.mute(ph, keep=.6), px0, py0, S, S)
-    kp = np.array(K['kp']); cf = np.array(K['conf']); W_, H_ = K['size']
-    P = np.c_[px0 + kp[:, 0] / W_ * S, py0 + S - kp[:, 1] / H_ * S]
-    sk = [(5, 7), (7, 9), (6, 8), (8, 10), (5, 6), (5, 11), (6, 12), (11, 12), (11, 13), (13, 15), (12, 14), (14, 16)]
-    for a, b in sk:
-        if cf[a] > .5 and cf[b] > .5:
-            ax.plot(*zip(P[a], P[b]), color='#ee9a45', lw=1.8, solid_capstyle='round', zorder=4)
-    for (x, y), q in zip(P, cf):
-        if q > .5: ax.plot([x], [y], 'o', ms=4.2, mfc='white', mec='#ee9a45', mew=1.0, zorder=5)
-    def skeleton(ph_):
-        sw = np.sin(ph_); hip = np.array([0., 0.]); neck = np.array([.4, 6.2]); head = neck + [.5, 2.0]
-        sl, sr = neck + [-1.0, -.3], neck + [1.0, -.3]; hl, hr = hip + [-.8, 0], hip + [.8, 0]
-        el, er = sl + [-1.2 * sw, -2.6], sr + [1.2 * sw, -2.6]; wl, wr = el + [-.6 * sw + .6, -2.2], er + [.6 * sw + .6, -2.2]
-        kl, kr = hl + [1.6 * sw, -3.4], hr + [-1.6 * sw, -3.4]; al, ar = kl + [.6 * sw - .3, -3.6], kr + [-.6 * sw - .3, -3.6]
-        return dict(head=head, neck=neck, sl=sl, sr=sr, el=el, er=er, wl=wl, wr=wr, hip=hip, hl=hl, hr=hr, kl=kl, kr=kr, al=al, ar=ar)
-    bones = [('head', 'neck', INK), ('neck', 'hip', INK), ('neck', 'sl', GREEN), ('sl', 'el', GREEN), ('el', 'wl', GREEN),
-             ('neck', 'sr', NAVY), ('sr', 'er', NAVY), ('er', 'wr', NAVY), ('hip', 'hl', GREEN), ('hl', 'kl', GREEN), ('kl', 'al', GREEN),
-             ('hip', 'hr', NAVY), ('hr', 'kr', NAVY), ('kr', 'ar', NAVY)]
-    sc = 2.0; base = 20
-    for k, ph_ in enumerate(np.linspace(-1, 1, 3)):
-        cx = 10 + k * 15.5
-        Q = {kk: v * sc for kk, v in skeleton(ph_).items()}; off = np.array([cx, base + 15])
-        for a, b, c in bones:
-            p, q = Q[a] + off, Q[b] + off; ax.plot([p[0], q[0]], [p[1], q[1]], color=c, lw=1.6, solid_capstyle='round', zorder=3)
-        for v in Q.values(): ax.plot(*(v + off), 'o', ms=3.2, mfc=GROUND, mec=INK, mew=.9, zorder=4)
-        text(ax, cx, base - 1.2, f't{k + 1}')
-    arrow(ax, (6, base - 9), (46, base - 9), color=MID, lw=1.0, head=9)
-    text(ax, 26, base - 11.5, 'video frames')
+    ph = rgb(os.path.join(SRC, 'pose-coco-192.jpg')); K = json.load(open(os.path.join(SRC, 'pose-coco-192.json')))
+    W_, H_ = K['size']; w = 104; h = w * H_ / W_; x0 = CX - w / 2; y0 = CY - h / 2
+    show(ax, mf.mute(ph, keep=.7), x0, y0, w, h)
+    sk = [(5, 7), (7, 9), (6, 8), (8, 10), (5, 6), (5, 11), (6, 12), (11, 12), (11, 13), (13, 15), (12, 14), (14, 16), (0, 5), (0, 6)]
+    for p in K['people']:
+        kp = np.array(p['kp']); cf = np.array(p['conf'])
+        P = np.c_[x0 + kp[:, 0] / W_ * w, y0 + h - kp[:, 1] / H_ * h]
+        for a, b in sk:
+            if cf[a] > .5 and cf[b] > .5 and P[a].min() > 0 and P[b].min() > 0:
+                ax.plot(*zip(P[a], P[b]), color='#ee9a45', lw=1.6, solid_capstyle='round', zorder=4)
+        for k_, ((x, y), q) in enumerate(zip(P, cf)):
+            if q > .5 and k_ not in (1, 2, 3, 4) and x0 < x < x0 + w and y0 < y < y0 + h:
+                ax.plot([x], [y], 'o', ms=3.6, mfc='white', mec='#ee9a45', mew=.9, zorder=5)
     save(fig, 'human-pose')
 
 
@@ -327,14 +306,10 @@ def wsi_selection():
         m = np.clip((im.min(axis=2) - .86) / .07, 0, 1)[..., None]
         return im * (1 - m) + gr * m
     raw, pooled = on_ground(raw), on_ground(pooled)
-    g = 2; w = (118 - g) / 2; h = w * raw.shape[0] / raw.shape[1]; x0 = CX - 59; y0 = CY - h / 2 + 7
-    for k, (im, nm) in enumerate(((raw, '126,401 \u00d7 86,891 px'), (pooled, 'Selected patches'))):
+    g = 2; w = (118 - g) / 2; h = w * raw.shape[0] / raw.shape[1]; x0 = CX - 59; y0 = CY - h / 2 + 3
+    for k, (im, nm) in enumerate(((raw, 'Whole slide'), (pooled, 'Selected patches'))):
         x = x0 + k * (w + g); show(ax, im, x, y0, w, h)
         text(ax, x + w / 2, y0 - 1.2, nm, color=INK if k else GREY)
-    gy = y0 - 13.2; bw = 26
-    ax.imshow(np.linspace(0, 1, 256)[None, :], cmap=LinearSegmentedColormap.from_list('r', ['#e8261d', '#ff9a00', '#fff200']),
-              aspect='auto', extent=(CX - bw / 2, CX + bw / 2, gy - 1.0, gy + 1.0), zorder=2)
-    text(ax, CX - bw / 2 - 2, gy, 'low', ha='right', va='center'); text(ax, CX + bw / 2 + 2, gy, 'high', ha='left', va='center')
     save(fig, 'wsi-selection')
 
 
@@ -405,9 +380,11 @@ def tta():
     for k, (nm, im) in enumerate((('Clear', scene), ('Fog', fog(scene)), ('Rain', rain(scene)))):
         y = CY + fh / 2 + g - k * (fh + g)
         show(ax, np.clip(im, 0, 1), x0, y, fw, fh)
-        text(ax, x0 + 1.6, y + 1.4, nm, color='white', ha='left', va='bottom')
-    mx0, mw, mh = 51, 24, 14
-    arrow(ax, (x0 + fw + 2.2, CY), (mx0 - 1.4, CY), head=11, lw=1.2)
+        text(ax, x0 + fw + 2.0, y + fh / 2, nm, ha='left', va='center')
+    mx0, mw, mh = 60, 22, 14
+    bx = x0 + fw + 15.5; yt, yb = CY + fh + g, CY - fh - g             # a bracket gathers the three conditions
+    ax.plot([bx - 1.6, bx, bx, bx - 1.6], [yt, yt, yb, yb], color=MID, lw=1.1)
+    arrow(ax, (bx, CY), (mx0 - 1.4, CY), head=11, lw=1.2)
     ax.add_patch(FancyBboxPatch((mx0, CY - mh / 2), mw, mh, boxstyle='round,pad=0,rounding_size=1.6', fc=GROUND, ec=NAVY, lw=1.2, zorder=3))
     text(ax, mx0 + mw / 2, CY, 'Model', color=NAVY, va='center')
     ax.add_patch(FancyArrowPatch((mx0 + mw - 5, CY + mh / 2 + .5), (mx0 + 5, CY + mh / 2 + .5), connectionstyle='arc3,rad=1.1',

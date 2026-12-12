@@ -55,7 +55,7 @@ directions:
       - {image: indoor-slam.webp, label: Indoor SLAM, note: 'A room mapped online as 3D Gaussians by a robot'}
       - {image: brain-connectivity.webp, label: Brain connectivity, note: 'Brain regions as a graph and a connectivity matrix'}
       - {image: endoscope-motion.webp, label: Endoscope motion, note: 'Camera path between first and last endoscope frames'}
-      - {image: human-pose.webp, label: Human pose, note: 'Keypoints found by a pose network, tracked over frames'}
+      - {image: human-pose.webp, label: Human pose, note: 'Keypoints found by a pose network on a COCO image'}
     topics:
       - Foundation models for medical and ophthalmic imaging
       - Surgical video understanding
@@ -80,7 +80,7 @@ directions:
     title: Reliable and Efficient AI Systems
     summary: Models that hold up under distribution shift and run on the hardware at hand, through test-time adaptation and distillation.
     works:
-      - {image: wsi-selection.webp, label: Patch selection on slides, note: 'A 10.9-gigapixel slide; patches coloured by routing score'}
+      - {image: wsi-selection.webp, label: Patch selection on slides, note: 'From a 10.9-gigapixel slide, the patches the model reads'}
       - {image: distribution-shift.webp, label: Distribution shift, note: 'Degraded images: accuracy near chance, confidence 87%'}
       - {image: distillation.webp, label: Knowledge distillation, note: 'A single-head student learns from a multi-head teacher'}
       - {image: test-time-adaptation.webp, label: Test-time adaptation, note: 'Adapting to fog and rain while deployed, without labels'}

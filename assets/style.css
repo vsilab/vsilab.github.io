@@ -1136,3 +1136,7 @@ a{transition:color var(--t-ui) var(--ease),text-decoration-color var(--t-ui) var
 .portrait img{transition:filter .35s cubic-bezier(.45,0,.25,1)}
 @media (hover:hover){.portrait:hover img,.person:hover .portrait img{transition:filter .6s cubic-bezier(.45,0,.25,1)}}
 @media (prefers-reduced-motion:reduce){.portrait img,.portrait:hover img,.person:hover .portrait img{transition:none}}
+/* the thesis, longer now: one line on every phone (type eases down below 383px wide, 14.6px at 360), and a step
+   smaller on narrow tablets so it ends before slide III's panel */
+@media (max-width:760px){.b-thesis{font-size:min(15.5px,4.05vw);white-space:nowrap}}
+@media (min-width:761px) and (max-width:819px){.b-thesis{font-size:15.5px}}

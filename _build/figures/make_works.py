@@ -433,8 +433,8 @@ def distillation():
 
 def tta():
     """Test-time adaptation (FedTTA, SPIE DCS 2026): clients see fog, rain and snow (illustrated on one photograph);
-    the curve is the real accuracy on CIFAR-10-C fog over 50 communication rounds, 3 clients, for FedAvg and for FedTTA
-    after label-free adaptation (metrics from github.com/vsi-lab/federated-tta)."""
+    below, the share of CIFAR-10-C fog images classified wrongly after 50 communication rounds (3 clients), before and
+    after FedTTA's label-free adaptation, as 100 squares (metrics from github.com/vsi-lab/federated-tta)."""
     fig, ax = tile()
     from skimage import data as skdata, transform as sktf
     scene = mf.mute(sktf.resize(skdata.rocket().astype(float)[40:427, 0:640] / 255, (312, 408), anti_aliasing=True))
@@ -452,28 +452,25 @@ def tta():
             y, x = rng.integers(2, h - 3), rng.integers(2, w - 3); r_ = rng.integers(1, 3)
             out[y - r_:y + r_, x - r_:x + r_] = out[y - r_:y + r_, x - r_:x + r_] * .25 + .75
         return out
-    fw, g = 35.6, 2.6; fh = fw * 312 / 408; x0 = (120 - 3 * fw - 2 * g) / 2; ytop = 87.0
+    fw, g = 31.0, 2.6; fh = fw * 312 / 408; x0 = (120 - 3 * fw - 2 * g) / 2; ytop = 88.0
     for k, (nm, im) in enumerate((('fog', fog(scene)), ('rain', rain(scene)), ('snow', snow(scene)))):
         xx = x0 + k * (fw + g)
         show(ax, np.clip(im, 0, 1), xx, ytop - fh, fw, fh)
-        text(ax, xx + fw / 2, ytop - fh - 1.8, nm)
-    # accuracy under fog after 50 rounds (real): FedAvg, and FedTTA before and after label-free adaptation
+        text(ax, xx + fw / 2, ytop - fh - 1.6, nm)
+    # errors per 100 foggy test images, FedTTA after 50 rounds, before and after label-free adaptation (real)
     D = json.load(open(os.path.join(SRC, 'fedtta-fog.json')))
-    before, after, avg = D['fedtta_before'][-1], D['fedtta_after'][-1], D['fedavg'][-1]
-    lx, cx0, cx1 = x0, x0 + 24.0, 120 - x0 - 2.0; lo, hi = 80.0, 92.0; X = lambda v: cx0 + (v - lo) / (hi - lo) * (cx1 - cx0)
-    ya, yt, yx = 36.0, 26.0, 8.5
-    text(ax, lx, 45.0, 'accuracy under fog (CIFAR-10-C)', ha='left', va='center')
-    for v in (80, 85, 90):
-        ax.plot([X(v), X(v)], [yx + 1.6, ya + 4.0], color=RULE, lw=.8, zorder=1)
-        text(ax, X(v), yx, f'{v}%')
-    text(ax, lx, ya, 'FedAvg', ha='left', va='center')
-    ax.plot([X(avg)], [ya], 'o', ms=6.0, mfc=MID, mec=MID, zorder=3)
-    text(ax, lx, yt, 'FedTTA', color=INK, ha='left', va='center')
-    ax.plot([X(before), X(after)], [yt, yt], color=GREEN, lw=2.0, alpha=.5, zorder=2, solid_capstyle='butt')
-    ax.plot([X(before)], [yt], 'o', ms=6.0, mfc=GROUND, mec=GREEN, mew=1.4, zorder=3)
-    ax.plot([X(after)], [yt], 'o', ms=6.0, mfc=GREEN, mec=GREEN, zorder=3)
-    text(ax, X(before), yt - 2.6, 'before', ha='center', va='top')
-    text(ax, X(after), yt - 2.6, 'adapted', color=GREEN, ha='center', va='top')
+    errs = [100 - D['fedtta_before'][-1], 100 - D['fedtta_after'][-1]]
+    cell, gp = 2.5, .4; gw = 10 * cell + 9 * gp; gy1 = 45.5
+    cxs = [60 - 10.0 - gw, 60 + 10.0]
+    text(ax, 60, gy1 + 4.2, 'wrong answers in 100 foggy images', ha='center', va='bottom')
+    for (cx, err, nm) in zip(cxs, errs, ('before adapting', 'after adapting')):
+        k_err = int(round(err))
+        for i in range(100):
+            r_, c_ = divmod(i, 10)
+            wrong = i >= 100 - k_err
+            col = (NAVY if SUFFIX == '' else INK) if wrong else TRACK
+            ax.add_patch(Rectangle((cx + c_ * (cell + gp), gy1 - (r_ + 1) * cell - r_ * gp), cell, cell, fc=col, ec='none', zorder=3))
+        text(ax, cx + gw / 2, gy1 - gw - 2.0, f'{nm}  {err:.1f}%', color=GREEN if nm.startswith('after') else INK)
     save(fig, 'test-time-adaptation')
 
 

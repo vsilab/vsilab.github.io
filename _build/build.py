@@ -62,8 +62,8 @@ def section(title, body, sid='', cls=''):
     c = f' {cls}' if cls else ''
     return f'<section class="sec{c}"{i}><h2 class="sec-title">{title}</h2><div class="sec-body">{body}</div></section>'
 
-def page_head(title, text):
-    return f'<section class="page-head"><h1>{title}</h1><p>{text}</p></section>'
+def page_head(title, text, aside=''):
+    return f'<section class="page-head"><h1>{title}</h1><p>{text}</p>' + (f'<p class="page-aside">{aside}</p>' if aside else '') + '</section>'
 
 def venue_year(p):
     return f'{e(p["venue"])}, {e(p["year"])}'
@@ -145,9 +145,19 @@ def works(d):
                f'alt="{e(alt)}"{load} decoding="async">')
         if os.path.exists(os.path.join(ROOT, 'assets', dark)):
             img = f'<picture><source media="(prefers-color-scheme: dark)" srcset="{srcset(dark)}" sizes="{sizes}">{img}</picture>'
-        note = f'<p class="wl-note"><span class="wl-k">Figure</span>{keep(x["note"])}</p>' if x.get('note') else ''
+        kind = 'Illustrative example' if x.get('illustrative') else 'Figure'
+        note = f'<p class="wl-note"><span class="wl-k">{kind}</span>{keep(x["note"])}</p>' if x.get('note') else ''
+        # a published paper: its venue and year as on the Publications page, then the verified links (Paper, Code, ...)
+        pub = ''
+        if x.get('paper'):
+            p = BY_TITLE.get(x['paper'].strip())
+            if not p or p.get('status') == 'to-appear':
+                sys.exit(f'research.yml: {x["label"]} names a paper that is not published in publications.yml: {x["paper"]}')
+            pub += f'<p class="wl-pub"><i>{venue_year(p)}</i></p>'
+        if x.get('links'):
+            pub += '<p class="pub-links">' + ''.join(ext(u, e(t)) for t, u in x['links']) + '</p>'
         rows += (f'<li><div class="wl-pic">{img}</div><div class="wl-text"><h3 class="wl-title">{e(x["label"])}</h3>'
-                 f'<p class="wl-about">{keep(x.get("about", ""))}</p>{note}</div></li>')
+                 f'<p class="wl-about">{keep(x.get("about", ""))}</p>{pub}{note}</div></li>')
     return f'<ol class="wl">{rows}</ol>'
 
 
@@ -247,16 +257,17 @@ def pi_block():
             + f'<p class="pi-links">{"".join(links)}</p></div>{photo(pi["photo"], pi["name"], "pi-photo portrait")}</div>')
 
 def service_block():
-    rv = SERVICE['reviewer']
-    rvhtml = (f'<div class="svc-rv"><h3 class="minor">Reviewer</h3>'
-               f'<p class="rv"><span>Journals</span>{", ".join(e(x).replace(" ", "&nbsp;") for x in rv["journals"])}</p>'
-               f'<p class="rv"><span>Conferences</span>{", ".join(e(x).replace(" ", "&nbsp;") for x in rv["conferences"])}</p></div>')   # a name breaks only at its comma
-    groups = ''.join(
-        f'<div class="svc-group"><h3 class="minor">{e(g["title"])}</h3><ul class="svc">'
-        + ''.join(f'<li><span class="svc-what"><span class="svc-name">{e(i["name"])}</span><span class="svc-role">{e(i["role"])}</span></span>'
-                  f'<span class="svc-year">{e(i.get("years", ""))}</span></li>' for i in g['items']) + '</ul></div>'
-        for g in SERVICE['groups'])
-    return f'<div class="svc-grid">{groups}</div>{rvhtml}'
+    """Selected honors and service: the groups in service.yml, each item unless it is marked web: false
+    (kept there for the CV); a group with nothing to show is left out, and the reviewer lists are not shown."""
+    groups = ''
+    for g in SERVICE['groups']:
+        items = [i for i in g['items'] if i.get('web', True)]
+        if not items:
+            continue
+        groups += (f'<div class="svc-group"><h3 class="minor">{e(g["title"])}</h3><ul class="svc">'
+                   + ''.join(f'<li><span class="svc-what"><span class="svc-name">{e(i["name"])}</span><span class="svc-role">{e(i["role"])}</span></span>'
+                             f'<span class="svc-year">{e(i.get("years", ""))}</span></li>' for i in items) + '</ul></div>')
+    return f'<div class="svc-grid">{groups}</div>'
 
 OCT = None
 def oct_seg(image):
@@ -369,22 +380,15 @@ def page_home():
               f'<p><a href="mailto:{e(SITE["email"])}">{e(SITE["email"])}</a></p></section>')
 
 def page_research():
-    out = [page_head('Research', 'Our research investigates how vision systems can make reliable decisions with limited information and computing resources. We pursue this question across medicine and the physical world.')]
+    out = [page_head('Research', 'Our research investigates how vision systems can make reliable decisions with limited information and computing resources. We pursue this question across medicine and the physical world.',
+                     'Examples without a listed publication are ongoing research.')]
     for n, d in enumerate(RESEARCH['directions']):
         topics = ''.join(f'<li>{e(t)}</li>' for t in d['topics'])
-        papers = ''
-        for t in d.get('papers', []):
-            p = BY_TITLE.get(t.strip())
-            if not p:
-                print(f'warning: research.yml lists a paper not found in publications.yml: {t}', file=sys.stderr)
-                continue
-            ttl = ext(p['url'], e(p['title'])) if p.get('url') else e(p['title'])
-            status = ', to appear' if p.get('status') == 'to-appear' else ''
-            papers += f'<li>{ttl}<span>{venue_year(p)}{status}</span></li>'
         numeral = ('I', 'II', 'III', 'IV', 'V', 'VI')[n]
+        # each example carries its own paper and code links; no list of related papers under the section
         out.append(section(f'<span class="r-num" aria-hidden="true">{numeral}</span>{e(d["title"])}',
-            f'<div class="r-text"><p class="lead">{e(d["summary"])}</p>{works(d) or plate(d) + (tiles(d) or f"<ul class=\"topics\">{topics}</ul>")}'
-            f'<h3 class="minor">Related papers</h3><ul class="r-papers">{papers}</ul></div>', d['id'], 'stack numbered'))
+            f'<div class="r-text"><p class="lead">{e(d["summary"])}</p>{works(d) or plate(d) + (tiles(d) or f"<ul class=\"topics\">{topics}</ul>")}</div>',
+            d['id'], 'stack numbered'))
     collab = ''.join(f'<div class="co-group"><h3 class="minor">{e(g["institution"])}</h3>'
                      + (('<ul class="co">' + ''.join(f'<li>{e(u)}</li>' for u in g['units']) + '</ul>') if g.get('units') else '')
                      + (f'<p class="co-note">{e(g["note"])}</p>' if g.get('note') else '') + '</div>'   # a consortium: one sentence, no units
@@ -424,7 +428,7 @@ def page_publications():
 def page_people():
     """Two tabs: Professor (PI and service) and Lab Members (current members and alumni).
     site.js shows one at a time from the URL hash; without script both show, one after the other."""
-    prof = section('Principal Investigator', pi_block(), 'pi') + section('Academic and Professional Service', service_block(), 'service')
+    prof = section('Principal Investigator', pi_block(), 'pi') + section('Selected Honors and Professional Service', service_block(), 'service')
     mem = []
     for role, label in ROLES:
         ms = [m for m in PEOPLE['members'] if m.get('role') == role]

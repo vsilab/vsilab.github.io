@@ -1218,3 +1218,9 @@ body>main{flex:1 0 auto}
 /* the seal beside the PI's name, like a signature */
 .pi-name .seal{display:inline-block;width:34px;height:34px;margin-left:16px;vertical-align:-8px}
 @media (max-width:760px){.pi-name .seal{width:30px;height:30px;margin-left:12px;vertical-align:-7px}}
+/* Research: a published example names its venue (italic, as on Publications) above its paper and code links;
+   one quiet line under the page's opening says the others are ongoing */
+.wl-pub{margin:18px 0 0;font-size:var(--fs-5);line-height:1.45;color:var(--muted)}
+.wl-text .pub-links{margin-top:6px}
+.page-head>p.page-aside{font-size:var(--fs-5);margin-top:-6px}
+@media (max-width:760px){.wl-pub{margin-top:14px}}

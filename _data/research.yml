@@ -10,8 +10,6 @@
 #          note: one line under the title. script: a request and answer typed over the image, with frames.
 #          gallery: images set side by side on a dark ground instead of one photograph.
 #          tokens: an image and its patch ranks (token pruning in stages), with knowledge distillation (softmax temperature) below
-# papers:  two or three related papers, copied exactly from the titles in
-#          publications.yml, in the order to show them. Venue and year are added automatically.
 #
 # collaborations: partners listed at the bottom of the Research page, grouped by institution
 # ─────────────────────────────────────────────────────────────────────────────
@@ -22,25 +20,28 @@ directions:
     summary: Models that combine images, video, audio, and text, and decide when the evidence is enough to act.
     # works: every line of work in this direction, one row of the Research page list each: its picture
     #        (assets/research/works, drawn by _build/figures/make_works.py: same canvas, ground, subject box,
-    #        and label size), then label (the row's title), about (two sentences: what the work is, naming
-    #        any partner in the sentence), and note (one line on what the picture shows, after the word 'Figure')
+    #        and label size), then label (the row's title), about (what the work is, naming any partner in the
+    #        sentence), and note (what the picture shows, after the word 'Figure', or 'Illustrative example' when
+    #        illustrative: true). paper: the exact title of a published paper in publications.yml (its venue and
+    #        year are shown) and links: [label, url] pairs (Paper, Code, Project page, Dataset, Preprint), verified;
+    #        a row with neither is ongoing research, said once at the top of the page
     works:
       - image: retrieval.webp
         label: Object retrieval
-        about: We ask a robot in words for an object it cannot yet see. It grasps only when what it sees supports the request, and otherwise acts to reveal more. The robot is in Shinkyu Park’s lab at KAUST, our partner in this work.
-        note: 'The robot uncovers a hidden target, looks again, and grasps it'
+        about: We ask a robot in words for an object it cannot yet see. It commits to a grasp only when its observations support the request; otherwise it acts to reveal more of the scene. The robot is in Shinkyu Park’s lab at KAUST, our partner in this work.
+        note: 'Four frames from one trial: the target covered, the cover removed, the container re-observed, the target grasped'
       - image: neutral-sentiment.webp
         label: Multimodal sentiment
-        about: A clip can be neutral overall while its words, voice, and face are not. Hierarchical neutral supervision tells four kinds of neutral apart by the polarity of each cue.
-        note: 'Absence, localized affect, cancellation, and suppression; every row is neutral overall'
+        about: A video clip can be neutral overall while its words, voice, and face carry sentiment of their own. Hierarchical neutral supervision distinguishes four kinds of neutral clip by the sentiment polarity of each modality.
+        note: 'The four neutral subtypes, defined by the polarity of the text, audio, and vision annotations; every row is neutral overall'
       - image: deferral-ultrasound.webp
         label: Deferral in DVT ultrasound
-        about: Our model screens compression ultrasound videos for deep vein thrombosis, accepting the cases it is sure of and deferring the rest to a clinician. Our clinical partner is the Department of Emergency Medicine at the University of Arizona College of Medicine – Tucson.
-        note: '823 videos, four classes; uncertain ones go to review'
+        about: We classify compression ultrasound videos for deep vein thrombosis assessment into four categories, on an expert-labeled dataset of 823 videos. A selective classifier accepts predictions with high selection scores and defers the remaining videos for clinical review. Our clinical partner is the Department of Emergency Medicine at the University of Arizona College of Medicine – Tucson.
+        note: 'Frames from the four categories: visible clot (136 videos), suboptimal compression (84), good compression (502), and incompressible without visible clot (101); right, selective prediction as a schematic'
       - image: deferral-bscan.webp
         label: Deferral in ocular ultrasound
-        about: We design a selective rule that decides which multi-view B-scan examinations of the eye a model may pre-label and which go to an expert, at two operating points that trade coverage against accepted errors. We develop it with the Department of Ophthalmology at Jeju National University Hospital, Korea.
-        note: '800 exams; 81% pre-labeled, 5 errors in 97 (held-out)'
+        about: We study selective prelabeling of multi-view ocular B-scan ultrasound examinations as normal or abnormal, on a retrospective cohort of 800 eye examinations from 369 subjects. A rule fixed on validation data decides which examinations the model pre-labels and which are deferred to an expert. We develop it with the Department of Ophthalmology at Jeju National University Hospital, Korea.
+        note: 'Of 120 held-out examinations, the balanced rule pre-labeled 97 (80.8% coverage) with 5 errors among accepted cases; the conservative rule, 70 (58.3%) with 1'
     topics:
       - Vision-language models for perception and robotics
       - Multimodal reasoning under uncertainty
@@ -56,9 +57,6 @@ directions:
         answer: The target is hidden. Remove the cover, look again, then grasp.
         frames: [robot-1.webp, robot-2.webp, robot-3.webp, robot-4.webp]
         steps: [Observe, Remove cover, Re-observe, Grasp]
-    papers:
-      - "Prediction of Response to Spinal Cord Stimulation Using Machine Learning Based on Radiomics and Patient-Reported Outcomes"
-      - "Multimodal Learning for Enhanced Detection in Oral Cancer Screening"
 
   - id: medical
     title: Visual Representation and 3D Understanding
@@ -66,28 +64,35 @@ directions:
     works:
       - image: retinal-grading.webp
         label: Retinal grading
-        about: We grade fundus photographs for diabetic retinopathy on the five-step international scale, through clinical concepts a reader can check, and test how the grading holds up on images from other clinics. The University of Arizona’s Department of Ophthalmology and Vision Science collaborates with us on it.
-        note: 'Five grades of diabetic retinopathy; this eye has none'
+        about: We grade fundus photographs for diabetic retinopathy on the five-level international scale with concept bottleneck models, which predict clinical concepts a reader can inspect before the grade, and study how they hold up under domain shift. The University of Arizona’s Department of Ophthalmology and Vision Science collaborates with us on it.
+        paper: 'Mitigating Domain Shift in Concept Bottleneck Models for Diabetic Retinopathy Grading via Learnable Concept Projection'
+        links: [[Paper, 'https://doi.org/10.1117/12.3088213']]
+        illustrative: true
+        note: 'The five ICDR grades, shown with a public-domain (CC0) photograph of a normal eye'
       - image: retinal-layers.webp
         label: Retinal layers
-        about: Optical coherence tomography shows the retina in cross-section. We segment its layers and study how each layer bears on diagnosis.
-        note: 'OCT B-scan with annotated layer boundaries (NR206)'
+        about: Optical coherence tomography images the retina in cross-section, layer by layer. We study how models interpret the individual retinal layers, which carry much of the diagnostic information.
+        note: 'An OCT B-scan from the public NR206 dataset with its reference layer annotations'
       - image: indoor-slam.webp
         label: Indoor SLAM
-        about: A mobile robot maps a room as it moves, from its own camera. The scene is kept as 3D Gaussians, so the map can be rendered from any viewpoint while it is still being built.
-        note: 'A room mapped online as 3D Gaussians by a TurtleBot 4'
+        about: A TurtleBot 4 maps a room online from its onboard camera. The scene is kept as 3D Gaussians (Gaussian splatting SLAM), so the map can be rendered from any viewpoint while it is still being built.
+        note: 'The full-room map, rendered from its 3D Gaussians'
       - image: brain-connectivity.webp
         label: Brain connectivity
-        about: Functional MRI becomes a graph of brain regions and the connections between them. A graph transformer learns from it a representation of each subject, for the detection of autism.
-        note: 'Region graph, graph transformer, and subject embedding (ABIDE)'
+        about: Resting-state functional MRI is summarized as a graph of brain regions and their connections. A self-supervised graph transformer learns a representation of each subject from this graph for autism detection.
+        paper: 'Self-Supervised Graph Transformer with Contrastive Learning for Brain Connectivity Analysis towards Improving Autism Detection'
+        links: [[Paper, 'https://ieeexplore.ieee.org/document/10981292']]
+        note: 'Brain regions as a graph and graph-transformer attention (schematic); t-SNE of subject embeddings, control and autism (ABIDE)'
       - image: endoscope-motion.webp
         label: Endoscope motion
-        about: In minimally invasive surgery, the endoscope’s own motion has to be recovered from its video alone. RVO-MIS is a visual odometry method built to stay robust in these scenes.
-        note: 'RVO-MIS trajectory against ground truth (SCARED)'
+        about: In minimally invasive surgery, the endoscope’s camera motion must be estimated from its video alone. RVO-MIS is a monocular visual odometry method designed to remain robust in surgical scenes.
+        paper: 'RVO-MIS: Robust Visual Odometry for Minimally Invasive Surgery'
+        links: [[Paper, 'https://proceedings.mlr.press/v315/wang26b.html'], [Code, 'https://github.com/vsi-lab/RVOMIS'], [Project page, 'https://cho-wang001.github.io/rvomis/']]
+        note: 'SCARED sequence 1 (197 frames): the RVO-MIS camera trajectory and ground truth, top view, origin-aligned'
       - image: rehab-counting.webp
         label: Rehabilitation exercise
-        about: We count exercise repetitions from ordinary video. Body pose is tracked in every frame, and a temporal head on a vision-language model marks each completed sit-to-stand. We carry this out together with the Arizona Telemedicine Program.
-        note: 'Exact counts in 75% of two-minute recordings (C-MHAD, leave-one-subject-out)'
+        about: We count sit-to-stand repetitions in ordinary video with a temporal head on frozen vision-language model features, trained with both event labels and the clip-level count. We carry this out together with the Arizona Telemedicine Program.
+        note: 'Frames of one repetition with estimated pose, for illustration. Exact count in 75.0% of 60 two-minute recordings (C-MHAD; leave-one-subject-out, mean of three seeds)'
     topics:
       - Foundation models for medical and ophthalmic imaging
       - Surgical video understanding
@@ -103,10 +108,6 @@ directions:
         - {kind: oct, image: med-oct.webp, label: OCT B-scan, task: 'Eight retinal layers (NR206)'}
         - {image: scene-slam.webp, side: right, label: Indoor SLAM, task: 'A room mapped online by a TurtleBot 4'}
         - {side: right, kind: dvt, images: [dvt-clip-1.webp, dvt-clip-2.webp, dvt-clip-3.webp], label: Compression ultrasound, task: Clip embeddings for DVT screening}
-    papers:
-      - "SegSTRONG-C: Segmenting Surgical Tools Robustly On Non-adversarial Generated ‘Corruptions’, an EndoVis’24 Challenge"
-      - "RVO-MIS: Robust Visual Odometry for Minimally Invasive Surgery"
-      - "Self-Supervised Graph Transformer with Contrastive Learning for Brain Connectivity Analysis towards Improving Autism Detection"
 
   - id: reliable
     title: Reliable and Efficient AI Systems
@@ -114,20 +115,24 @@ directions:
     works:
       - image: wsi-selection.webp
         label: Patch selection on slides
-        about: A whole-slide image holds billions of pixels, far too many to read in full. The model routes its attention to a small set of informative patches and classifies the slide from them.
-        note: 'From a 10.9-gigapixel slide, the patches the model reads (AAMIL)'
+        about: A whole-slide image holds billions of pixels, too many to process at full resolution. AAMIL scores each patch for routing and classifies the slide from the small set of patches it pools.
+        note: 'A TCGA-BRCA slide of 126,401 × 86,891 pixels and the patches pooled from it, coloured by routing score; one region magnified 4×'
       - image: distribution-shift.webp
         label: Distribution shift
-        about: Models trained on clean data meet blurred, noisy, and otherwise degraded inputs in use. Their accuracy falls while their confidence often does not, so we study how to notice the shift and adapt to it.
-        note: 'Degraded images: accuracy near chance, confidence 87%'
+        about: Models trained on clean data meet blurred, noisy, and otherwise degraded inputs in use. Under such shift, accuracy can fall while confidence stays high; we study how to detect the shift and adapt to it.
+        illustrative: true
+        note: 'ImageNet-pretrained ViT-B/16 features with a logistic-regression head on scikit-learn handwritten digits (three classes, 165 test images). Under the strongest blur, contrast loss, and noise, accuracy falls to 33% (chance) while the mean top-class probability is 87%'
       - image: distillation.webp
         label: Knowledge distillation
-        about: A large teacher model passes what it has learned to a compact student. The student keeps as much of the accuracy as it can while running on limited hardware.
-        note: 'A single-head student learns from a multi-head teacher'
+        about: A large teacher model passes what it has learned to a compact student. The student keeps as much of the teacher’s accuracy as it can while running on limited hardware.
+        illustrative: true
+        note: 'A single-head student learns from a multi-head teacher; the attention maps are schematic'
       - image: test-time-adaptation.webp
         label: Test-time adaptation
-        about: Cameras in the field meet fog, snow, and frost unseen in training. FedTTA adapts models across distributed clients at test time, without labels, while each client keeps its own images.
-        note: 'Accuracy in fog after adapting without labels (FedTTA)'
+        about: Cameras in the field meet fog, snow, and frost unseen in training. FedTTA adapts a model across distributed clients at test time, without labels, while each client keeps its own images.
+        paper: 'FedTTA: Enabling Robust Federated Test-Time Adaptation in Adverse Weather for Distributed Surveillance'
+        links: [[Code, 'https://github.com/vsi-lab/federated-tta']]
+        note: 'Fog, snow, and frost applied to a sample photograph (ImageNet-C corruptions). Accuracy on CIFAR-10-C fog (severity 5), 3 clients, after 50 communication rounds: FedAvg 84.4%; FedTTA 83.4% before and 89.6% after label-free adaptation'
     topics:
       - Robustness to distribution shift; test-time adaptation
       - Knowledge distillation and compact models
@@ -145,10 +150,6 @@ directions:
         # delay = its class-token attention within that step, scaled 0 to 1 (lowest attention leaves first)
         stage: [2, 0, 2, 0, 0, 0, 1, 2, 1, 1, 1, 2, 2, 2, 1, 1, 0, 1, 1, 1, 0, 1, 1, 2, 2, 2, 1, 1, 0, 2, 2, 0, 0, 2, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 2, 1, 2, 1, 1, 0, 0, 0, 0, 0, 0, 2, 2, 1, 0, 0, 1, 2, 0, 2, 0, 0, 0, 1, 1, 1, 0, 2, 1, 2, 0, 0, 0, 1, 1, 1, 1, 1, 2, 2, 2, 3, 3, 0, 3, 0, 1, 1, 0, 1, 0, 2, 2, 2, 0, 0, 0, 2, 1, 1, 1, 1, 2, 0, 2, 0, 3, 0, 0, 3, 1, 1, 1, 1, 1, 0, 0, 2, 3, 3, 2, 3, 1, 1, 1, 1, 2, 3, 3, 0, 0, 3, 0, 3, 1, 1, 1, 0, 2, 3, 3, 3, 0, 3, 3, 3, 1, 1, 1, 1, 0, 0, 0, 3, 3, 3, 3, 3, 0, 3, 3, 3, 0, 0, 3, 0, 2, 2, 0, 2, 0, 2, 0, 2, 0, 0, 0, 3, 2, 1, 1, 0, 0, 0, 0, 2, 0]
         delay: [0.0, 0.0, 0.61, 0.0, 0.0, 0.0, 0.83, 0.67, 0.73, 0.47, 0.92, 0.56, 0.49, 0.97, 0.99, 0.98, 0.0, 0.78, 0.56, 0.53, 0.0, 0.55, 0.34, 0.64, 0.96, 0.74, 0.85, 0.72, 0.0, 0.62, 0.99, 0.0, 0.0, 0.65, 0.32, 0.76, 0.97, 0.89, 0.99, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.72, 0.6, 0.63, 0.21, 0.3, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.76, 0.63, 1.0, 0.0, 0.0, 0.72, 0.9, 0.0, 0.93, 0.0, 0.0, 0.0, 0.62, 0.38, 0.62, 0.0, 0.62, 0.75, 0.97, 0.0, 0.0, 0.0, 0.93, 0.96, 0.75, 0.42, 0.87, 0.71, 0.69, 0.82, 1.0, 0.84, 0.0, 0.8, 0.0, 0.59, 0.25, 0.0, 0.77, 0.0, 0.88, 0.76, 0.89, 0.0, 0.0, 0.0, 0.94, 0.8, 0.42, 0.2, 0.45, 0.59, 0.0, 0.74, 0.0, 0.86, 0.0, 0.0, 0.9, 0.64, 0.06, 0.01, 0.46, 0.95, 0.0, 0.0, 0.83, 0.81, 0.88, 1.0, 0.27, 0.3, 0.06, 0.0, 0.88, 0.92, 0.71, 0.8, 0.0, 0.0, 0.6, 0.0, 0.44, 0.54, 0.9, 0.49, 0.0, 0.87, 0.66, 0.6, 0.96, 0.0, 0.83, 0.44, 0.0, 0.53, 0.61, 0.54, 0.32, 0.0, 0.0, 0.0, 0.83, 0.76, 0.51, 0.49, 0.22, 0.0, 0.08, 0.37, 0.0, 0.0, 0.0, 0.91, 0.0, 0.67, 0.91, 0.0, 0.94, 0.0, 0.84, 0.0, 0.33, 0.0, 0.0, 0.0, 0.78, 0.99, 0.82, 0.83, 0.0, 0.0, 0.0, 0.0, 0.89, 0.0]
-    papers:
-      - "Efficient Hyperspectral Image Classification Using Discrete Cosine Transform on Limited-Resource Systems"
-      - "BCG-Former: Toward Pareto-Efficient Hyperspectral Image Classification via Band-Contextual Gating"
-      - "FedTTA: Enabling Robust Federated Test-Time Adaptation in Adverse Weather for Distributed Surveillance"
 
 collaborations:
   # grouped by institution; each unit is one line under its institution

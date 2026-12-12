@@ -469,16 +469,18 @@ def page_teaching():
 
 def page_resources():
     projects = [
-        ('RVO-MIS', 'RVOMIS', 'Camera motion estimation from monocular surgical video.'),
-        ('BCG-Former', 'BCGFormer', 'Hyperspectral image classification with band-contextual gating.'),
-        ('FedTTA', 'federated-tta', 'Federated test-time adaptation under changing weather conditions.'),
+        ('RVO-MIS', 'RVOMIS', 'Camera motion estimation from monocular surgical video.',
+         'Python and MATLAB results were compared using identical feature matches.'),
+        ('BCG-Former', 'BCGFormer', 'Hyperspectral image classification with band-contextual gating.',
+         'The public model uses two transformer blocks versus three in the paper.'),
+        ('FedTTA', 'federated-tta', 'Federated test-time adaptation under changing weather conditions.',
+         'The evaluation covers all five levels of fog severity in CIFAR-10-C.'),
     ]
     github = SITE['github'].rstrip('/')
-    notes = 'https://github.com/vsilab/vsilab.github.io/blob/main/experiment-notes.md'
     software = ''.join(
-        f'<p>{ext(github + "/" + repo, title)} — {description} '
-        f'{ext(notes + "#" + title.lower(), "Notes")}</p>'
-        for title, repo, description in projects
+        f'<div><p>{ext(github + "/" + repo, title)} — {e(description)}</p>'
+        f'<p class="item-code">{e(detail)}</p></div>'
+        for title, repo, description, detail in projects
     )
     return (page_head('Resources', 'Research software and lab documentation.')
             + section('Research Software', software

@@ -1241,3 +1241,8 @@ body>main{flex:1 0 auto}
 @media (max-width:760px){.slide-credit{right:18px;left:18px;max-width:none;bottom:8px;font-size:11px}}
 @media (max-width:760px){.slide-credit{bottom:6px;font-size:10.5px}.slide-credit .cr-what{display:none}}
 .slide-note{text-wrap:balance}
+/* phones held upright: the photograph shows only its upper part (sky and the top of the figure), not the whole
+   statue; desktop and landscape keep their framing */
+@media (max-width:760px) and (orientation:portrait){
+  .slide>img{height:200%;object-position:50% 0;transform-origin:50% 0}
+}

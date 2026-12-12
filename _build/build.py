@@ -341,6 +341,18 @@ def page_research():
         out.append(section('Collaborations', f'<div class="co-grid">{collab}</div>', 'collaborations'))
     return ''.join(out)
 
+SHORT_PROGRAM = [('Electrical, Computing, and Software Engineering', 'ECSE'), (', Honors College', '')]
+
+def program(s):
+    """A member's program; on phones a shorter form, so the three-column grid does not repeat a long school name."""
+    short = s
+    for a, b in SHORT_PROGRAM:
+        short = short.replace(a, b)
+    if short == s:
+        return e(s)
+    return f'<span class="d-full">{e(s)}</span><abbr class="d-short" title="{e(s)}">{e(short)}</abbr>'
+
+
 def page_publications():
     chips = ['<button type="button" class="chip" data-cat="" aria-pressed="true">All</button>']
     groups = []
@@ -365,7 +377,7 @@ def page_people():
         if not ms:
             continue
         cards = ''.join(f'<li class="person">{photo(m.get("photo"), m["name"])}<p class="p-name">{e(m["name"])}</p>'
-                        f'<p class="p-dept">{e(m.get("program", ""))}</p>'
+                        f'<p class="p-dept">{program(m.get("program", ""))}</p>'
                         + (f'<p class="p-dept">{e(m["note"])}</p>' if m.get('note') else '') + '</li>' for m in ms)
         mem.append(section(label, f'<ul class="people">{cards}</ul>', role))
     al = ''

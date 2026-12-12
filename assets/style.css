@@ -188,7 +188,6 @@ figcaption a:hover{text-decoration:underline}
 /* touch screens have no hover: site.js colors a portrait while it sits in the middle of the screen
    (or when tapped). Without JS, touch screens simply show color. */
 @media (hover:none){html:not(.js) .portrait img{filter:none}}
-.portrait.on img{filter:none}
 .portrait.ph{display:flex;align-items:center;justify-content:center;background:transparent;border:1px solid var(--rule);color:var(--muted);font-size:30px;font-style:italic}
 .p-name{font-weight:500;line-height:1.35}
 .p-dept{font-size:var(--fs-5);color:var(--muted);line-height:1.4}
@@ -932,3 +931,35 @@ body[data-page="publications"] .page-head>p{max-width:none}
 @media (prefers-reduced-motion:reduce){.ov-script .ov-q,.ov-script .ov-a{opacity:1}}
 @media (max-width:760px){.ov-script:not(.ov-eff){width:auto}}
 @media (max-width:760px){.ov-script{background:rgba(10,12,16,.34)}.ov-frames figcaption{white-space:nowrap;letter-spacing:.06em}}
+
+/* ── phones: the banner in normal flow, so the panel and the title never overlap; portraits stay black and white on
+   touch screens; larger hit areas without larger type; the filter row runs to the screen edge */
+@media (max-width:760px){
+  .banner{height:auto}
+  .banner .slides{position:relative;inset:auto;display:grid}
+  .banner .slide{position:relative;inset:auto;grid-area:1/1;display:flex;flex-direction:column;gap:24px;
+    min-height:min(82vh,660px);padding:20px 18px 112px}
+  .banner .slide>.ov-script,.banner .slide>.gallery{position:relative;inset:auto;left:auto;right:auto;top:auto;bottom:auto;
+    transform:none;width:auto;height:auto;margin:0}
+  .banner .slide>.slide-cap{position:relative;left:auto;right:auto;bottom:auto;margin-top:auto;max-width:none}
+}
+@media (max-width:760px) and (max-height:700px){.banner .slide{padding:16px 18px 88px}.banner .ov-script{padding-block:14px}}
+@media (hover:none),(pointer:coarse){.portrait:hover img,.person:hover .portrait img,.portrait img{filter:grayscale(1)}}
+.d-short{display:none;text-decoration:none;border:0;cursor:inherit}
+@media (max-width:760px){
+  .people{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .d-full{display:none}.d-short{display:inline}
+  .p-dept{text-wrap:balance;overflow-wrap:break-word}
+  .menu{position:relative}
+  .menu::after{content:"";position:absolute;inset:-7px -14px}
+  .pub-links a{position:relative}
+  .pub-links a::after{content:"";position:absolute;left:-10px;right:-10px;top:-12px;bottom:-12px}
+  .chips{-webkit-mask-image:none;mask-image:none;scroll-snap-type:x proximity;scroll-padding-inline:18px;
+    overscroll-behavior-x:contain;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .page-head .chips{gap:0;padding-inline:7px;scroll-padding-inline:7px}
+  .chip{position:relative;padding:16px 11px 14px;border-bottom:0}
+  .chip::before{content:"";position:absolute;left:11px;right:11px;bottom:5px;height:1px;background:transparent}
+  .chip[aria-pressed="true"]::before{background:var(--ink)}
+}
+@media (max-width:380px){.people{gap:24px 12px}}

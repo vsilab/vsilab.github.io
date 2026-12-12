@@ -44,19 +44,6 @@ window.vsiFigError=function(img){if(!img.dataset.retried){img.dataset.retried='1
     show(location.hash);
   }
 })();
-// touch screens: portraits turn from black and white to color while they sit in the middle of the screen; a tap also toggles color
-(function(){
-  var d=document, mq=window.matchMedia&&window.matchMedia('(hover: none), (pointer: coarse)');
-  if(!mq||!mq.matches) return;
-  var ps=[].slice.call(d.querySelectorAll('.portrait'));
-  if(!ps.length) return;
-  if('IntersectionObserver' in window){
-    var io=new IntersectionObserver(function(es){es.forEach(function(e){e.target.classList.toggle('on',e.isIntersecting);});},
-      {rootMargin:'-30% 0px -30% 0px',threshold:0});
-    ps.forEach(function(p){io.observe(p);});
-  } else { ps.forEach(function(p){p.classList.add('on');}); }
-  ps.forEach(function(p){p.addEventListener('click',function(){p.classList.toggle('on');});});
-})();
 // People: Professor and Lab Members tabs, chosen by the URL hash (#professor, #members, or any section inside one)
 (function(){
   var d=document, panels=[].slice.call(d.querySelectorAll('[data-panel]')), tabs=[].slice.call(d.querySelectorAll('[data-tab]'));

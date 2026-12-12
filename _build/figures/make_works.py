@@ -220,8 +220,9 @@ def indoor_slam():
 
 
 def brain():
-    """Brain connectivity: brain regions as a graph, joined within their functional networks (left), and the attention
-    a structure-guided graph transformer (SGT, lab manuscript) learns over 200 regions on ABIDE (right, real values)."""
+    """Brain connectivity (ISBI 2025): the same axial slice twice. Left, brain regions as a graph, joined within their
+    functional networks. Right, how a graph transformer reads it: attention from one region (posterior cingulate, default
+    mode) to every other region, line weight proportional to the attention weight (illustrative values)."""
     fig, ax = tile()
     mni = plt.imread(os.path.join(SRC, 'mni152-axial.png')); g_ = mni if mni.ndim == 2 else mni[..., 0]
     info = json.load(open(os.path.join(SRC, 'mni152-rois.json'))); H_, W_ = info['shape']
@@ -229,7 +230,7 @@ def brain():
     net_col = {'DefaultMode': NAVY, 'Visual': GREEN, 'Auditory': MID, 'FrontoParietal': INK}
     nets = [r['net'] if r['net'] in net_col else 'Other' for r in rois]
     bh = 74.0; bw = bh * W_ / H_; by0 = CY - bh / 2 + 2.5              # the slice has a clear margin, so the two may overlap
-    c1, c2 = 28.0, 89.0
+    c1, c2 = 31.0, 89.0
     tone = .55 if SUFFIX == '' else .38
     rgba = np.dstack([g_, g_, g_, np.clip((g_ - .04) * 12, 0, 1) * tone])
     def place(bx0):
@@ -247,16 +248,26 @@ def brain():
     for (x, y), nt in zip(P, nets):
         if nt == 'Other': ax.plot([x], [y], 'o', ms=3.4, mfc=GROUND, mec=MID, mew=.8, zorder=4)
         else: ax.plot([x], [y], 'o', ms=4.8, mfc=net_col[nt], mec=GROUND, mew=.9, zorder=4)
-    # right: the attention the structure-guided transformer learns over 200 regions (first block, mean over control
-    # subjects in the ABIDE test set), decoded from the manuscript figure and redrawn in the page's colours
-    att = np.array(json.load(open(os.path.join(SRC, 'sgt-attention.json')))['layer1_control'])
-    att = np.clip((att - np.percentile(att, 1)) / (np.percentile(att, 99.5) - np.percentile(att, 1)), 0, 1) ** 1.25
-    g0, g1 = np.array(to_rgb(GROUND)), np.array(to_rgb(NAVY if SUFFIX == '' else INK))
-    side = 50.0; vis_mid = by0 + bh * .5
-    show(ax, g0 + att[..., None] * (g1 - g0), c2 - side / 2, vis_mid - side / 2 + 2.0, side, side, interp='nearest')
+    # right: attention from one region to all others
+    Q = place(c2 - bw / 2)
+    mid = [k for k in range(n) if nets[k] == 'DefaultMode']
+    q = min(mid, key=lambda k: abs(rois[k]['i'] + .5 - W_ / 2) * 3 + rois[k]['j'])      # posterior midline, default mode
+    rng = np.random.default_rng(7)
+    score = np.array([(2.0 if nets[k] == nets[q] else 0.0) - np.hypot(*(Q[k] - Q[q])) / 40 + rng.normal(0, .3)
+                      for k in range(n)])
+    score = 1.5 * score; score[q] = -np.inf; w = np.exp(score - score[np.isfinite(score)].max()); w /= w.sum(); w_ = w / w.max()
+    for k in np.argsort(w):
+        if k == q or w_[k] < .2: continue
+        ax.plot(*zip(Q[q], Q[k]), color=GREEN, lw=.5 + 2.3 * w_[k], alpha=.25 + .75 * w_[k], zorder=2, solid_capstyle='round')
+    for k, (x, y) in enumerate(Q):
+        if k == q: continue
+        ax.plot([x], [y], 'o', ms=3.4 + 2.6 * w_[k] * (w_[k] >= .2), mfc=GREEN if w_[k] >= .2 else GROUND,
+                mec=GREEN if w_[k] >= .2 else MID, mew=.8, alpha=1, zorder=4)
+    ax.plot(*Q[q], 'o', ms=7.0, mfc=NAVY, mec=GROUND, mew=1.2, zorder=5)
+    ax.plot(*Q[q], 'o', ms=11.5, mfc='none', mec=NAVY, mew=.9, zorder=5)
     ly = by0 + bh * .115
     text(ax, c1, ly, 'region graph')
-    text(ax, c2, ly, 'learned attention, 200 regions')
+    text(ax, c2, ly, 'attention from one region')
     save(fig, 'brain-connectivity')
 
 
@@ -283,33 +294,24 @@ def endoscope():
 
 
 def rehab():
-    """Rehabilitation exercise counting (lab manuscript, C-MHAD): one sit-to-stand (frames at 20.6-23.6 s, faces blurred
-    by the authors) and, over the whole 120-s recording, the completion probabilities of a temporal head on frozen
-    Qwen3-VL features, trained with the event loss alone and with event and count losses. Values read from the paper."""
+    """Rehabilitation exercise counting (lab manuscript, C-MHAD sit-to-stand): illustrative frames of one repetition
+    (Fig. 1, faces blurred by the authors) and the headline result: exact-count accuracy of a temporal head on frozen
+    Qwen3-VL features, leave-one-subject-out, trained with the event loss alone or with event and count losses."""
     fig, ax = tile()
-    D = json.load(open(os.path.join(SRC, 'rehab-counting.json')))
-    w, gap = 21.6, 1.2; x0 = (120 - 5 * w - 4 * gap) / 2; h = w * 180 / 190; ytop = 87
-    for k, t in enumerate(D['frames_s']):
+    w, gap = 21.6, 1.2; x0 = (120 - 5 * w - 4 * gap) / 2; h = w * 180 / 190; ytop = 82
+    for k in range(5):
         im = rgb(os.path.join(SRC, f'rehab-sts-{k + 1}.jpg'))[216:396, 252:442]       # the subject, below the blurred face
-        xx = x0 + k * (w + gap); show(ax, im, xx, ytop - h, w, h)
-        text(ax, xx + w / 2, ytop - h - 1.2, f'{t:.1f} s')
-    tx0, tx1 = 33.0, 113.0; X = lambda s_: tx0 + (tx1 - tx0) * s_ / 120
-    rows = [('event only', D['event_only'], MID, 33.0), ('event + count', D['event_count'], GREEN, 12.5)]
-    for name, stems, col, yb in rows:
-        ax.plot([tx0, tx1], [yb, yb], color=RULE, lw=.9, zorder=1)
-        for s_, pr in stems:
-            ax.plot([X(s_), X(s_)], [yb, yb + 11 * pr], color=col, lw=1.6, solid_capstyle='butt', zorder=3)
-        for s_ in D['annotated_s']:
-            ax.add_patch(Polygon([[X(s_) - 1.1, yb + 14.4], [X(s_) + 1.1, yb + 14.4], [X(s_), yb + 12.6]], closed=True,
-                                 fc=NAVY if SUFFIX == '' else INK, ec='none', zorder=4))
-        text(ax, 4, yb + 5.5, name, color=INK, ha='left', va='center')
-        text(ax, 4, yb + .5, f'{len(stems)} counted', ha='left', va='center')
-    for s_ in (0, 60, 120):
-        text(ax, X(s_), 12.5 - 1.4, f'{s_} s' if s_ else '0')
-    lx, ly = 4.0, 33.0 + 13.5                 # on the line of the first row's marks
-    ax.add_patch(Polygon([[lx, ly + .9], [lx + 2.2, ly + .9], [lx + 1.1, ly - .9]], closed=True,
-                         fc=NAVY if SUFFIX == '' else INK, ec='none'))
-    text(ax, lx + 3.4, ly, 'annotated', ha='left', va='center')
+        show(ax, im, x0 + k * (w + gap), ytop - h, w, h)
+    bx0, bx1 = x0, 120 - x0
+    text(ax, bx0, ytop - h - 3.6, 'frozen Qwen3-VL features, temporal head', ha='left')
+    rows = [('Event loss', .2556, 'event F1 0.73', MID), ('Event + count loss', .75, 'event F1 0.90', GREEN)]
+    for k, (nm, acc, f1, col) in enumerate(rows):
+        y = 38.5 - k * 20
+        text(ax, bx0, y + 1, nm, color=INK, ha='left', va='bottom')
+        text(ax, bx1, y + 1, f'{acc * 100:.0f}%', color=col if col == GREEN else INK, ha='right', va='bottom')
+        ax.add_patch(Rectangle((bx0, y - 2.4), bx1 - bx0, 2.4, fc=TRACK, ec='none', zorder=2))
+        ax.add_patch(Rectangle((bx0, y - 2.4), (bx1 - bx0) * acc, 2.4, fc=col, ec='none', zorder=3))
+        text(ax, bx0, y - 4.6, f'exact count \u00b7 {f1}', ha='left')
     save(fig, 'rehab-counting')
 
 

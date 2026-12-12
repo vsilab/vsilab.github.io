@@ -5,9 +5,9 @@
 lab_name: Vision Systems and Intelligence Lab
 statement: Reliable decisions from limited visual evidence.
 # description: the sentence search engines and link previews show
-description: The Vision Systems and Intelligence Lab at the University of Arizona builds vision systems that decide reliably with limited information and limited compute.
+description: The Vision Systems and Intelligence Lab at the University of Arizona builds vision systems that decide reliably with limited information and computing resources.
 intro: >
-  We build vision systems that decide reliably with limited information and limited compute,
+  We build vision systems that decide reliably with limited information and computing resources,
   for surgical and ophthalmic imaging, robotics, and intelligent sensing.
 
 pi:

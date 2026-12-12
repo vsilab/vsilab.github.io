@@ -1184,3 +1184,14 @@ body>main{flex:1 0 auto}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .foot{border-top:1px solid #2e2b27}}
 :root[data-theme="dark"] .foot{border-top:1px solid #2e2b27}
 @media (min-width:360px) and (max-width:760px){.brand-name{font-size:13.5px}}
+/* publications on phones: every category in view, on two centred lines (four, then the rest), none off screen */
+.chips-br{display:none}
+@media (max-width:760px){
+  .page-head .chips{flex-wrap:wrap;justify-content:center;overflow:visible;max-width:100%;margin-inline:0;padding-inline:0;
+    row-gap:0;-webkit-mask-image:none;mask-image:none}
+  .page-head .chip{padding-inline:9px}
+  .page-head .chip::before{left:9px;right:9px}
+}
+@media (max-width:640px){.chips-br{display:block;flex-basis:100%;height:0}}
+@media (max-width:374px){.page-head .chip{padding-inline:7px;letter-spacing:.08em}.page-head .chip::before{left:7px;right:7px}}
+@media (max-width:359px){.page-head .chip{font-size:10.5px;padding-inline:6px;letter-spacing:.06em}.page-head .chip::before{left:6px;right:6px}}

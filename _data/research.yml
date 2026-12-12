@@ -52,7 +52,7 @@ directions:
     works:
       - {image: retinal-grading.webp, label: Retinal grading, note: 'Five grades of diabetic retinopathy; this eye has none'}
       - {image: retinal-layers.webp, label: Retinal layers, note: 'OCT B-scan with annotated layer boundaries (NR206)'}
-      - {image: indoor-slam.webp, label: Indoor SLAM, note: 'A room mapped online as 3D Gaussians by a robot'}
+      - {image: indoor-slam.webp, label: Indoor SLAM, note: 'A room mapped online as 3D Gaussians by a TurtleBot 4'}
       - {image: brain-connectivity.webp, label: Brain connectivity, note: 'Region graph, graph transformer, and subject embedding (ABIDE)'}
       - {image: endoscope-motion.webp, label: Endoscope motion, note: 'RVO-MIS trajectory against ground truth (SCARED)'}
       - {image: rehab-counting.webp, label: Rehabilitation exercise, note: 'Pose tracking and VLM counting for sit-to-stand'}
@@ -69,10 +69,10 @@ directions:
       gallery:
         - {image: med-fundus.webp, shape: round, label: Fundus photograph, task: Diabetic retinopathy grading}
         - {kind: oct, image: med-oct.webp, label: OCT B-scan, task: 'Eight retinal layers (NR206)'}
-        - {image: scene-slam.webp, side: right, label: Indoor SLAM, task: 'A room mapped online by a TurtleBot4'}
+        - {image: scene-slam.webp, side: right, label: Indoor SLAM, task: 'A room mapped online by a TurtleBot 4'}
         - {side: right, images: [med-us-1.webp, med-us-2.webp, med-us-3.webp], label: Compression ultrasound, task: DVT screening with deferral}
     papers:
-      - "SegSTRONG-C: Segmenting Surgical Tools Robustly On Non-adversarial Generated 'Corruptions', an EndoVis'24 Challenge"
+      - "SegSTRONG-C: Segmenting Surgical Tools Robustly On Non-adversarial Generated ‘Corruptions’, an EndoVis’24 Challenge"
       - "RVO-MIS: Robust Visual Odometry for Minimally Invasive Surgery"
       - "Self-Supervised Graph Transformer with Contrastive Learning for Brain Connectivity Analysis towards Improving Autism Detection"
 
@@ -80,7 +80,7 @@ directions:
     title: Reliable and Efficient AI Systems
     summary: Models that hold up under distribution shift and run on the hardware at hand, through test-time adaptation and distillation.
     works:
-      - {image: wsi-selection.webp, label: Patch selection on slides, note: 'From a 10.9-gigapixel slide, the patches the model reads'}
+      - {image: wsi-selection.webp, label: Patch selection on slides, note: 'From a 10.9-gigapixel slide, the patches the model reads (AAMIL)'}
       - {image: distribution-shift.webp, label: Distribution shift, note: 'Degraded images: accuracy near chance, confidence 87%'}
       - {image: distillation.webp, label: Knowledge distillation, note: 'A single-head student learns from a multi-head teacher'}
       - {image: test-time-adaptation.webp, label: Test-time adaptation, note: 'Accuracy in fog after adapting without labels (FedTTA)'}

@@ -1048,3 +1048,9 @@ a{transition:color var(--t-ui) var(--ease),text-decoration-color var(--t-ui) var
 .page-head .chips{column-gap:36px}
 @media (min-width:761px) and (max-width:999px){.page-head .chips{column-gap:32px}}
 @media (max-width:760px){.page-head .chips{column-gap:0}.page-head .chip{padding-inline:14px}.page-head .chip::before{left:14px;right:14px}.page-head .chips{padding-inline:4px;scroll-padding-inline:4px}}
+/* Team sub-tabs: a 44px touch area on phones without moving anything */
+@media (max-width:760px){.page-head .subtabs a{position:relative}.page-head .subtabs a::after{content:"";position:absolute;left:-14px;right:-14px;top:-12px;bottom:-12px}}
+/* centred home paragraphs: even line lengths instead of a short last line */
+.lux-intro,.lux-join-t{text-wrap:balance}
+/* professor titles: one per line; on a narrow screen a wrapped title hangs under its own first word */
+.pi-text .pi-roles span{display:block;padding-left:1em;text-indent:-1em}

@@ -217,15 +217,15 @@ def pi_block():
     if pi.get('cv'):
         links.insert(0, ext(pi['cv'], 'Curriculum vitae'))
     return (f'<div class="pi"><div class="pi-text"><p class="pi-name">{e(pi["name"])}</p>'
-            f'<p class="pi-roles">{"<br>".join(e(t) for t in pi["titles"])}</p>'
+            f'<p class="pi-roles">{"".join(f'<span>{e(t)}</span>' for t in pi["titles"])}</p>'
             + ''.join(f'<p>{e(b.strip())}</p>' for b in pi['bio'])
             + f'<p class="pi-links">{"".join(links)}</p></div>{photo(pi["photo"], pi["name"], "pi-photo portrait")}</div>')
 
 def service_block():
     rv = SERVICE['reviewer']
     rvhtml = (f'<div class="svc-rv"><h3 class="minor">Reviewer</h3>'
-               f'<p class="rv"><span>Journals</span>{", ".join(e(x) for x in rv["journals"])}</p>'
-               f'<p class="rv"><span>Conferences</span>{", ".join(e(x) for x in rv["conferences"])}</p></div>')
+               f'<p class="rv"><span>Journals</span>{", ".join(e(x).replace(" ", "&nbsp;") for x in rv["journals"])}</p>'
+               f'<p class="rv"><span>Conferences</span>{", ".join(e(x).replace(" ", "&nbsp;") for x in rv["conferences"])}</p></div>')   # a name breaks only at its comma
     groups = ''.join(
         f'<div class="svc-group"><h3 class="minor">{e(g["title"])}</h3><ul class="svc">'
         + ''.join(f'<li><span class="svc-what"><span class="svc-name">{e(i["name"])}</span><span class="svc-role">{e(i["role"])}</span></span>'

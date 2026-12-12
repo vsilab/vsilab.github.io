@@ -65,8 +65,13 @@ def arrow(ax, p, q, color=None, lw=1.3, ls='-', rad=0.0, head=11):
 
 
 def save(fig, name):
+    """The ground is saved transparent, so the page's own colour shows through exactly (lossy WebP shifts a flat
+    dark ground by one level, which drew a faint box around each picture on the dark page)."""
     buf = io.BytesIO(); fig.savefig(buf, format='png', dpi=200, facecolor=GROUND); plt.close(fig)
-    Image.open(buf).convert('RGB').save(os.path.join(OUT, name + SUFFIX + '.webp'), quality=90)
+    a = np.asarray(Image.open(buf).convert('RGB'))
+    g = np.round(np.array(to_rgb(GROUND)) * 255).astype(np.uint8)
+    alpha = np.where((a == g).all(-1), 0, 255).astype(np.uint8)
+    Image.fromarray(np.dstack([a, alpha]), 'RGBA').save(os.path.join(OUT, name + SUFFIX + '.webp'), quality=90, alpha_quality=100)
 
 
 def rgb(path):
@@ -269,8 +274,8 @@ def brain():
     # the subject embedding it learns: t-SNE positions from the manuscript, drawn at equal aspect
     T = json.load(open(os.path.join(SRC, 'sgt-tsne.json')))
     allp = np.array(T['control'] + T['autism']); lo, hi = allp.min(0), allp.max(0)
-    sh_ = 32.0; sc = sh_ / (hi[1] - lo[1]); sw = (hi[0] - lo[0]) * sc
-    sx0 = (gx0 + gx1) / 2 - sw / 2; sy0 = LY + 6.0
+    sh_ = 29.5; sc = sh_ / (hi[1] - lo[1]); sw = (hi[0] - lo[0]) * sc     # top kept clear of the attention caption
+    sx0 = (gx0 + gx1) / 2 - sw / 2; sy0 = LY + 5.6
     for key, col in (('control', NAVY if SUFFIX == '' else INK), ('autism', GREEN)):
         A = np.array(T[key])
         ax.plot(sx0 + (A[:, 0] - lo[0]) * sc, sy0 + (A[:, 1] - lo[1]) * sc, 'o', ms=2.3, mfc=col, mec='none', alpha=.9, zorder=3)

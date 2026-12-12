@@ -56,7 +56,7 @@ def show(ax, a, x, y, w, h, z=2, interp='lanczos'):
 
 
 def text(ax, x, y, s, color=None, ha='center', va='top', size=LAB, **kw):
-    ax.text(x, y, s, fontsize=size, color=color or GREY, ha=ha, va=va, **kw)
+    return ax.text(x, y, s, fontsize=size, color=color or GREY, ha=ha, va=va, **kw)
 
 
 def arrow(ax, p, q, color=None, lw=1.3, ls='-', rad=0.0, head=11):
@@ -149,7 +149,7 @@ def ranked(ax, x0):
     text(ax, (x0 + xc) / 2, y + 17, 'Accept', color=GREEN, va='bottom')
     text(ax, (xc + x1) / 2, y + 17, 'Review', color=INK, va='bottom')
     ax.plot([xc, xc], [y - 7, y + 12], color=INK, lw=1.0, zorder=2)
-    text(ax, (x0 + x1) / 2, y - 11, 'ranked by confidence')
+    text(ax, (x0 + x1) / 2, y - 11, 'ranked by confidence \u00b7 \u00d7 error')
 
 
 def operating(ax, x0):
@@ -166,19 +166,29 @@ def operating(ax, x0):
         text(ax, x0, y - 4.6, f'pre-labeled \u00b7 {er}', ha='left')
 
 
+def scan_square(a, dark=40 / 255):
+    """An ultrasound frame cut to its scan: drop the dark padding columns and rows (and 1-px edge lines) the export
+    left around it, then take the centred square, so every frame meets its neighbours with a clean edge."""
+    g = a.mean(axis=2) if a.ndim == 3 else a
+    cols = np.where(g.mean(0) >= dark)[0]; rows = np.where(g.mean(1) >= dark)[0]
+    a = a[rows[0] + 1:rows[-1], cols[0] + 1:cols[-1]]
+    h, w = a.shape[:2]; m = min(h, w)
+    return a[(h - m) // 2:(h - m) // 2 + m, (w - m) // 2:(w - m) // 2 + m]
+
+
 def ultrasound(ax):
     """The four video categories of the lab's DVT compression ultrasound dataset (823 videos)."""
     cl = [('clot', 'Clot'), ('suboptimal', 'Suboptimal'), ('good', 'Good'), ('incompressible', 'Incompressible')]
     s_, g, lab = 24.5, 3.0, 6.6; x0 = 3; ytop = CY + (2 * (s_ + lab) + g) / 2
     for k, (f, nm) in enumerate(cl):
         x = x0 + (k % 2) * (s_ + g); y = ytop - (k // 2) * (s_ + lab + g) - s_
-        show(ax, rgb(os.path.join(SRC, f'dvt-{f}.png')), x, y, s_, s_)
+        show(ax, scan_square(rgb(os.path.join(SRC, f'dvt-{f}.png'))), x, y, s_, s_)
         text(ax, x + s_ / 2, y - 1.2, nm)
 
 
 def bscan(ax):
     """Multi-view ocular B-scan examination (the lab's selective prelabeling study): views of one eye."""
-    fr = [rgb(os.path.join(SRC, f'bscan-view-{k}.png')) for k in range(1, 6)]
+    fr = [rgb(os.path.join(SRC, f'bscan-view-{k}.png'))[2:-2, 2:-2] for k in range(1, 6)]   # without the crops' frame line
     s_, g = 16, 2.0; x0 = 3
     pos = [(0, 1), (1, 1), (2, 1), (0.5, 0), (1.5, 0)]
     y0 = CY - s_ - g / 2 + 3
@@ -313,11 +323,17 @@ def endoscope():
     yb = py0 - 5.0
     text(ax, px0, yb, 'z, forward \u2192', ha='left', va='center')
     text(ax, (px0 + px1) / 2, fy0 - 2.0, 'camera trajectory, top view')
-    ky = fy0 - 10.5; kx = px0
-    for k, (nm, col, ls, lw) in enumerate((('ground truth', ink2, (0, (3.2, 2.2)), 1.2), ('RVO-MIS', GREEN, '-', 1.9))):
-        x_ = kx + k * 31.0
-        ax.plot([x_, x_ + 6.0], [ky, ky], color=col, ls=ls, lw=lw)
-        text(ax, x_ + 8.0, ky, nm, color=INK if nm == 'RVO-MIS' else GREY, ha='left', va='center')
+    ky = fy0 - 10.5; sw, sg, ig = 4.2, 1.4, 3.0                       # swatch, swatch-to-word, item gap
+    items = (('ground truth', ink2, (0, (3.2, 2.2)), 1.2, GREY), ('RVO-MIS', GREEN, '-', 1.9, INK))
+    r_ = fig.canvas.get_renderer(); inv = ax.transData.inverted(); ws = []
+    for nm, *_ , tc in items:                                         # measure each word in data units
+        t_ = text(ax, 0, ky, nm, ha='left', va='center'); bb = t_.get_window_extent(r_)
+        ws.append(inv.transform((bb.x1, 0))[0] - inv.transform((bb.x0, 0))[0]); t_.remove()
+    total = sum(sw + sg + w_ for w_ in ws) + ig
+    x_ = (px0 + px1) / 2 - total / 2
+    for (nm, col, ls, lw, tc), w_ in zip(items, ws):
+        ax.plot([x_, x_ + sw], [ky, ky], color=col, ls=ls, lw=lw)
+        text(ax, x_ + sw + sg, ky, nm, color=tc, ha='left', va='center'); x_ += sw + sg + w_ + ig
     save(fig, 'endoscope-motion')
 
 
@@ -330,7 +346,7 @@ def rehab():
     fig, ax = tile()
     K = json.load(open(os.path.join(SRC, 'rehab-sts-pose.json')))
     cx0, cy0, cw, ch = 266, 40, 180, 356
-    w, gap = 21.6, 1.2; x0 = (120 - 5 * w - 4 * gap) / 2; h = w * ch / cw; ytop = 81.0
+    w, gap = 21.6, 1.2; x0 = (120 - 5 * w - 4 * gap) / 2; h = w * ch / cw; ytop = 78.5
     AMB = AMBER
     limbs = [(5, 6), (5, 7), (7, 9), (6, 8), (8, 10), (5, 11), (6, 12), (11, 12), (11, 13), (13, 15), (12, 14), (14, 16)]
     for k in range(5):
@@ -424,10 +440,10 @@ def distillation():
         A = np.exp(-((q[:, None] - q[None, :] - r.uniform(-.3, .3)) / r.uniform(.12, .3)) ** 2) + .15 * r.random((8, 8))
         ax.imshow(A / A.max(), cmap=amap, vmin=0, vmax=1, extent=(cx - size / 2, cx + size / 2, cy - size / 2, cy + size / 2), interpolation='nearest', zorder=3)
         ax.add_patch(Rectangle((cx - size / 2, cy - size / 2), size, size, fc='none', ec=RULE, lw=1.0, zorder=4))
-    sz, g = 22, 2.0; tcx, cy = 88, CY - 1
+    sz, g = 20, 2.0; tcx, cy = 92, CY - 1
     for k, (dx, dy) in enumerate(((-1, 1), (1, 1), (-1, -1), (1, -1))):
         attn(tcx + dx * (sz + g) / 2, cy + dy * (sz + g) / 2, sz, k + 1)
-    scx, ssz = 26, 32
+    scx, ssz = 26, 2 * sz + g                                 # one head drawn as large as the four
     attn(scx, cy, ssz, 9)
     arrow(ax, (tcx - sz - g / 2 - 3.0, cy), (scx + ssz / 2 + 3.0, cy), color=GREY, ls=(0, (3, 2)), head=11)
     text(ax, (tcx - sz + scx + ssz / 2) / 2, cy + 2.2, 'distill', va='bottom')

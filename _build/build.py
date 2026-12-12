@@ -472,7 +472,7 @@ def page_resources():
         ('RVO-MIS', 'RVOMIS', 'Camera motion estimation from monocular surgical video.',
          'Python and MATLAB results were compared using identical feature matches.'),
         ('BCG-Former', 'BCGFormer', 'Hyperspectral image classification with band-contextual gating.',
-         'The public model uses two transformer blocks versus three in the paper.'),
+         'Three transformer blocks combine spectral and spatial information from 5 × 5 image patches.'),
         ('FedTTA', 'federated-tta', 'Federated test-time adaptation under changing weather conditions.',
          'The evaluation covers all five levels of fog severity in CIFAR-10-C.'),
     ]

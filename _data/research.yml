@@ -130,8 +130,6 @@ directions:
       - image: test-time-adaptation.webp
         label: Test-time adaptation
         about: Cameras in the field meet fog, snow, and frost unseen in training. FedTTA adapts a model across distributed clients at test time, without labels, while each client keeps its own images.
-        paper: 'FedTTA: Enabling Robust Federated Test-Time Adaptation in Adverse Weather for Distributed Surveillance'
-        links: [[Code, 'https://github.com/vsi-lab/federated-tta']]
         note: 'Fog, snow, and frost applied to a sample photograph (ImageNet-C corruptions). Accuracy on CIFAR-10-C fog (severity 5), 3 clients, after 50 communication rounds: FedAvg 84.4%; FedTTA 83.4% before and 89.6% after label-free adaptation'
     topics:
       - Robustness to distribution shift; test-time adaptation

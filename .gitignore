@@ -1,3 +1,6 @@
 _site/
 __pycache__/
 .DS_Store
+# local check output, never part of the site
+aud-*.png
+ext-links.json

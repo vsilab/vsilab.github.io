@@ -1140,3 +1140,11 @@ a{transition:color var(--t-ui) var(--ease),text-decoration-color var(--t-ui) var
    smaller on narrow tablets so it ends before slide III's panel */
 @media (max-width:760px){.b-thesis{font-size:min(15.5px,4.05vw);white-space:nowrap}}
 @media (min-width:761px) and (max-width:819px){.b-thesis{font-size:15.5px}}
+/* the masthead as a black band, as the hero's own #111 (the Louvre's way): on the home page band and picture read as
+   one frame, on the light pages the band holds the top. Mark, name, seal and menu turn light; sizes and places stay. */
+.masthead{--paper:#111;--mat:#111;--ink:#f3f1ec;--muted:rgba(243,241,236,.66);--rule:rgba(243,241,236,.16);--accent:#f3f1ec;
+  background:#111;color:var(--ink);border-bottom-color:#111}
+@media (min-width:0){.masthead{border-bottom-color:#111}}
+.masthead .nav a{color:var(--muted)}
+.masthead .nav a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--ink)}
+@media (hover:hover){.masthead .nav a:hover{color:var(--ink)}}

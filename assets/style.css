@@ -1102,8 +1102,8 @@ a{transition:color var(--t-ui) var(--ease),text-decoration-color var(--t-ui) var
 @media (min-width:761px) and (max-width:1180px){.banner .slide:has(>.gallery)>.slide-cap{max-width:calc(44vw - 88px)}}
 /* slide II: the fundus sits centred in its own cell (its caption keeps the shared left line) */
 .banner .slide .gallery .gal-item.gal-round>.gal-pics{justify-self:center}
-/* slide II, ultrasound as video: three frames of one clip stacked like a deck, an arrow, and the clip's eight
-   embedding vectors (one column each), which light in time order */
+/* slide II, ultrasound as video: three frames of one clip stacked like a deck, an arrow, and the clip's
+   embedding vectors (one column each), shown still */
 .banner .slide .gallery .gal-dvt>.gal-pics{display:flex;align-items:center;gap:12px;grid-template-columns:none}
 .banner .slide .gallery .gal-dvt .dvt-stack{position:relative;flex:none;height:100%;aspect-ratio:1/1}
 .banner .slide .gallery .gal-dvt .dvt-stack img{position:absolute;width:84%;height:84%;object-fit:cover;outline:1px solid #0c0d0f}
@@ -1115,15 +1115,11 @@ a{transition:color var(--t-ui) var(--ease),text-decoration-color var(--t-ui) var
 .banner .slide .gallery .gal-dvt .dvt-emb{flex:1;min-width:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:9px}
 .banner .slide .gallery .gal-dvt .dvt-m{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;height:58%}
 .banner .slide .gallery .gal-dvt .dvt-m b{display:grid;grid-template-rows:repeat(6,1fr);gap:3px}
-.banner .slide .gallery .gal-dvt .dvt-m i{background:rgba(255,255,255,.07);transition:background-color .5s cubic-bezier(.22,1,.36,1)}
-.banner .slide .gallery .gal-dvt .dvt-m b.lit i{background:rgba(143,188,168,var(--v))}
-.banner .slide .gallery .gal-dvt .dvt-key{margin:0;font:500 9.5px/1.4 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.5)}
+.banner .slide .gallery .gal-dvt .dvt-m i{background:rgba(143,188,168,var(--v))}
 @media (min-width:761px) and (max-width:1180px){.banner .slide .gallery .gal-dvt>.gal-pics{gap:9px}.banner .slide .gallery .gal-dvt .dvt-m,.banner .slide .gallery .gal-dvt .dvt-m b{gap:2px}}
 @media (max-width:760px){
   .banner .slide .gallery .gal-dvt>.gal-pics{gap:6px}
   .banner .slide .gallery .gal-dvt .dvt-arrow{width:9px}
   .banner .slide .gallery .gal-dvt .dvt-m{height:66%}
   .banner .slide .gallery .gal-dvt .dvt-m,.banner .slide .gallery .gal-dvt .dvt-m b{gap:2px}
-  .banner .slide .gallery .gal-dvt .dvt-key{display:none}
 }
-@media (prefers-reduced-motion:reduce){.banner .slide .gallery .gal-dvt .dvt-m i{transition:none}}

@@ -260,7 +260,7 @@ def dvt_clip(images):
     """Compression ultrasound as video: three consecutive frames of one clip, stacked (Fig. 2b of the lab's DVT
     video-classification manuscript), and beside them the clip embeddings a frozen video encoder turns it into,
     one vector per clip, eight per video as the temporal fusion takes them. The vector values are a schematic:
-    close from clip to clip, as embeddings of one examination are; JS lights them in time order."""
+    close from clip to clip, as embeddings of one examination are. Shown still; the OCT beside it carries the motion."""
     import random
     r = random.Random(7)
     base = [r.uniform(.2, .85) for _ in range(6)]
@@ -268,7 +268,7 @@ def dvt_clip(images):
                    for _ in range(8))
     frames = ''.join(f'<img src="assets/home/{e(x)}?v={ver("home/" + x)}" alt="" decoding="async" loading="lazy">' for x in reversed(images))
     return (f'<div class="dvt-stack">{frames}</div><span class="dvt-arrow" aria-hidden="true"></span>'
-            f'<div class="dvt-emb" aria-hidden="true"><div class="dvt-m">{cols}</div><p class="dvt-key">8 clip embeddings</p></div>')
+            f'<div class="dvt-emb" aria-hidden="true"><div class="dvt-m">{cols}</div></div>')   # the caption names them
 
 KD_CLASSES = [('statue', 6.0), ('angel', 3.6), ('bird', 2.6), ('person', 2.2), ('car', -1.0)]
 def kd_bars():

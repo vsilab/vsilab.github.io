@@ -307,7 +307,7 @@ def rehab():
     fig, ax = tile()
     K = json.load(open(os.path.join(SRC, 'rehab-sts-pose.json')))
     cx0, cy0, cw, ch = 266, 40, 180, 356
-    w, gap = 21.6, 1.2; x0 = (120 - 5 * w - 4 * gap) / 2; h = w * ch / cw; ytop = 79.5
+    w, gap = 21.6, 1.2; x0 = (120 - 5 * w - 4 * gap) / 2; h = w * ch / cw; ytop = 81.0
     AMB = '#ee9a45' if SUFFIX == '' else '#f0a65a'
     limbs = [(5, 6), (5, 7), (7, 9), (6, 8), (8, 10), (5, 11), (6, 12), (11, 12), (11, 13), (13, 15), (12, 14), (14, 16)]
     for k in range(5):
@@ -327,14 +327,16 @@ def rehab():
             ax.plot(*zip(X(kp[i_]), X(kp[j_])), color=AMB, lw=1.3, solid_capstyle='round', zorder=4)
         for i_ in range(5, 17):
             if cf[i_] >= .5: ax.plot(*X(kp[i_]), 'o', ms=2.6, mfc=AMB, mec='none', zorder=5)
-    y1 = ytop - h - 6.5
-    rows = [('Pose', 'keypoints estimated on each frame'),
-            ('VLM', 'Qwen3-VL features mark each completed stand')]
-    for k, (nm, what) in enumerate(rows):
-        yy = y1 - k * 8.0
-        text(ax, x0, yy, nm, color=INK, ha='left', va='center')
-        text(ax, x0 + 12.5, yy, what, ha='left', va='center')
-    text(ax, x0 + 12.5, y1 - 15.0, '75% of 120-s recordings counted exactly', ha='left', va='center', color=GREEN)
+    # under each frame, the repetition count so far: it becomes 1 once the stand is complete
+    yc = ytop - h - 4.8
+    for k, c in enumerate((0, 0, 0, 0, 1)):
+        text(ax, x0 + k * (w + gap) + w / 2, yc, str(c), color=GREEN if c else GREY, va='center')
+    yl = yc - 10.0
+    ax.plot([x0, x0 + 5.0], [yl, yl], color=AMB, lw=1.6, solid_capstyle='round')
+    ax.plot([x0, x0 + 5.0], [yl, yl], 'o', ms=2.6, mfc=AMB, mec='none')
+    text(ax, x0 + 8.0, yl, 'skeleton: pose estimation', ha='left', va='center')
+    text(ax, x0 + 2.5, yl - 7.0, '1', color=GREEN, va='center')
+    text(ax, x0 + 8.0, yl - 7.0, 'count: vision-language model (Qwen3-VL)', ha='left', va='center')
     save(fig, 'rehab-counting')
 
 

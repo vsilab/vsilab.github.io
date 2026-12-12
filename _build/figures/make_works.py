@@ -220,24 +220,20 @@ def indoor_slam():
 
 
 def brain():
-    """Brain connectivity (ISBI 2025): the same axial slice twice. Left, brain regions as a graph, joined within their
-    functional networks. Right, how a graph transformer reads it: attention from one region (posterior cingulate, default
-    mode) to every other region, line weight proportional to the attention weight (illustrative values)."""
+    """Brain connectivity: brain regions as a graph on an axial slice (left); a graph transformer, in which each region
+    is updated from its neighbours in the graph and attends to every other region (right, top; schematic); and the
+    subject embedding it learns on ABIDE, control and autism (right, bottom; t-SNE positions read from Fig. 3 of the
+    lab's structure-guided transformer manuscript)."""
     fig, ax = tile()
     mni = plt.imread(os.path.join(SRC, 'mni152-axial.png')); g_ = mni if mni.ndim == 2 else mni[..., 0]
     info = json.load(open(os.path.join(SRC, 'mni152-rois.json'))); H_, W_ = info['shape']
     rois = info['rois']; n = len(rois)
     net_col = {'DefaultMode': NAVY, 'Visual': GREEN, 'Auditory': MID, 'FrontoParietal': INK}
     nets = [r['net'] if r['net'] in net_col else 'Other' for r in rois]
-    bh = 74.0; bw = bh * W_ / H_; by0 = CY - bh / 2 + 2.5              # the slice has a clear margin, so the two may overlap
-    c1, c2 = 31.0, 89.0
+    bh = 80.0; bw = bh * W_ / H_; c1 = 29.0; by0 = 46.5 - bh / 2
     tone = .55 if SUFFIX == '' else .38
-    rgba = np.dstack([g_, g_, g_, np.clip((g_ - .04) * 12, 0, 1) * tone])
-    def place(bx0):
-        show(ax, rgba, bx0, by0, bw, bh, z=1)
-        return np.array([(bx0 + (r['i'] + .5) / W_ * bw, by0 + (r['j'] + .5) / H_ * bh) for r in rois])
-    # left: the region graph
-    P = place(c1 - bw / 2)
+    show(ax, np.dstack([g_, g_, g_, np.clip((g_ - .04) * 12, 0, 1) * tone]), c1 - bw / 2, by0, bw, bh, z=1)
+    P = np.array([(c1 - bw / 2 + (r['i'] + .5) / W_ * bw, by0 + (r['j'] + .5) / H_ * bh) for r in rois])
     edges = set()
     for a_ in range(n):
         if nets[a_] == 'Other': continue
@@ -246,28 +242,33 @@ def brain():
     for a_, b_ in edges:
         ax.plot(*zip(P[a_], P[b_]), color=net_col.get(nets[a_], MID), lw=1.1, alpha=.9, zorder=2)
     for (x, y), nt in zip(P, nets):
-        if nt == 'Other': ax.plot([x], [y], 'o', ms=3.4, mfc=GROUND, mec=MID, mew=.8, zorder=4)
-        else: ax.plot([x], [y], 'o', ms=4.8, mfc=net_col[nt], mec=GROUND, mew=.9, zorder=4)
-    # right: attention from one region to all others
-    Q = place(c2 - bw / 2)
-    mid = [k for k in range(n) if nets[k] == 'DefaultMode']
-    q = min(mid, key=lambda k: abs(rois[k]['i'] + .5 - W_ / 2) * 3 + rois[k]['j'])      # posterior midline, default mode
-    rng = np.random.default_rng(7)
-    score = np.array([(2.0 if nets[k] == nets[q] else 0.0) - np.hypot(*(Q[k] - Q[q])) / 40 + rng.normal(0, .3)
-                      for k in range(n)])
-    score = 1.5 * score; score[q] = -np.inf; w = np.exp(score - score[np.isfinite(score)].max()); w /= w.sum(); w_ = w / w.max()
-    for k in np.argsort(w):
-        if k == q or w_[k] < .2: continue
-        ax.plot(*zip(Q[q], Q[k]), color=GREEN, lw=.5 + 2.3 * w_[k], alpha=.25 + .75 * w_[k], zorder=2, solid_capstyle='round')
-    for k, (x, y) in enumerate(Q):
-        if k == q: continue
-        ax.plot([x], [y], 'o', ms=3.4 + 2.6 * w_[k] * (w_[k] >= .2), mfc=GREEN if w_[k] >= .2 else GROUND,
-                mec=GREEN if w_[k] >= .2 else MID, mew=.8, alpha=1, zorder=4)
-    ax.plot(*Q[q], 'o', ms=7.0, mfc=NAVY, mec=GROUND, mew=1.2, zorder=5)
-    ax.plot(*Q[q], 'o', ms=11.5, mfc='none', mec=NAVY, mew=.9, zorder=5)
-    ly = by0 + bh * .115
-    text(ax, c1, ly, 'region graph')
-    text(ax, c2, ly, 'attention from one region')
+        if nt == 'Other': ax.plot([x], [y], 'o', ms=3.2, mfc=GROUND, mec=MID, mew=.8, zorder=4)
+        else: ax.plot([x], [y], 'o', ms=4.6, mfc=net_col[nt], mec=GROUND, mew=.9, zorder=4)
+    LY = 12.0                                                         # one baseline for the lower labels
+    text(ax, c1, LY, 'brain regions as a graph')
+    # graph transformer: grey edges are the graph; green curves are attention from one region to all the others,
+    # strongest to its graph neighbours (structure-guided)
+    gx0, gx1, gy0, gy1 = 64.0, 114.0, 60.0, 82.0
+    Q = np.array([[.02, .45], [.2, .95], [.22, .08], [.46, .52], [.66, 1.0], [.7, .05], [.86, .62], [1.0, .2]])
+    Q = np.c_[gx0 + Q[:, 0] * (gx1 - gx0), gy0 + Q[:, 1] * (gy1 - gy0)]
+    E = [(0, 1), (0, 2), (1, 3), (2, 3), (3, 4), (3, 5), (4, 6), (5, 6), (6, 7), (5, 7)]
+    for a_, b_ in E: ax.plot(*zip(Q[a_], Q[b_]), color=MID, lw=1.0, zorder=2)
+    q = 3; att = {0: .35, 1: .95, 2: .75, 4: .85, 5: .6, 6: .4, 7: .2}
+    for k_, w_ in att.items():
+        ax.add_patch(FancyArrowPatch(Q[q], Q[k_], arrowstyle='-', connectionstyle='arc3,rad=.28', lw=.6 + 1.9 * w_,
+                                     color=GREEN, alpha=.35 + .65 * w_, shrinkA=3, shrinkB=3, zorder=3))
+    for k_, (x, y) in enumerate(Q):
+        ax.plot([x], [y], 'o', ms=6.2 if k_ == q else 4.8, mfc=NAVY if k_ == q else GROUND, mec=NAVY, mew=1.0, zorder=5)
+    text(ax, (gx0 + gx1) / 2, gy0 - 3.4, 'graph transformer')
+    # the subject embedding it learns (real positions)
+    T = json.load(open(os.path.join(SRC, 'sgt-tsne.json')))
+    sw, sh_ = 34.0, 29.0; sx0 = (gx0 + gx1) / 2 - sw / 2; sy0 = LY + 6.0
+    for key, col in (('control', NAVY if SUFFIX == '' else INK), ('autism', GREEN)):
+        A = np.array(T[key])
+        ax.plot(sx0 + A[:, 0] * sw, sy0 + A[:, 1] * sh_, 'o', ms=2.3, mfc=col, mec='none', alpha=.9, zorder=3)
+    text(ax, sx0 - 1.0, sy0 + sh_ * .93, 'control', color=NAVY if SUFFIX == '' else INK, ha='right', va='center')
+    text(ax, sx0 + sw + 1.0, sy0 + sh_ * .1, 'autism', color=GREEN, ha='left', va='center')
+    text(ax, (gx0 + gx1) / 2, LY, 'subject embedding (t-SNE)')
     save(fig, 'brain-connectivity')
 
 
@@ -294,24 +295,46 @@ def endoscope():
 
 
 def rehab():
-    """Rehabilitation exercise counting (lab manuscript, C-MHAD sit-to-stand): illustrative frames of one repetition
-    (Fig. 1, faces blurred by the authors) and the headline result: exact-count accuracy of a temporal head on frozen
-    Qwen3-VL features, leave-one-subject-out, trained with the event loss alone or with event and count losses."""
+    """Rehabilitation exercise counting (lab manuscript, C-MHAD sit-to-stand). Top: illustrative frames of one
+    repetition (Fig. 1; faces blurred by the authors, softened here) with the pose estimated on each frame
+    (YOLOv8-pose keypoints, drawn here). Bottom: exact-count accuracy over 120-s recordings (leave-one-subject-out, 60
+    recordings): a pose heuristic on knee angle and hip height (8 frames/s) versus a temporal head on frozen
+    Qwen3-VL features trained with event and count losses."""
+    from PIL import ImageFilter, ImageDraw
     fig, ax = tile()
-    w, gap = 21.6, 1.2; x0 = (120 - 5 * w - 4 * gap) / 2; h = w * 180 / 190; ytop = 82
+    K = json.load(open(os.path.join(SRC, 'rehab-sts-pose.json')))
+    cx0, cy0, cw, ch = 255, 60, 190, 336
+    w, gap = 21.6, 1.2; x0 = (120 - 5 * w - 4 * gap) / 2; h = w * ch / cw; ytop = 88
+    AMB = '#ee9a45' if SUFFIX == '' else '#f0a65a'
+    limbs = [(5, 6), (5, 11), (6, 12), (11, 12), (11, 13), (13, 15), (12, 14), (14, 16)]
     for k in range(5):
-        im = rgb(os.path.join(SRC, f'rehab-sts-{k + 1}.jpg'))[216:396, 252:442]       # the subject, below the blurred face
-        show(ax, im, x0 + k * (w + gap), ytop - h, w, h)
-    bx0, bx1 = x0, 120 - x0
-    text(ax, bx0, ytop - h - 3.6, 'frozen Qwen3-VL features, temporal head', ha='left')
-    rows = [('Event loss', .2556, 'event F1 0.73', MID), ('Event + count loss', .75, 'event F1 0.90', GREEN)]
-    for k, (nm, acc, f1, col) in enumerate(rows):
-        y = 38.5 - k * 20
-        text(ax, bx0, y + 1, nm, color=INK, ha='left', va='bottom')
-        text(ax, bx1, y + 1, f'{acc * 100:.0f}%', color=col if col == GREEN else INK, ha='right', va='bottom')
-        ax.add_patch(Rectangle((bx0, y - 2.4), bx1 - bx0, 2.4, fc=TRACK, ec='none', zorder=2))
-        ax.add_patch(Rectangle((bx0, y - 2.4), (bx1 - bx0) * acc, 2.4, fc=col, ec='none', zorder=3))
-        text(ax, bx0, y - 4.6, f'exact count \u00b7 {f1}', ha='left')
+        im = Image.open(os.path.join(SRC, f'rehab-sts-{k + 1}.jpg')).convert('L')
+        kp = np.array(K[k]['xy'])
+        shy = (kp[5, 1] + kp[6, 1]) / 2; shx = (kp[5, 0] + kp[6, 0]) / 2
+        hb = (int(shx - 48), max(0, int(shy - 84)), int(shx + 48), int(shy + 4))       # the head, already pixelated
+        soft = im.filter(ImageFilter.GaussianBlur(10))
+        mask = Image.new('L', im.size, 0); ImageDraw.Draw(mask).ellipse(hb, fill=255)
+        im = Image.composite(soft, im, mask.filter(ImageFilter.GaussianBlur(8)))
+        a_ = np.asarray(im.crop((cx0, cy0, cx0 + cw, cy0 + ch))).astype(float) / 255
+        a_ = .18 + .72 * a_                                                            # quieter, so the pose reads
+        xx = x0 + k * (w + gap); show(ax, np.dstack([a_] * 3), xx, ytop - h, w, h)
+        X = lambda p_, xx=xx: (xx + (p_[0] - cx0) / cw * w, ytop - (p_[1] - cy0) / ch * h)
+        for i_, j_ in limbs:
+            ax.plot(*zip(X(kp[i_]), X(kp[j_])), color=AMB, lw=1.3, solid_capstyle='round', zorder=4)
+        for i_ in (5, 6, 11, 12, 13, 14, 15, 16):
+            ax.plot(*X(kp[i_]), 'o', ms=2.6, mfc=AMB, mec='none', zorder=5)
+    text(ax, x0, ytop - h - 2.0, 'pose estimated on each frame', ha='left')
+    rows = [('Pose', 'knee angle and hip height', .3833), ('VLM', 'Qwen3-VL features, temporal head', .75)]
+    y = 24.0; x1 = 120 - x0
+    text(ax, x0, y + 7.0, 'repetitions counted from', ha='left', va='bottom')
+    text(ax, x1, y + 7.0, 'exact count', ha='right', va='bottom')
+    for k, (nm, how, acc) in enumerate(rows):
+        yy = y - k * 10.5
+        ax.plot([x0, x1], [yy + 5.2, yy + 5.2], color=RULE, lw=.8, zorder=1)
+        text(ax, x0, yy, nm, color=INK, ha='left', va='bottom')
+        text(ax, x0 + 13.5, yy, how, ha='left', va='bottom')
+        text(ax, x1, yy, f'{acc * 100:.0f}%', color=GREEN if nm == 'VLM' else INK, ha='right', va='bottom')
+    ax.plot([x0, x1], [y - 10.5 - 1.6, y - 10.5 - 1.6], color=RULE, lw=.8, zorder=1)
     save(fig, 'rehab-counting')
 
 

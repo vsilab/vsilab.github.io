@@ -256,6 +256,20 @@ def oct_seg(image):
             f'<image data-href="assets/home/{e(image)}?v={ver("home/" + image)}" width="{w}" height="{h}"/>{bands}</svg>'   # fetched once the first slide is in
             f'<p class="oct-key">{key}</p>')
 
+def dvt_clip(images):
+    """Compression ultrasound as video: three consecutive frames of one clip, stacked (Fig. 2b of the lab's DVT
+    video-classification manuscript), and beside them the clip embeddings a frozen video encoder turns it into,
+    one vector per clip, eight per video as the temporal fusion takes them. The vector values are a schematic:
+    close from clip to clip, as embeddings of one examination are; JS lights them in time order."""
+    import random
+    r = random.Random(7)
+    base = [r.uniform(.2, .85) for _ in range(6)]
+    cols = ''.join('<b>' + ''.join(f'<i style="--v:{max(.12, min(.95, v + r.uniform(-.2, .2))):.2f}"></i>' for v in base) + '</b>'
+                   for _ in range(8))
+    frames = ''.join(f'<img src="assets/home/{e(x)}?v={ver("home/" + x)}" alt="" decoding="async" loading="lazy">' for x in reversed(images))
+    return (f'<div class="dvt-stack">{frames}</div><span class="dvt-arrow" aria-hidden="true"></span>'
+            f'<div class="dvt-emb" aria-hidden="true"><div class="dvt-m">{cols}</div><p class="dvt-key">8 clip embeddings</p></div>')
+
 KD_CLASSES = [('statue', 6.0), ('angel', 3.6), ('bird', 2.6), ('person', 2.2), ('car', -1.0)]
 def kd_bars():
     """Class bars for one image; JS sets their heights from the logits at the current temperature."""
@@ -279,6 +293,8 @@ def page_home():
                 pics_style = f' style="grid-template-columns:repeat({len(imgs)},1fr)"' if len(imgs) > 1 else ''
                 if g.get('kind') == 'oct':
                     pics, cls, pics_style = oct_seg(g['image']), ' gal-oct', ''
+                if g.get('kind') == 'dvt':
+                    pics, cls, pics_style = dvt_clip(imgs), ' gal-row gal-dvt', ''
                 if g.get('shape') == 'round': cls += ' gal-round'
                 fig = (f'<figure class="gal-item{cls}"><div class="gal-pics"{pics_style}>{pics}</div>'
                        f'<figcaption><span>{e(g["label"])}</span>{e(g.get("task", ""))}</figcaption></figure>')

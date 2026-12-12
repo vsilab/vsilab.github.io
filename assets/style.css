@@ -1090,3 +1090,40 @@ a{transition:color var(--t-ui) var(--ease),text-decoration-color var(--t-ui) var
 }
 /* Collaborations: a consortium is described in one sentence, in the muted body size */
 .co-note{margin:0;color:var(--muted);line-height:1.6;text-wrap:pretty}
+/* slide II: the retina row a step taller than the ultrasound and 3D row, so the round fundus carries the same weight
+   as the rectangles beside and below it; every row still starts, ends and is captioned on shared lines */
+.banner .slide .gallery{--gh1:168px}
+.banner .slide .gallery .gal-round>.gal-pics,.banner .slide .gallery .gal-oct>.gal-pics{height:var(--gh1)}
+.banner .slide .gallery .gal-item.gal-round>.gal-pics{width:var(--gh1)}
+@media (min-width:761px) and (max-width:1180px){.banner .slide .gallery{--gh1:134px}}
+@media (max-width:760px){.banner .slide .gallery{--gh1:86px}}
+@media (max-width:760px) and (max-height:760px){.banner .slide .gallery{--gh1:70px}}
+/* tablet: slide II's words end 24px before its pictures start (the gallery takes the right 56vw) */
+@media (min-width:761px) and (max-width:1180px){.banner .slide:has(>.gallery)>.slide-cap{max-width:calc(44vw - 88px)}}
+/* slide II: the fundus sits centred in its own cell (its caption keeps the shared left line) */
+.banner .slide .gallery .gal-item.gal-round>.gal-pics{justify-self:center}
+/* slide II, ultrasound as video: three frames of one clip stacked like a deck, an arrow, and the clip's eight
+   embedding vectors (one column each), which light in time order */
+.banner .slide .gallery .gal-dvt>.gal-pics{display:flex;align-items:center;gap:12px;grid-template-columns:none}
+.banner .slide .gallery .gal-dvt .dvt-stack{position:relative;flex:none;height:100%;aspect-ratio:1/1}
+.banner .slide .gallery .gal-dvt .dvt-stack img{position:absolute;width:84%;height:84%;object-fit:cover;outline:1px solid #0c0d0f}
+.banner .slide .gallery .gal-dvt .dvt-stack img:nth-child(1){left:16%;top:0;opacity:.42}
+.banner .slide .gallery .gal-dvt .dvt-stack img:nth-child(2){left:8%;top:8%;opacity:.68}
+.banner .slide .gallery .gal-dvt .dvt-stack img:nth-child(3){left:0;top:16%}
+.banner .slide .gallery .gal-dvt .dvt-arrow{flex:none;position:relative;width:16px;height:1px;background:rgba(255,255,255,.45)}
+.banner .slide .gallery .gal-dvt .dvt-arrow::after{content:"";position:absolute;right:-1px;top:-3px;border-style:solid;border-width:3.5px 0 3.5px 5px;border-color:transparent transparent transparent rgba(255,255,255,.45)}
+.banner .slide .gallery .gal-dvt .dvt-emb{flex:1;min-width:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:9px}
+.banner .slide .gallery .gal-dvt .dvt-m{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;height:58%}
+.banner .slide .gallery .gal-dvt .dvt-m b{display:grid;grid-template-rows:repeat(6,1fr);gap:3px}
+.banner .slide .gallery .gal-dvt .dvt-m i{background:rgba(255,255,255,.07);transition:background-color .5s cubic-bezier(.22,1,.36,1)}
+.banner .slide .gallery .gal-dvt .dvt-m b.lit i{background:rgba(143,188,168,var(--v))}
+.banner .slide .gallery .gal-dvt .dvt-key{margin:0;font:500 9.5px/1.4 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.5)}
+@media (min-width:761px) and (max-width:1180px){.banner .slide .gallery .gal-dvt>.gal-pics{gap:9px}.banner .slide .gallery .gal-dvt .dvt-m,.banner .slide .gallery .gal-dvt .dvt-m b{gap:2px}}
+@media (max-width:760px){
+  .banner .slide .gallery .gal-dvt>.gal-pics{gap:6px}
+  .banner .slide .gallery .gal-dvt .dvt-arrow{width:9px}
+  .banner .slide .gallery .gal-dvt .dvt-m{height:66%}
+  .banner .slide .gallery .gal-dvt .dvt-m,.banner .slide .gallery .gal-dvt .dvt-m b{gap:2px}
+  .banner .slide .gallery .gal-dvt .dvt-key{display:none}
+}
+@media (prefers-reduced-motion:reduce){.banner .slide .gallery .gal-dvt .dvt-m i{transition:none}}

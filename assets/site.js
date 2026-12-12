@@ -141,7 +141,7 @@ window.vsiFigError=function(img){if(!img.dataset.retried){img.dataset.retried='1
     if(q&&!still){var t2=reveal(q,400)+600;
       fr.forEach(function(f,j){later(t2+j*750,function(){f.classList.add('lit');});});
       reveal(a,t2+fr.length*750+300);}
-    distill(sl); octLayers(sl);
+    distill(sl); octLayers(sl); dvtClip(sl);
     // token pruning as a ViT-B/16 did it on this image (EViT-style): three steps, and within each step the patches
     // with the least class-token attention fade out first, so the cut happens gradually rather than all at once
     var tg=sl.querySelector('.tok-grid');
@@ -156,6 +156,14 @@ window.vsiFigError=function(img){if(!img.dataset.retried){img.dataset.retried='1
         [1,2,3].forEach(function(k){later(T[k],function(){lit(k);});});
       }
     }
+  }
+  // ultrasound: the clip's embeddings arrive one after another, in time order, and stay
+  function dvtClip(sl){
+    var cs=[].slice.call(sl.querySelectorAll('.dvt-m b'));
+    if(!cs.length) return;
+    cs.forEach(function(c){c.classList.toggle('lit',still);});
+    if(still) return;
+    cs.forEach(function(c,j){later(700+j*480,function(){c.classList.add('lit');});});
   }
   // OCT: each annotated retinal layer is swept in over the scan in turn, and its name lights below
   function octLayers(sl){

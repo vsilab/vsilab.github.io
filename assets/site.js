@@ -118,12 +118,11 @@ window.vsiFigError=function(img){if(!img.dataset.retried){img.dataset.retried='1
   var otimers=[];
   function later(ms,fn){otimers.push(setTimeout(fn,ms));}
   // the full sentence is laid out from the start (unseen) so the panel keeps its final size while the text appears
-  function type(el,text,at,speed){
-    el.innerHTML='<span class="tw"></span><span class="tg"></span>';
-    var tw=el.firstChild, tg=el.lastChild; tg.textContent=text;
-    later(at,function(){el.classList.add('typing');});
-    for(var c=1;c<=text.length;c++)(function(c){later(at+c*speed,function(){tw.textContent=text.slice(0,c);tg.textContent=text.slice(c);if(c===text.length)el.classList.remove('typing');});})(c);
-    return at+text.length*speed;
+  // the query and the response appear with a short fade, not letter by letter
+  function reveal(el,at){
+    el.classList.remove('in');
+    later(at,function(){el.classList.add('in');});
+    return at+700;
   }
   // distillation: the same logits through a softmax whose temperature rises from 1 to 4
   function distill(sl){
@@ -143,9 +142,10 @@ window.vsiFigError=function(img){if(!img.dataset.retried){img.dataset.retried='1
     var sl=slides[k], q=sl.querySelector('.ov-q'), a=sl.querySelector('.ov-a');
     var fr=[].slice.call(sl.querySelectorAll('.ov-frames figure'));
     fr.forEach(function(f){f.classList.toggle('lit',still);});
-    if(q&&!still){var t2=type(q,q.dataset.t,500,34);
-      fr.forEach(function(f,j){later(t2+300+j*650,function(){f.classList.add('lit');});});
-      type(a,a.dataset.t,t2+300+fr.length*650+200,26);}
+    if(q){q.classList.toggle('in',still);a.classList.toggle('in',still);}
+    if(q&&!still){var t2=reveal(q,400)+600;
+      fr.forEach(function(f,j){later(t2+j*750,function(){f.classList.add('lit');});});
+      reveal(a,t2+fr.length*750+300);}
     distill(sl); octLayers(sl);
     // token pruning as a ViT-B/16 did it on this image (EViT-style): three steps, and within each step the patches
     // with the least class-token attention fade out first, so the cut happens gradually rather than all at once

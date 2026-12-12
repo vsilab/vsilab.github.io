@@ -20,17 +20,19 @@ pi:
     - Director, Vision Systems and Intelligence Laboratory
   bio:
     - >
-      Eungjoo Lee is an Assistant Professor in the School of Electrical, Computing, and Software
-      Engineering and in the Department of Ophthalmology and Vision Science at the University of Arizona,
-      where he is also Division Chief of Ophthalmic AI. In summer 2026 he was a Visiting Researcher at the Schepens Eye
-      Research Institute of Massachusetts Eye and Ear, Harvard Medical School. Before joining Arizona he
-      was a postdoctoral research fellow in the Department of Radiology at Massachusetts General Hospital
-      and Harvard Medical School, affiliated with the Martinos Center for Biomedical Imaging.
+      Eungjoo Lee investigates how vision systems determine when they have enough information to make
+      reliable decisions. His research spans computer vision, multimodal learning, and intelligent systems,
+      with applications in medicine and the physical world.
     - >
-      He received his Ph.D. in Electrical and Computer Engineering from the University of Maryland,
-      College Park, and was a research intern at the U.S. Army Research Laboratory. He is affiliated with the Arizona Center for Telemedicine and Digital Health,
-      the BIO5 Institute, the University of Arizona Cancer Center, and the Center for Semiconductor
-      Manufacturing.
+      Before joining the University of Arizona, he was a postdoctoral research fellow in the Department of
+      Radiology at Massachusetts General Hospital and Harvard Medical School, affiliated with the Martinos
+      Center for Biomedical Imaging. In summer 2026 he was a Visiting Researcher at the Schepens Eye Research
+      Institute of Massachusetts Eye and Ear, Harvard Medical School. He received his Ph.D. in Electrical and
+      Computer Engineering from the University of Maryland, College Park, and was a research intern at the
+      U.S. Army Research Laboratory.
+    - >
+      He is affiliated with the Arizona Center for Telemedicine and Digital Health, the BIO5 Institute, the
+      University of Arizona Cancer Center, and the Center for Semiconductor Manufacturing.
   # Put a PDF at assets/cv.pdf and write its path here to show a CV link. Leave empty to hide it.
   cv:
   scholar: https://scholar.google.com/citations?user=cyxDfeIAAAAJ&hl=en

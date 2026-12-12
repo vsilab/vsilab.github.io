@@ -1,6 +1,6 @@
 """Catalogue pictures for the Research page (assets/research/works/<name>.webp and <name>-dark.webp).
 
-Every picture is drawn the same way: a 4:3 canvas in the page's own colour (no card), the subject filling the same
+Every picture is drawn the same way: a 4:3 canvas in the page's own color (no card), the subject filling the same
 large box, one size of label type, and no white boxes. Each is drawn twice, for the light and the dark page.
 Sources:
   robot retrieval frames  lab robot (language-guided retrieval study)
@@ -143,7 +143,7 @@ def ranked(ax, x0):
 
 
 def operating(ax, x0):
-    """Held-out operating points of the selective prelabeling rule: share of examinations pre-labelled
+    """Held-out operating points of the selective prelabeling rule: share of examinations pre-labeled
     (coverage) and accepted errors, for the conservative and the balanced rule."""
     x1 = 117; w = x1 - x0
     rows = [('Conservative', .583, '1 error in 70'), ('Balanced', .808, '5 errors in 97')]
@@ -153,7 +153,7 @@ def operating(ax, x0):
         text(ax, x1, y + 1, f'{cov * 100:.0f}%', color=GREEN, ha='right', va='bottom')
         ax.add_patch(Rectangle((x0, y - 2.4), w, 2.4, fc=TRACK, ec='none', zorder=2))
         ax.add_patch(Rectangle((x0, y - 2.4), w * cov, 2.4, fc=GREEN, ec='none', zorder=3))
-        text(ax, x0, y - 4.6, f'pre-labelled \u00b7 {er}', ha='left')
+        text(ax, x0, y - 4.6, f'pre-labeled \u00b7 {er}', ha='left')
 
 
 def ultrasound(ax):
@@ -220,49 +220,54 @@ def indoor_slam():
 
 
 def brain():
-    """Brain connectivity (ISBI 2025): brain regions as a graph, read by a graph transformer whose layers pass messages
-    between connected regions, ending in a subject-level prediction (autism or typical development)."""
+    """Brain connectivity (ISBI 2025): the same axial slice twice. Left, brain regions as a graph, joined within their
+    functional networks. Right, how a graph transformer reads it: attention from one region (posterior cingulate, default
+    mode) to every other region, line weight proportional to the attention weight (illustrative values)."""
     fig, ax = tile()
     mni = plt.imread(os.path.join(SRC, 'mni152-axial.png')); g_ = mni if mni.ndim == 2 else mni[..., 0]
     info = json.load(open(os.path.join(SRC, 'mni152-rois.json'))); H_, W_ = info['shape']
-    bh = 58.0; bw = bh * W_ / H_; bx0 = 2; by0 = CY - bh / 2 + 4
-    tone = .55 if SUFFIX == '' else .38
-    show(ax, np.dstack([g_, g_, g_, np.clip((g_ - .04) * 12, 0, 1) * tone]), bx0, by0, bw, bh, z=1)
-    net_col = {'DefaultMode': NAVY, 'Visual': GREEN, 'Auditory': MID, 'FrontoParietal': INK}
     rois = info['rois']; n = len(rois)
-    P = np.array([(bx0 + (r['i'] + .5) / W_ * bw, by0 + (r['j'] + .5) / H_ * bh) for r in rois])
+    net_col = {'DefaultMode': NAVY, 'Visual': GREEN, 'Auditory': MID, 'FrontoParietal': INK}
     nets = [r['net'] if r['net'] in net_col else 'Other' for r in rois]
+    bh = 74.0; bw = bh * W_ / H_; by0 = CY - bh / 2 + 2.5              # the slice has a clear margin, so the two may overlap
+    c1, c2 = 31.0, 89.0
+    tone = .55 if SUFFIX == '' else .38
+    rgba = np.dstack([g_, g_, g_, np.clip((g_ - .04) * 12, 0, 1) * tone])
+    def place(bx0):
+        show(ax, rgba, bx0, by0, bw, bh, z=1)
+        return np.array([(bx0 + (r['i'] + .5) / W_ * bw, by0 + (r['j'] + .5) / H_ * bh) for r in rois])
+    # left: the region graph
+    P = place(c1 - bw / 2)
     edges = set()
-    for a in range(n):
-        same = sorted([b for b in range(n) if b != a and nets[b] == nets[a]], key=lambda b: np.hypot(*(P[a] - P[b])))
-        for b in same[:2]: edges.add((min(a, b), max(a, b)))
-    for a, b in edges:
-        ax.plot(*zip(P[a], P[b]), color=net_col.get(nets[a], MID), lw=1.2, alpha=.9, zorder=2)
+    for a_ in range(n):
+        if nets[a_] == 'Other': continue
+        same = sorted([b_ for b_ in range(n) if b_ != a_ and nets[b_] == nets[a_]], key=lambda b_: np.hypot(*(P[a_] - P[b_])))
+        for b_ in same[:2]: edges.add((min(a_, b_), max(a_, b_)))
+    for a_, b_ in edges:
+        ax.plot(*zip(P[a_], P[b_]), color=net_col.get(nets[a_], MID), lw=1.1, alpha=.9, zorder=2)
     for (x, y), nt in zip(P, nets):
-        ax.plot([x], [y], 'o', ms=5.0, mfc=net_col.get(nt, MID), mec=GROUND, mew=.9, zorder=4)
-    lab_y = by0 + 4.0                                               # both labels on one line
-    text(ax, bx0 + bw / 2, lab_y, 'region graph')
-    # the network: two message-passing layers over the same small graph, then a readout
-    gx0 = bx0 + bw + 9; lw_ = 15; gap = 6
-    arrow(ax, (bx0 + bw + 2.5, CY + 4), (gx0 - 2.0, CY + 4), head=10, lw=1.1)
-    rng = np.random.default_rng(4)
-    pts = np.array([[.2, .85], [.75, .9], [.5, .55], [.1, .3], [.85, .35], [.45, .1]])
-    E = [(0, 1), (0, 2), (1, 2), (2, 3), (2, 4), (3, 5), (4, 5)]
-    for L in range(2):
-        x0_ = gx0 + L * (lw_ + gap); y0_ = CY + 4 - lw_ * 1.6 / 2
-        Q = np.c_[x0_ + pts[:, 0] * lw_, y0_ + pts[:, 1] * lw_ * 1.6]
-        for a, b in E: ax.plot(*zip(Q[a], Q[b]), color=MID, lw=1.0, zorder=2)
-        hot = 2
-        for k_, (x, y) in enumerate(Q):
-            ax.plot([x], [y], 'o', ms=6.4, mfc=NAVY if k_ == hot else GROUND, mec=NAVY, mew=1.1, zorder=3)
-        for nb in (0, 1, 3, 4):                                     # messages into one node
-            v = Q[hot] - Q[nb]; ax.add_patch(FancyArrowPatch(Q[nb] + v * .22, Q[nb] + v * .72, arrowstyle='-|>', mutation_scale=6,
-                                                             lw=.9, color=GREEN, zorder=4))
-    text(ax, gx0 + lw_ + gap / 2, lab_y, 'graph transformer')
-    ox = gx0 + 2 * lw_ + gap + 3
-    arrow(ax, (ox, CY + 4), (ox + 5.0, CY + 4), head=10, lw=1.1)
-    text(ax, ox + 6.4, CY + 8.5, 'ASD', color=INK, ha='left', va='center')
-    text(ax, ox + 6.4, CY - .5, 'TD', ha='left', va='center')
+        if nt == 'Other': ax.plot([x], [y], 'o', ms=3.4, mfc=GROUND, mec=MID, mew=.8, zorder=4)
+        else: ax.plot([x], [y], 'o', ms=4.8, mfc=net_col[nt], mec=GROUND, mew=.9, zorder=4)
+    # right: attention from one region to all others
+    Q = place(c2 - bw / 2)
+    mid = [k for k in range(n) if nets[k] == 'DefaultMode']
+    q = min(mid, key=lambda k: abs(rois[k]['i'] + .5 - W_ / 2) * 3 + rois[k]['j'])      # posterior midline, default mode
+    rng = np.random.default_rng(7)
+    score = np.array([(2.0 if nets[k] == nets[q] else 0.0) - np.hypot(*(Q[k] - Q[q])) / 40 + rng.normal(0, .3)
+                      for k in range(n)])
+    score = 1.5 * score; score[q] = -np.inf; w = np.exp(score - score[np.isfinite(score)].max()); w /= w.sum(); w_ = w / w.max()
+    for k in np.argsort(w):
+        if k == q or w_[k] < .2: continue
+        ax.plot(*zip(Q[q], Q[k]), color=GREEN, lw=.5 + 2.3 * w_[k], alpha=.25 + .75 * w_[k], zorder=2, solid_capstyle='round')
+    for k, (x, y) in enumerate(Q):
+        if k == q: continue
+        ax.plot([x], [y], 'o', ms=3.4 + 2.6 * w_[k] * (w_[k] >= .2), mfc=GREEN if w_[k] >= .2 else GROUND,
+                mec=GREEN if w_[k] >= .2 else MID, mew=.8, alpha=1, zorder=4)
+    ax.plot(*Q[q], 'o', ms=7.0, mfc=NAVY, mec=GROUND, mew=1.2, zorder=5)
+    ax.plot(*Q[q], 'o', ms=11.5, mfc='none', mec=NAVY, mew=.9, zorder=5)
+    ly = by0 + bh * .115
+    text(ax, c1, ly, 'region graph')
+    text(ax, c2, ly, 'graph-transformer attention')
     save(fig, 'brain-connectivity')
 
 

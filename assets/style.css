@@ -519,8 +519,6 @@ body{overflow-x:clip}
   padding:26px 28px;border:1px solid rgba(255,255,255,.35);background:rgba(10,12,16,.38);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .ov-script .ov-k+p{font-size:19px;line-height:1.4;font-style:italic;color:#fff;min-height:1.4em;margin-bottom:8px}
 .ov-script .ov-a{font-style:normal}
-.ov-script p .tg{visibility:hidden}
-.ov-script p.typing .tw::after{content:"";display:inline-block;width:1px;height:1em;margin-left:3px;vertical-align:-.12em;background:#fff;animation:caret .9s steps(1) infinite}
 @keyframes caret{50%{opacity:0}}
 .ov-tokens{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 @media (max-width:760px){
@@ -613,8 +611,6 @@ body{overflow-x:clip}
   .ov-script{width:min(400px,44vw)}
 }
 
-.ov-script p.typing .tw::after{position:absolute;margin-left:2px}
-.ov-script p .tw{position:relative}
 
 /* slide II: OCT layers drawn one at a time, named below the scan */
 .gal-oct .gal-pics,.gal-dvt .gal-pics{overflow:visible}
@@ -910,3 +906,29 @@ body[data-page="publications"] .page-head>p{max-width:none}
 .works{gap:56px 30px;margin:40px 0 50px}
 .works figure{gap:14px}
 @media (max-width:760px){.works{gap:40px}}
+
+/* detail pass: larger, slightly darker reading type; less letterspacing where it repeats; a quieter banner panel */
+@media (min-width:761px){:root{--fs-1:36px;--fs-2:23px;--fs-4:18px;--fs-5:16px}}
+@media (min-width:1061px){:root{--title-col:200px}}
+@media (max-width:760px){:root{--fs-4:17px;--fs-5:15px}}
+:root{--muted:#4e4a43}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--muted:#bdb7ab}}
+:root[data-theme="dark"]{--muted:#bdb7ab}
+.pub-title{font-size:18.5px}
+.al-name{font-size:16px}.al-now,.alumni span{font-size:15px}
+.works figcaption{font-size:15.5px}
+.works figcaption span{letter-spacing:.15em}
+@media (min-width:901px){.nav a{letter-spacing:.23em}}
+.pub-links a{letter-spacing:.06em}
+.mark{width:34px;height:38px}
+.seal{width:25px;height:25px}
+@media (max-width:760px){.mark{width:30px;height:34px}.seal{width:25px;height:25px}}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.16s}
+.ov-script{border-color:rgba(255,255,255,.16);background:rgba(10,12,16,.22)}
+.ov-script:not(.ov-eff){width:min(480px,40vw)}
+.ov-k{letter-spacing:.2em}
+.ov-script .ov-q,.ov-script .ov-a{opacity:0;transition:opacity .7s ease}
+.ov-script .ov-q.in,.ov-script .ov-a.in{opacity:1}
+@media (prefers-reduced-motion:reduce){.ov-script .ov-q,.ov-script .ov-a{opacity:1}}
+@media (max-width:760px){.ov-script:not(.ov-eff){width:auto}}
+@media (max-width:760px){.ov-script{background:rgba(10,12,16,.34)}.ov-frames figcaption{white-space:nowrap;letter-spacing:.06em}}

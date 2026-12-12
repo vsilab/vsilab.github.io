@@ -26,7 +26,7 @@ directions:
       - {image: retrieval.webp, label: Object retrieval, note: 'The robot uncovers a hidden target, looks again, and grasps'}
       - {image: neutral-sentiment.webp, label: Multimodal sentiment, note: 'Neutral clips told apart by their text, audio, and vision cues'}
       - {image: deferral-ultrasound.webp, label: Deferral in DVT ultrasound, note: '823 videos, four classes; uncertain ones go to review'}
-      - {image: deferral-bscan.webp, label: Deferral in ocular ultrasound, note: '800 exams; 81% pre-labelled, 5 errors in 97 (held-out)'}
+      - {image: deferral-bscan.webp, label: Deferral in ocular ultrasound, note: '800 exams; 81% pre-labeled, 5 errors in 97 (held-out)'}
     topics:
       - Vision-language models for perception and robotics
       - Multimodal reasoning under uncertainty
@@ -53,7 +53,7 @@ directions:
       - {image: retinal-grading.webp, label: Retinal grading, note: 'Diabetic retinopathy graded on five levels'}
       - {image: retinal-layers.webp, label: Retinal layers, note: 'OCT B-scan with annotated layer boundaries (NR206)'}
       - {image: indoor-slam.webp, label: Indoor SLAM, note: 'A room mapped online as 3D Gaussians by a robot'}
-      - {image: brain-connectivity.webp, label: Brain connectivity, note: 'Brain regions as a graph, read by a graph transformer'}
+      - {image: brain-connectivity.webp, label: Brain connectivity, note: 'A region graph, and where a graph transformer attends'}
       - {image: endoscope-motion.webp, label: Endoscope motion, note: 'Camera path between first and last endoscope frames'}
       - {image: human-pose.webp, label: Pose for rehabilitation, note: 'Sit-to-stand for rehabilitation: pose and knee angle (schematic)'}
     topics:

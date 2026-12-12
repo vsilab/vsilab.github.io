@@ -27,7 +27,7 @@ OWNER = 'Eungjoo Lee'
 
 NAV = [('index', 'Home'), ('research', 'Research'), ('people', 'Team'), ('publications', 'Publications'),
        ('teaching', 'Teaching'), ('resources', 'Resources')]
-PUB_SECTIONS = [('chapter', 'Book Chapters'), ('journal', 'Journal Articles'), ('conference', 'Conference Papers'),
+PUB_SECTIONS = [('journal', 'Journal Articles'), ('conference', 'Conference Papers'), ('chapter', 'Book Chapters'),
                 ('workshop', 'Workshop Papers'), ('abstract', 'Abstracts'), ('report', 'Technical Reports')]
 CHIP_LABEL = {'chapter': 'Chapters', 'journal': 'Journals', 'conference': 'Conferences', 'workshop': 'Workshops',
               'abstract': 'Abstracts', 'report': 'Reports'}   # short filter labels so the row fits on one line

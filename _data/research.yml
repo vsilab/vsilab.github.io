@@ -22,28 +22,24 @@ directions:
     summary: Models that combine images, video, audio, and text, and decide when the evidence is enough to act.
     # works: every line of work in this direction, one row of the Research page list each: its picture
     #        (assets/research/works, drawn by _build/figures/make_works.py: same canvas, ground, subject box,
-    #        and label size), then label (the row's title), about (two sentences: what the work is), with
-    #        (optional: the partner, after the words 'In collaboration with'), and note (one line on what the
-    #        picture shows, after the word 'Figure')
+    #        and label size), then label (the row's title), about (two sentences: what the work is, naming
+    #        any partner in the sentence), and note (one line on what the picture shows, after the word 'Figure')
     works:
       - image: retrieval.webp
         label: Object retrieval
-        about: A robot is asked in words for an object it cannot yet see. It grasps only when what it sees supports the request, and otherwise acts to reveal more.
-        with: 'Shinkyu Park’s lab, KAUST'
-        note: 'Their robot uncovers a hidden target, looks again, and grasps it'
+        about: With Shinkyu Park’s lab at KAUST, we ask a robot in words for an object it cannot yet see. It grasps only when what it sees supports the request, and otherwise acts to reveal more.
+        note: 'The KAUST robot uncovers a hidden target, looks again, and grasps it'
       - image: neutral-sentiment.webp
         label: Multimodal sentiment
         about: A clip can be neutral overall while its words, voice, and face are not. Hierarchical neutral supervision tells four kinds of neutral apart by the polarity of each cue.
         note: 'Absence, localized affect, cancellation, and suppression; every row is neutral overall'
       - image: deferral-ultrasound.webp
         label: Deferral in DVT ultrasound
-        about: Compression ultrasound videos are screened for deep vein thrombosis. Selective prediction accepts the cases the model is sure of and defers the rest to a clinician.
-        with: 'Department of Emergency Medicine, University of Arizona College of Medicine – Tucson'
+        about: With the Department of Emergency Medicine at the University of Arizona College of Medicine – Tucson, we screen compression ultrasound videos for deep vein thrombosis. Selective prediction accepts the cases the model is sure of and defers the rest to a clinician.
         note: '823 videos, four classes; uncertain ones go to review'
       - image: deferral-bscan.webp
         label: Deferral in ocular ultrasound
-        about: A selective rule decides which multi-view B-scan examinations of the eye the model may pre-label and which go to an expert. Two operating points trade coverage against accepted errors.
-        with: 'Department of Ophthalmology, Jeju National University Hospital, Korea'
+        about: With the Department of Ophthalmology at Jeju National University Hospital in Korea, we study multi-view B-scan examinations of the eye. A selective rule decides which exams the model may pre-label and which go to an expert, at two operating points that trade coverage against accepted errors.
         note: '800 exams; 81% pre-labeled, 5 errors in 97 (held-out)'
     topics:
       - Vision-language models for perception and robotics
@@ -70,8 +66,7 @@ directions:
     works:
       - image: retinal-grading.webp
         label: Retinal grading
-        about: Fundus photographs are graded for diabetic retinopathy on the five-step international scale. We study grading through clinical concepts a reader can check, and how it holds up on images from other clinics.
-        with: 'Department of Ophthalmology and Vision Science, University of Arizona College of Medicine – Tucson'
+        about: Fundus photographs are graded for diabetic retinopathy on the five-step international scale. With the Department of Ophthalmology and Vision Science at the University of Arizona, we study grading through clinical concepts a reader can check, and how it holds up on images from other clinics.
         note: 'Five grades of diabetic retinopathy; this eye has none'
       - image: retinal-layers.webp
         label: Retinal layers
@@ -91,8 +86,7 @@ directions:
         note: 'RVO-MIS trajectory against ground truth (SCARED)'
       - image: rehab-counting.webp
         label: Rehabilitation exercise
-        about: Exercise repetitions are counted from ordinary video. Body pose is tracked in every frame, and a temporal head on a vision-language model marks each completed sit-to-stand.
-        with: 'Arizona Telemedicine Program, University of Arizona'
+        about: With the Arizona Telemedicine Program, we count exercise repetitions from ordinary video. Body pose is tracked in every frame, and a temporal head on a vision-language model marks each completed sit-to-stand.
         note: 'Exact counts in 75% of two-minute recordings (C-MHAD, leave-one-subject-out)'
     topics:
       - Foundation models for medical and ophthalmic imaging

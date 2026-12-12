@@ -902,8 +902,11 @@ body[data-page="publications"] .page-head>p{max-width:none}
 /* Research (final): every line of work at one size, on a two-column grid */
 .works{display:grid;grid-template-columns:1fr 1fr;gap:40px 22px;margin:36px 0 46px}
 .works figure{margin:0;display:grid;gap:12px;align-content:start}
-.works img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;display:block;background:#f1f0ec}
+.works img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;display:block}
 .works figcaption{font:400 14.5px/1.5 var(--face);color:var(--muted)}
 .works figcaption span{display:block;margin-bottom:4px;font:500 10.5px/1.4 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--ink)}
 @media (max-width:760px){.works{grid-template-columns:1fr;gap:30px;margin:26px 0 34px}}
-@media (prefers-color-scheme:dark){.works img{filter:brightness(.93)}}
+/* Research catalogue: pictures sit on the page itself, with room between rows */
+.works{gap:56px 30px;margin:40px 0 50px}
+.works figure{gap:14px}
+@media (max-width:760px){.works{gap:40px}}

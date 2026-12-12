@@ -112,18 +112,18 @@ def pub_item(p):
             + (f'<p class="pub-links">{"".join(links)}</p>' if links else '') + '</div></li>')
 
 def works(d):
-    """Every line of work in a direction: one picture each, all the same size on a two-column grid."""
+    """Every line of work in a direction: one picture each, all the same size on a two-column grid.
+    Each picture has a version drawn for the dark page, chosen by the browser."""
     ws = d.get('works')
     if not ws: return ''
     cells = ''
     for x in ws:
         src = f'research/works/{x["image"]}'
+        dark = src.replace('.webp', '-dark.webp')
         img = f'<img src="assets/{e(src)}?v={ver(src)}" alt="{e(x["label"])}" loading="lazy" decoding="async">'
-        small = src.replace('.webp', '-2x2.webp')
-        if x.get('wide') and os.path.exists(os.path.join(ROOT, 'assets', small)):
-            img = f'<picture><source media="(max-width:760px)" srcset="assets/{e(small)}?v={ver(small)}">{img}</picture>'
-        cells += (f'<figure{" class=\"wide\"" if x.get("wide") else ""}>{img}'
-                  f'<figcaption><span>{e(x["label"])}</span>{e(x.get("note", ""))}</figcaption></figure>')
+        if os.path.exists(os.path.join(ROOT, 'assets', dark)):
+            img = f'<picture><source media="(prefers-color-scheme: dark)" srcset="assets/{e(dark)}?v={ver(dark)}">{img}</picture>'
+        cells += f'<figure>{img}<figcaption><span>{e(x["label"])}</span>{e(x.get("note", ""))}</figcaption></figure>'
     return f'<div class="works">{cells}</div>'
 
 

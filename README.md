@@ -63,5 +63,5 @@ The overview figures are drawn by `_build/figures/make_figures.py`. They use:
 - Robot 3D mapping images: DeBough, Koh, and Lee, Gaussian splatting SLAM on a TurtleBot 4, Figs. 1 and 2 (camera frame, online map from the same pose, and full-room map).
 - Home-page photographs (The Thinker, Musée Rodin garden, Paris; Winged Victory of Samothrace, Louvre) and multimodal input photographs: Eungjoo Lee. The home-page fundus photograph is the CC0 image credited below.
 - Token pruning photograph (Winged Victory of Samothrace, Louvre): Eungjoo Lee.
-- Robot photographs: Koh et al., language-guided object retrieval, Fig. 1.
+- Robot photographs: Koh et al., language-guided object retrieval, Fig. 1; the robot is in Shinkyu Park's lab at KAUST.
 - EB Garamond typeface: SIL Open Font License.

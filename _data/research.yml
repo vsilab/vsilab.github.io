@@ -28,7 +28,7 @@ directions:
       - image: retrieval.webp
         label: Object retrieval
         about: A robot is asked in words for an object it cannot yet see. It grasps only when what it sees supports the request, and otherwise acts to reveal more.
-        note: 'The robot uncovers a hidden target, looks again, and grasps it'
+        note: 'The robot, in Shinkyu Park’s lab at KAUST, uncovers a hidden target, looks again, and grasps it'
       - image: neutral-sentiment.webp
         label: Multimodal sentiment
         about: A clip can be neutral overall while its words, voice, and face are not. Hierarchical neutral supervision tells four kinds of neutral apart by the polarity of each cue.

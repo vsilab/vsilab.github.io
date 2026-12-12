@@ -299,21 +299,20 @@ def endoscope():
 
 
 def rehab():
-    """Rehabilitation exercise counting (lab manuscript, C-MHAD sit-to-stand). Top: illustrative frames of one
-    repetition (Fig. 1; faces blurred by the authors, softened here) with the pose estimated on each frame
-    (YOLOv8-pose keypoints, drawn here). Bottom: exact-count accuracy over 120-s recordings (leave-one-subject-out, 60
-    recordings): a pose heuristic on knee angle and hip height (8 frames/s) versus a temporal head on frozen
-    Qwen3-VL features trained with event and count losses."""
+    """Rehabilitation exercise (lab manuscript, C-MHAD sit-to-stand): illustrative frames of one repetition (Fig. 1;
+    faces blurred by the authors, softened here) with the pose estimated on each frame (YOLOv8-pose keypoints, drawn
+    here), and what the VLM path does: a temporal head on frozen Qwen3-VL features marks each completed stand; it counts
+    75% of 120-s recordings exactly (leave-one-subject-out, 60 recordings)."""
     from PIL import ImageFilter, ImageDraw
     fig, ax = tile()
     K = json.load(open(os.path.join(SRC, 'rehab-sts-pose.json')))
-    cx0, cy0, cw, ch = 255, 60, 190, 336
-    w, gap = 21.6, 1.2; x0 = (120 - 5 * w - 4 * gap) / 2; h = w * ch / cw; ytop = 88
+    cx0, cy0, cw, ch = 266, 40, 180, 356
+    w, gap = 21.6, 1.2; x0 = (120 - 5 * w - 4 * gap) / 2; h = w * ch / cw; ytop = 79.5
     AMB = '#ee9a45' if SUFFIX == '' else '#f0a65a'
-    limbs = [(5, 6), (5, 11), (6, 12), (11, 12), (11, 13), (13, 15), (12, 14), (14, 16)]
+    limbs = [(5, 6), (5, 7), (7, 9), (6, 8), (8, 10), (5, 11), (6, 12), (11, 12), (11, 13), (13, 15), (12, 14), (14, 16)]
     for k in range(5):
         im = Image.open(os.path.join(SRC, f'rehab-sts-{k + 1}.jpg')).convert('L')
-        kp = np.array(K[k]['xy'])
+        kp = np.array(K[k]['xy']); cf = np.array(K[k]['conf'])
         shy = (kp[5, 1] + kp[6, 1]) / 2; shx = (kp[5, 0] + kp[6, 0]) / 2
         hb = (int(shx - 48), max(0, int(shy - 84)), int(shx + 48), int(shy + 4))       # the head, already pixelated
         soft = im.filter(ImageFilter.GaussianBlur(10))
@@ -324,36 +323,18 @@ def rehab():
         xx = x0 + k * (w + gap); show(ax, np.dstack([a_] * 3), xx, ytop - h, w, h)
         X = lambda p_, xx=xx: (xx + (p_[0] - cx0) / cw * w, ytop - (p_[1] - cy0) / ch * h)
         for i_, j_ in limbs:
+            if min(cf[i_], cf[j_]) < .5: continue
             ax.plot(*zip(X(kp[i_]), X(kp[j_])), color=AMB, lw=1.3, solid_capstyle='round', zorder=4)
-        for i_ in (5, 6, 11, 12, 13, 14, 15, 16):
-            ax.plot(*X(kp[i_]), 'o', ms=2.6, mfc=AMB, mec='none', zorder=5)
-    # how each path sees one repetition. Pose: hip height from the keypoints above (0 seated, 1 standing; standing when
-    # above 0.9, the manuscript's rule r <= 0.1). VLM: completion probability per 1.5-s unit from the temporal head on
-    # frozen Qwen3-VL features (held-out subject 1, trial 1, 20-28 s; manuscript Fig. 3a)
-    hip = np.array([(np.array(K[k]['xy'])[11, 1] + np.array(K[k]['xy'])[12, 1]) / 2 for k in range(5)])
-    seat, stand = hip[:2].mean(), hip[3:].mean(); hh = np.clip((seat - hip) / (seat - stand), 0, 1)
-    ts = np.array([20.60, 21.40, 22.13, 22.87, 23.60])
-    pw_, gapc = 48.0, 120 - 2 * x0 - 2 * 48.0
-    panels = [(x0, 'Pose', 'hip height', .3833), (x0 + pw_ + gapc, 'VLM', 'completion probability', .75)]
-    ty, py0, py1, by = 46.8, 19.5, 32.0, 14.0
-    for px, nm, what, acc in panels:
-        text(ax, px, ty, nm, color=INK, ha='left')
-        text(ax, px + 10.5, ty, what, ha='left')
-        ax.plot([px, px + pw_], [py0, py0], color=RULE, lw=.9, zorder=1)
-        text(ax, px, by, 'exact count', ha='left')
-        text(ax, px + pw_, by, f'{acc * 100:.0f}%', color=GREEN if nm == 'VLM' else INK, ha='right')
-    px = panels[0][0]; X = lambda t: px + 3 + (pw_ - 6) * (t - ts[0]) / (ts[-1] - ts[0])
-    ax.plot([px, px + pw_], [py0 + .9 * (py1 - py0)] * 2, color=GREY, lw=.8, ls=(0, (2, 2)), zorder=1)
-    text(ax, px, py0 + .9 * (py1 - py0) + .8, 'standing', ha='left', va='bottom')
-    ax.plot([X(t) for t in ts], py0 + hh * (py1 - py0), color=AMB, lw=1.4, zorder=3)
-    ax.plot([X(t) for t in ts], py0 + hh * (py1 - py0), 'o', ms=3.0, mfc=AMB, mec='none', zorder=4)
-    px = panels[1][0]; units = [(21.77, .0), (23.23, 1.0), (24.77, .0)]
-    X = lambda t: px + 3 + (pw_ - 6) * (t - 20.3) / (26.3 - 20.3)
-    ax.plot([px, px + pw_], [py0 + .5 * (py1 - py0)] * 2, color=GREY, lw=.8, ls=(0, (2, 2)), zorder=1)
-    text(ax, px, py0 + .5 * (py1 - py0) + .8, '0.5', ha='left', va='bottom')
-    for t, pr in units:
-        if pr > .01: ax.plot([X(t), X(t)], [py0, py0 + pr * (py1 - py0)], color=GREEN, lw=1.8, solid_capstyle='butt', zorder=3)
-        ax.plot([X(t)], [py0 + pr * (py1 - py0)], 'o', ms=3.0, mfc=GREEN, mec='none', zorder=4)
+        for i_ in range(5, 17):
+            if cf[i_] >= .5: ax.plot(*X(kp[i_]), 'o', ms=2.6, mfc=AMB, mec='none', zorder=5)
+    y1 = ytop - h - 6.5
+    rows = [('Pose', 'keypoints estimated on each frame'),
+            ('VLM', 'Qwen3-VL features mark each completed stand')]
+    for k, (nm, what) in enumerate(rows):
+        yy = y1 - k * 8.0
+        text(ax, x0, yy, nm, color=INK, ha='left', va='center')
+        text(ax, x0 + 12.5, yy, what, ha='left', va='center')
+    text(ax, x0 + 12.5, y1 - 15.0, '75% of 120-s recordings counted exactly', ha='left', va='center', color=GREEN)
     save(fig, 'rehab-counting')
 
 

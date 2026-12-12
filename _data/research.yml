@@ -55,7 +55,7 @@ directions:
       - {image: indoor-slam.webp, label: Indoor SLAM, note: 'A room mapped online as 3D Gaussians by a robot'}
       - {image: brain-connectivity.webp, label: Brain connectivity, note: 'Region graph, graph transformer, and subject embedding (ABIDE)'}
       - {image: endoscope-motion.webp, label: Endoscope motion, note: 'Camera path between first and last endoscope frames'}
-      - {image: rehab-counting.webp, label: Rehabilitation exercise, note: 'Sit-to-stand counted from pose and from VLM features'}
+      - {image: rehab-counting.webp, label: Rehabilitation exercise, note: 'Sit-to-stand pose, and repetitions counted from VLM features'}
     topics:
       - Foundation models for medical and ophthalmic imaging
       - Surgical video understanding

@@ -1246,3 +1246,21 @@ body>main{flex:1 0 auto}
 @media (max-width:760px) and (orientation:portrait){
   .slide>img{height:200%;object-position:50% 0;transform-origin:50% 0}
 }
+/* the name seal at the end of the footer's contact line: text height, a quiet light ink */
+.foot .foot-seal{display:inline-block;width:20px;height:20px;align-self:center;background:rgba(243,241,236,.8)}
+/* the photograph's credit given room below the direction tabs, and a touch more light, so it reads as a credit */
+.btabs{bottom:48px}
+.slide-credit{bottom:8px;color:rgba(255,255,255,.74)}
+@media (max-width:760px){.btabs{bottom:40px}.slide-credit{bottom:10px}}
+/* laptop windows of modest height: slide III's panel set higher and tighter, so it ends above the tabs */
+@media (min-width:1181px) and (max-height:820px){
+  .ov-script.ov-eff{top:6%;padding:20px 24px}
+  .ov-eff .eff-sec.kd{margin-top:14px;padding-top:14px}
+  .kd-bars{height:60px;margin-bottom:16px}
+}
+/* very short desktop windows (640px or less): slide II's pictures and slide III's panel a step smaller, clear of the tabs */
+@media (min-width:1181px) and (max-height:680px){
+  .banner .slide .gallery{--gh:112px;--gh1:134px;--rowgap:24px}
+  .ov-eff .kd .eff-m{display:none}
+  .kd-bars{height:48px;margin-bottom:10px}
+}

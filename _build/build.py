@@ -239,7 +239,9 @@ def footer():
             f'<p class="foot-name">{e(SITE["lab_name"])}</p>'
             f'<p><span class="nw">School of Electrical, Computing, and Software Engineering</span>, <span class="nw">University of Arizona</span></p>'
             f'<p>{addr}</p>'
-            f'<p class="foot-contact"><a href="mailto:{e(SITE["email"])}">{e(SITE["email"])}</a><span>{e(SITE["phone"])}</span></p>'
+            # the PI's name seal (이응주) closes his contact line, small, like a signature
+            f'<p class="foot-contact"><a href="mailto:{e(SITE["email"])}">{e(SITE["email"])}</a><span>{e(SITE["phone"])}</span>'
+            f'<span class="seal foot-seal" role="img" aria-label="이응주" style="-webkit-mask-image:url(assets/seal.svg?v={ver("seal.svg")});mask-image:url(assets/seal.svg?v={ver("seal.svg")})"></span></p>'
             f'<p class="foot-copy"><span class="nw">© 2026 {e(SITE["lab_name"])},</span> <span class="nw">University of Arizona</span></p>'
             f'</div></footer>')
 
@@ -249,9 +251,7 @@ def pi_block():
     links = [ext(pi['scholar'], 'Google Scholar'), ext(pi['orcid'], 'ORCID'), f'<a href="mailto:{e(SITE["email"])}">{e(SITE["email"])}</a>']
     if pi.get('cv'):
         links.insert(0, ext(pi['cv'], 'Curriculum vitae'))
-    return (f'<div class="pi"><div class="pi-text"><p class="pi-name">{e(pi["name"])}'
-            # his name seal (이응주), carved, beside his name
-            f'<span class="seal" role="img" aria-label="이응주" style="-webkit-mask-image:url(assets/seal.svg?v={ver("seal.svg")});mask-image:url(assets/seal.svg?v={ver("seal.svg")})"></span></p>'
+    return (f'<div class="pi"><div class="pi-text"><p class="pi-name">{e(pi["name"])}</p>'
             f'<p class="pi-roles">{"".join(f'<span>{e(t)}</span>' for t in pi["titles"])}</p>'
             + ''.join(f'<p>{e(b.strip())}</p>' for b in pi['bio'])
             + f'<p class="pi-links">{"".join(links)}</p></div>{photo(pi["photo"], pi["name"], "pi-photo portrait")}</div>')

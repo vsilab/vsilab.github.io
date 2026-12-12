@@ -54,7 +54,7 @@ directions:
       - {image: retinal-layers.webp, label: Retinal layers, note: 'OCT B-scan with annotated layer boundaries (NR206)'}
       - {image: indoor-slam.webp, label: Indoor SLAM, note: 'A room mapped online as 3D Gaussians by a robot'}
       - {image: brain-connectivity.webp, label: Brain connectivity, note: 'Region graph, graph transformer, and subject embedding (ABIDE)'}
-      - {image: endoscope-motion.webp, label: Endoscope motion, note: 'Camera path between first and last endoscope frames'}
+      - {image: endoscope-motion.webp, label: Endoscope motion, note: 'RVO-MIS camera position against ground truth (SCARED)'}
       - {image: rehab-counting.webp, label: Rehabilitation exercise, note: 'Pose tracking and VLM counting for sit-to-stand'}
     topics:
       - Foundation models for medical and ophthalmic imaging
@@ -83,7 +83,7 @@ directions:
       - {image: wsi-selection.webp, label: Patch selection on slides, note: 'From a 10.9-gigapixel slide, the patches the model reads'}
       - {image: distribution-shift.webp, label: Distribution shift, note: 'Degraded images: accuracy near chance, confidence 87%'}
       - {image: distillation.webp, label: Knowledge distillation, note: 'A single-head student learns from a multi-head teacher'}
-      - {image: test-time-adaptation.webp, label: Test-time adaptation, note: 'Adapting to fog and rain while deployed, without labels'}
+      - {image: test-time-adaptation.webp, label: Test-time adaptation, note: 'Federated clients adapt to fog without labels (FedTTA)'}
     topics:
       - Robustness to distribution shift; test-time adaptation
       - Knowledge distillation and compact models
@@ -104,6 +104,7 @@ directions:
     papers:
       - "Efficient Hyperspectral Image Classification Using Discrete Cosine Transform on Limited-Resource Systems"
       - "BCG-Former: Toward Pareto-Efficient Hyperspectral Image Classification via Band-Contextual Gating"
+      - "FedTTA: Enabling Robust Federated Test-Time Adaptation in Adverse Weather for Distributed Surveillance"
 
 collaborations:
   # grouped by institution; each unit is one line under its institution

@@ -419,10 +419,14 @@ def page_teaching():
             + section('Independent Study and Research Advising', f'<ul class="rows">{advising}</ul>', cls='quiet ruled'))
 
 def page_resources():
-    return (page_head('Resources', 'Datasets, benchmarks, and software from the lab.')
-            + section('Datasets and Benchmarks', '<p>We are preparing datasets and benchmarks in surgical video, visual question answering, '
-                      'ultrasound imaging, and multiview and egocentric perception. Release details will be posted here.</p>', cls='quiet')
-            + section('Code', f'<p>Public repositories that accompany our papers are on {ext(SITE["github"], "GitHub")}.</p>', cls='quiet')
+    """Code that accompanies the lab's papers (every publication with a code link), and the lab wiki."""
+    repos = [p for p in PUBS if p.get('code')]
+    repos.sort(key=lambda p: -int(p.get('year') or 0))
+    rows = ''.join(f'<li><span class="r-name">{ext(p["code"], p["code"].rstrip("/").split("/")[-1])}</span>'
+                   f'<span class="r-desc">{e(p["title"])}<em>{e(p["venue"])}, {e(str(p["year"]))}</em></span></li>' for p in repos)
+    return (page_head('Resources', 'Code from our papers, and the lab wiki.')
+            + section('Code', f'<ul class="repos">{rows}</ul>'
+                      f'<p class="repos-more">All public repositories are on {ext(SITE["github"], "GitHub")}.</p>', cls='quiet')
             + section('Lab Wiki', f'<p>Onboarding, compute, and lab practices for members are on the {ext(SITE["wiki"], "lab wiki")}.</p>', cls='quiet'))
 
 PAGES = [('index', 'Home', page_home), ('research', 'Research', page_research), ('people', 'Team', page_people),

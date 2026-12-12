@@ -277,24 +277,34 @@ def brain():
 
 
 def endoscope():
-    """Endoscope motion: the first and the last frame of an endoscopic sequence (EndoSLAM, ex-vivo colon, MIT
-    licence) and a camera path between them, estimated against a reference (drawn to illustrate)."""
+    """Endoscope motion (RVO-MIS, MIDL 2026): a frame of SCARED sequence 1 (Fig. 3 of the paper) and the camera
+    position over its 197 frames, x and y, for the ground truth and RVO-MIS, origin-aligned (read from Fig. 6)."""
+    from scipy.signal import savgol_filter
     fig, ax = tile()
-    f0, f1 = rgb(os.path.join(SRC, 'endo-first.jpg')), rgb(os.path.join(SRC, 'endo-last.jpg'))
-    w = 42; h = w * .75; y = 90 - 4 - h
-    show(ax, f0, 3, y, w, h); show(ax, f1, 117 - w, y, w, h)
-    text(ax, 3 + w / 2, y - 1.2, 'first frame'); text(ax, 117 - w / 2, y - 1.2, 'last frame')
-    t = np.linspace(0, 1, 400); px = 22 + 76 * t; py = 25 + 7 * np.sin(2 * np.pi * t * 1.05) - 2 * t
-    ax.plot(px, py - 2.2 + 2.4 * np.sin(8 * t + .4), color=MID, lw=1.5, ls=(0, (4, 3)))
-    ax.plot(px, py, color=NAVY, lw=2.2)
-    for k in np.linspace(10, 390, 5).astype(int):
-        a = np.arctan2(py[min(k + 4, 399)] - py[k - 4], px[min(k + 4, 399)] - px[k - 4]); R = np.array([[np.cos(a), -np.sin(a)], [np.sin(a), np.cos(a)]])
-        ax.add_patch(Polygon(np.array([[0, 0], [6.4, 3.4], [6.4, -3.4]]) @ R.T + [px[k], py[k]], closed=True, fc=GROUND, ec=NAVY, lw=1.3, zorder=4))
-    ax.plot([3 + w / 2, px[0]], [y - 6.5, py[0] + 4], color=RULE, lw=1.0, ls=(0, (2, 2)))
-    ax.plot([117 - w / 2, px[-1]], [y - 6.5, py[-1] + 4], color=RULE, lw=1.0, ls=(0, (2, 2)))
-    yy = 8
-    ax.plot([30, 38], [yy, yy], color=NAVY, lw=2.2); text(ax, 40, yy, 'Estimated', color=INK, ha='left', va='center')
-    ax.plot([66, 74], [yy, yy], color=MID, lw=1.5, ls=(0, (4, 3))); text(ax, 76, yy, 'Reference', color=INK, ha='left', va='center')
+    D = json.load(open(os.path.join(SRC, 'rvomis-seq1.json')))
+    for m in ('gt', 'rvo'):                              # light smoothing of the pixel read-out (about one pixel of noise)
+        for k in ('x', 'y'):
+            D[m][k] = savgol_filter(np.array(D[m][k]), 9, 2); D[m][k][0] = 0.0
+    fw = 46.0; fh = fw * 0.8; fx0 = 3.0; fy0 = CY - fh / 2 + 6
+    show(ax, rgb(os.path.join(SRC, 'scared-seq1.jpg')), fx0, fy0, fw, fh)
+    text(ax, fx0 + fw / 2, fy0 - 2.0, 'laparoscopic video (SCARED)')
+    ink2 = NAVY if SUFFIX == '' else INK
+    px0, px1 = 62.0, 116.0; n = len(D['gt']['x']); T = px0 + (px1 - px0) * np.arange(n) / (n - 1)
+    rh, gap = 14.5, 4.0
+    for k, key in enumerate(('x', 'y')):
+        y1 = fy0 + fh - k * (rh + gap); y0 = y1 - rh
+        lo = min(D['gt'][key].min(), D['rvo'][key].min()); hi = max(D['gt'][key].max(), D['rvo'][key].max())
+        Y = lambda v: y0 + (np.array(v) - lo) / (hi - lo) * rh
+        ax.plot([px0, px1], [y0 - 1.0, y0 - 1.0], color=RULE, lw=.8, zorder=1)
+        ax.plot(T, Y(D['gt'][key]), color=ink2, lw=1.2, ls=(0, (3.2, 2.2)), zorder=3)
+        ax.plot(T, Y(D['rvo'][key]), color=GREEN, lw=1.8, zorder=4)
+        text(ax, px0 - 2.5, y0 + rh / 2, key, ha='right', va='center', style='italic')
+    text(ax, (px0 + px1) / 2, fy0 - 2.0, 'camera position over 197 frames')
+    ky = fy0 - 10.5; kx = px0
+    for k, (nm, col, ls, lw) in enumerate((('ground truth', ink2, (0, (3.2, 2.2)), 1.2), ('RVO-MIS', GREEN, '-', 1.8))):
+        x_ = kx + k * 33.0
+        ax.plot([x_, x_ + 6.0], [ky, ky], color=col, ls=ls, lw=lw)
+        text(ax, x_ + 8.0, ky, nm, color=INK if nm == 'RVO-MIS' else GREY, ha='left', va='center')
     save(fig, 'endoscope-motion')
 
 
@@ -416,6 +426,9 @@ def distillation():
 
 
 def tta():
+    """Test-time adaptation (FedTTA, SPIE DCS 2026): clients see fog, rain and snow (illustrated on one photograph);
+    the curve is the real accuracy on CIFAR-10-C fog over 50 communication rounds, 3 clients, for FedAvg and for FedTTA
+    after label-free adaptation (metrics from github.com/vsi-lab/federated-tta)."""
     fig, ax = tile()
     from skimage import data as skdata, transform as sktf
     scene = mf.mute(sktf.resize(skdata.rocket().astype(float)[40:427, 0:640] / 255, (312, 408), anti_aliasing=True))
@@ -427,23 +440,30 @@ def tta():
             y, x = rng.integers(0, h - 16), rng.integers(0, w - 7)
             for t in range(15): out[y + t, min(w - 1, x + t // 3)] = out[y + t, min(w - 1, x + t // 3)] * .4 + .6
         return out
-    fw, fh, g = 34, 26, 2.4; x0 = 3
-    for k, (nm, im) in enumerate((('Clear', scene), ('Fog', fog(scene)), ('Rain', rain(scene)))):
-        y = CY + fh / 2 + g - k * (fh + g)
+    def snow(im):
+        im = im * .7 + .3 * np.array([.78, .8, .84]); out = im.copy(); h, w = im.shape[:2]
+        for _ in range(900):
+            y, x = rng.integers(2, h - 3), rng.integers(2, w - 3); r_ = rng.integers(1, 3)
+            out[y - r_:y + r_, x - r_:x + r_] = out[y - r_:y + r_, x - r_:x + r_] * .25 + .75
+        return out
+    fw, fh, g = 30, 23, 2.2; x0 = 3; ytop = CY + 1.5 * fh + g + 3
+    for k, (nm, im) in enumerate((('fog', fog(scene)), ('rain', rain(scene)), ('snow', snow(scene)))):
+        y = ytop - fh - k * (fh + g)
         show(ax, np.clip(im, 0, 1), x0, y, fw, fh)
-        text(ax, x0 + fw + 2.0, y + fh / 2, nm, ha='left', va='center')
-    mx0, mw, mh = 60, 22, 14
-    bx = x0 + fw + 15.5; yt, yb = CY + fh + g, CY - fh - g             # a bracket gathers the three conditions
-    ax.plot([bx - 1.6, bx, bx, bx - 1.6], [yt, yt, yb, yb], color=MID, lw=1.1)
-    arrow(ax, (bx, CY), (mx0 - 1.4, CY), head=11, lw=1.2)
-    ax.add_patch(FancyBboxPatch((mx0, CY - mh / 2), mw, mh, boxstyle='round,pad=0,rounding_size=1.6', fc=GROUND, ec=NAVY, lw=1.2, zorder=3))
-    text(ax, mx0 + mw / 2, CY, 'Model', color=NAVY, va='center')
-    ax.add_patch(FancyArrowPatch((mx0 + mw - 5, CY + mh / 2 + .5), (mx0 + 5, CY + mh / 2 + .5), connectionstyle='arc3,rad=1.1',
-                                 arrowstyle='-|>', mutation_scale=11, lw=1.2, color=NAVY, zorder=3))
-    text(ax, mx0 + mw / 2, CY + mh / 2 + 11.5, 'adapt', color=NAVY, va='bottom')
-    text(ax, mx0 + mw / 2, CY - mh / 2 - 2.0, 'no labels')
-    arrow(ax, (mx0 + mw + 1.4, CY), (mx0 + mw + 9.5, CY), head=11, lw=1.2)
-    text(ax, mx0 + mw + 11, CY, 'Predict', color=INK, ha='left', va='center')
+        text(ax, x0 + fw + 1.8, y + fh / 2, nm, ha='left', va='center')
+    # accuracy over communication rounds (real)
+    D = json.load(open(os.path.join(SRC, 'fedtta-fog.json')))
+    cx0, cx1 = 55.0, 100.0; cy0, cy1 = ytop - 3 * fh - 2 * g + 9, ytop - 3
+    lo, hi = 79.0, 91.0; Y = lambda v: cy0 + (np.array(v) - lo) / (hi - lo) * (cy1 - cy0)
+    n = len(D['fedavg']); X = cx0 + (cx1 - cx0) * np.arange(n) / (n - 1)
+    for v in (80, 85, 90):
+        ax.plot([cx0, cx1], [Y(v), Y(v)], color=RULE, lw=.8, zorder=1)
+        text(ax, cx0 - 1.5, Y(v), f'{v}%', ha='right', va='center')
+    ax.plot(X, Y(D['fedavg']), color=MID, lw=1.4, zorder=3)
+    ax.plot(X, Y(D['fedtta_after']), color=GREEN, lw=1.9, zorder=4)
+    text(ax, cx1 + 1.5, Y(D['fedtta_after'][-1]), 'FedTTA', color=GREEN, ha='left', va='center')
+    text(ax, cx1 + 1.5, Y(D['fedavg'][-1]) - .5, 'FedAvg', ha='left', va='center')
+    text(ax, (cx0 + cx1) / 2, cy0 - 2.0, 'accuracy under fog, 50 rounds')
     save(fig, 'test-time-adaptation')
 
 

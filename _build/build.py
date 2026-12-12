@@ -79,8 +79,8 @@ def pub_links(p):
     return out
 
 def short_authors(a):
-    """Every author is listed by name. Only consortium papers, whose author lists run to hundreds, keep the short
-    form written in the data ("A, B, et al., including Eungjoo Lee" or "X Consortium, including Eungjoo Lee")."""
+    """Every author is listed by name. Consortium papers and papers with dozens of authors keep the short form
+    written in the data ("A, B, et al., including Eungjoo Lee" or "X Consortium, including Eungjoo Lee")."""
     if ', including ' in a:
         head = a.split(', including ')[0]
         return f'{head.split(",")[0].strip()} et al., including {OWNER}' if 'et al' in head else a

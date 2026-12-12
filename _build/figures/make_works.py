@@ -4,7 +4,7 @@ Every picture is drawn the same way: a 4:3 canvas in the page's own colour (no c
 large box, one size of label type, and no white boxes. Each is drawn twice, for the light and the dark page.
 Sources:
   robot retrieval frames  lab robot (language-guided retrieval study)
-  neutral sentiment       the lab's hierarchical neutral supervision study (CH-SIMS clips, Fig. 1 of the paper)
+  neutral sentiment       the four neutral subtypes of the lab's hierarchical neutral supervision study (Fig. 1b)
   ultrasound deferral     the four categories of the lab's DVT compression ultrasound dataset (823 videos)
   ocular deferral         B-scan views and held-out operating point of the lab's selective prelabeling study
   retinal grading         skimage.data.retina (CC0)
@@ -12,7 +12,9 @@ Sources:
   indoor SLAM             TurtleBot4 online Gaussian-splatting map
   patch selection         TCGA-BRCA slide and the patches the lab's model pooled (efficient WSI classification, Fig. 5)
   distribution shift      ViT-B/16 features + logistic regression on degraded digits (sources/shift_eval_digits.py)
-Diagrams (brain connectivity, endoscope motion, pose, distillation, test-time adaptation) illustrate the work.
+  endoscope frames        EndoSLAM (MIT licence); the camera path drawn over them illustrates the task
+  pose photograph         The Thinker (photograph by Eungjoo Lee), keypoints by YOLOv8n-pose
+Diagrams (brain connectivity, distillation, test-time adaptation, small skeletons) illustrate the work.
 Run from the repository root:  python3 _build/figures/make_works.py
 """
 import os, sys, json, io
@@ -87,48 +89,78 @@ def retrieval():
 
 
 def neutral():
-    """Hierarchical neutral supervision: four holistic-neutral CH-SIMS clips whose text, audio, and vision
-    polarities differ; the subtype is derived from human unimodal annotations."""
+    """Hierarchical neutral supervision: four kinds of holistic-neutral clip, told apart by the human
+    polarities of their text, audio, and vision cues (as in Fig. 1b of the paper). Every row is neutral overall."""
     fig, ax = tile()
-    cells = [('absence', 'Absence', '0', '0', '0'), ('localized', 'Localized affect', '0', '0', '\u2212'),
-             ('cancellation', 'Cancellation', '\u2212', '+', '0'), ('suppression', 'Suppression', '+', '+', '+')]
-    w, g = 50.5, 3.0; h = w / 1.6; rowh = h + 10.0
-    x0 = CX - (2 * w + g) / 2; ytop = 87.0
-    for k, (f, nm, t, a_, v) in enumerate(cells):
-        x = x0 + (k % 2) * (w + g); y = ytop - (k // 2) * (rowh + 1.5) - h
-        show(ax, rgb(os.path.join(SRC, f'neutral-{f}.jpg')), x, y, w, h)
-        text(ax, x, y - 1.4, nm, color=INK, ha='left')
-        sx = x + w
-        for j, (m, val) in enumerate(reversed((('T', t), ('A', a_), ('V', v)))):
-            col = GREEN if val == '+' else NAVY if val == '\u2212' else GREY
-            ax.text(sx - j * 7.2, y - 1.4, f'{m}{val}', fontsize=LAB, color=col, ha='right', va='top')
+    rows = [('Absence', 'all neutral', '0', '0', '0'), ('Localized affect', 'one polarity and neutral', '+', '0', '0'),
+            ('Cancellation', 'opposing polarities', '+', '\u2212', '0'), ('Suppression', 'one polarity, no neutral', '+', '+', '+')]
+    cols = [('Text', 62), ('Audio', 77), ('Vision', 92), ('Overall', 110)]
+    top, step, r = 70, 17.5, 4.6
+    for nm, x in cols:
+        text(ax, x, top + 9.5, nm, color=INK if nm != 'Overall' else GREY, va='center')
+    ax.plot([101, 101], [top - 3 * step - 7, top + 6], color=RULE, lw=1.0)
+    for k, (nm, ds, *v) in enumerate(rows):
+        y = top - k * step
+        text(ax, 4, y + 2.9, nm, color=INK, ha='left', va='center')
+        text(ax, 4, y - 3.1, ds, ha='left', va='center')
+        for (cn, x), val in zip(cols, v + ['0']):
+            if val == '0':
+                fc, ec, tc = TRACK, TRACK, GREY
+            else:
+                fc, ec, tc = GROUND, GREEN if val == '+' else NAVY, GREEN if val == '+' else NAVY
+            ax.add_patch(plt.Circle((x, y), r, fc=fc, ec=ec, lw=1.3, zorder=3))
+            ax.text(x, y - .3, val, fontsize=LAB, color=tc, ha='center', va='center', zorder=4)
     save(fig, 'neutral-sentiment')
 
 
-def deferral(name, draw_images, share=None):
-    """Shared layout: the examination, the model, and the two routes its prediction can take."""
+def deferral(name, draw_images, outcome):
+    """Shared layout: the examination on the left, an arrow, and on the right what selective prediction does with it."""
     fig, ax = tile()
     right_edge = draw_images(ax)
-    mx0, mw, mh = right_edge + 6, 17, 10
-    arrow(ax, (right_edge + 1.2, CY), (mx0 - 1.0, CY), head=10, lw=1.1)
-    ax.add_patch(FancyBboxPatch((mx0, CY - mh / 2), mw, mh, boxstyle='round,pad=0,rounding_size=1.4', fc=GROUND, ec=INK, lw=1.0, zorder=3))
-    text(ax, mx0 + mw / 2, CY, 'Model', color=INK, va='center')
-    bx = mx0 + mw + 9; bh = 16
-    routes = ((CY + 6, 'Pre-label', 'if confident', GREEN), (CY - 6 - bh, 'Review', 'if uncertain', INK))
-    if share:
-        routes = ((CY + 6, f'Pre-label  {share[0]}', 'if confident', GREEN), (CY - 6 - bh, f'Review  {share[1]}', 'if uncertain', INK))
-    for y, title, sub, col in routes:
-        ax.add_patch(Rectangle((bx, y), 1.1, bh, fc=col, ec='none', zorder=3))
-        text(ax, bx + 4, y + bh - 1.4, title, color=col, ha='left')
-        text(ax, bx + 4, y + bh - 8.6, sub, ha='left')
-        ax.plot([mx0 + mw, mx0 + mw + 4.5, mx0 + mw + 4.5, bx - 1.5], [CY, CY, y + bh / 2, y + bh / 2], color=MID, lw=1.1, zorder=1)
+    arrow(ax, (right_edge + 1.6, CY), (right_edge + 7.4, CY), head=10, lw=1.1)
+    outcome(ax, right_edge + 10)
     save(fig, name)
+
+
+def ranked(ax, x0):
+    """Selective prediction on ultrasound video (Fig. 1): predictions ranked by selection score; the most
+    reliable are accepted, the rest deferred for review. Shapes are predicted classes; a cross marks an error."""
+    x1 = 117; n = 8; step = (x1 - x0) / n
+    kinds = ['o', 's', 'o', 'o', 's', 'o', 's', 'o']; err = [False, False, False, True, False, False, True, False]
+    cut = 5; y = CY + 2
+    for k in range(n):
+        x = x0 + step * (k + .5); acc = k < cut
+        col = (GREEN if kinds[k] == 'o' else NAVY) if acc else MID
+        ax.plot([x], [y], kinds[k], ms=12 if kinds[k] == 'o' else 10.8, mfc=GROUND if not acc else col, mec=col, mew=1.4, zorder=3)
+        if err[k]:
+            ax.plot([x], [y + 7.4], 'x', ms=8, mec=INK if acc else MID, mew=1.4, zorder=3)
+    xc = x0 + step * cut
+    ax.plot([xc, xc], [y - 9, y + 13], color=INK, lw=1.0, zorder=2)
+    ax.plot([x0 + 1, xc - 1.6], [y + 13] * 2, color=GREEN, lw=1.4); ax.plot([xc + 1.6, x1 - 1], [y + 13] * 2, color=MID, lw=1.4)
+    text(ax, (x0 + xc) / 2, y + 15.5, 'Accept', color=GREEN, va='bottom')
+    text(ax, (xc + x1) / 2, y + 15.5, 'Review', color=INK, va='bottom')
+    arrow(ax, (x0 + 1, y - 12), (x1 - 1, y - 12), color=MID, lw=1.0, head=9)
+    text(ax, (x0 + x1) / 2, y - 14.5, 'less confident')
+
+
+def operating(ax, x0):
+    """Held-out operating points of the selective prelabeling rule: share of examinations pre-labelled
+    (coverage) and accepted errors, for the conservative and the balanced rule."""
+    x1 = 117; w = x1 - x0
+    rows = [('Conservative', .583, '1 error in 70'), ('Balanced', .808, '5 errors in 97')]
+    for k, (nm, cov, er) in enumerate(rows):
+        y = CY + 15 - k * 30
+        text(ax, x0, y + 1, nm, color=INK, ha='left', va='bottom')
+        text(ax, x1, y + 1, f'{cov * 100:.0f}%', color=GREEN, ha='right', va='bottom')
+        ax.add_patch(Rectangle((x0, y - 2.4), w, 2.4, fc=TRACK, ec='none', zorder=2))
+        ax.add_patch(Rectangle((x0, y - 2.4), w * cov, 2.4, fc=GREEN, ec='none', zorder=3))
+        text(ax, x0, y - 4.6, f'pre-labelled \u00b7 {er}', ha='left')
 
 
 def ultrasound(ax):
     """The four video categories of the lab's DVT compression ultrasound dataset (823 videos)."""
     cl = [('clot', 'Clot'), ('suboptimal', 'Suboptimal'), ('good', 'Good'), ('incompressible', 'Incompressible')]
-    s_, g = 27, 2.4; x0 = 2; ytop = CY + (2 * (s_ + 6.4) + g) / 2
+    s_, g = 25, 2.2; x0 = 2; ytop = CY + (2 * (s_ + 6.4) + g) / 2
     for k, (f, nm) in enumerate(cl):
         x = x0 + (k % 2) * (s_ + g); y = ytop - (k // 2) * (s_ + 6.4 + g) - s_
         show(ax, rgb(os.path.join(SRC, f'dvt-{f}.png')), x, y, s_, s_)
@@ -139,11 +171,12 @@ def ultrasound(ax):
 def bscan(ax):
     """Multi-view ocular B-scan examination (the lab's selective prelabeling study): views of one eye."""
     fr = [rgb(os.path.join(SRC, f'bscan-view-{k}.png')) for k in range(1, 6)]
-    s_, g = 17.4, 1.6; x0 = 3
+    s_, g = 16.2, 1.5; x0 = 3
     pos = [(0, 1), (1, 1), (2, 1), (0.5, 0), (1.5, 0)]
     y0 = CY - s_ - g / 2
     for f, (i, j) in zip(fr, pos):
         show(ax, f, x0 + i * (s_ + g), y0 + j * (s_ + g), s_, s_)
+    text(ax, x0 + 1.5 * s_ + g, y0 - 1.6, 'one eye, several views')
     return x0 + 3 * s_ + 2 * g
 
 
@@ -221,23 +254,44 @@ def brain():
 
 
 def endoscope():
+    """Endoscope motion: the first and the last frame of an endoscopic sequence (EndoSLAM, ex-vivo colon, MIT
+    licence) and a camera path between them, estimated against a reference (drawn to illustrate)."""
     fig, ax = tile()
-    t = np.linspace(0, 1, 400); px = 6 + 108 * t; py = CY + 6 + 16 * np.sin(2 * np.pi * t * 1.1) + 5 * t
-    ax.plot(px, py - 3.0 + 3.2 * np.sin(8 * t + .4), color=MID, lw=1.6, ls=(0, (4, 3)))
-    ax.plot(px, py, color=NAVY, lw=2.4)
-    for k in np.linspace(18, 382, 4).astype(int):
-        a = np.arctan2(py[k + 4] - py[k - 4], px[k + 4] - px[k - 4]); R = np.array([[np.cos(a), -np.sin(a)], [np.sin(a), np.cos(a)]])
-        ax.add_patch(Polygon(np.array([[0, 0], [8.4, 4.4], [8.4, -4.4]]) @ R.T + [px[k], py[k]], closed=True, fc=GROUND, ec=NAVY, lw=1.4, zorder=4))
-    y = 9
-    ax.plot([30, 39], [y, y], color=NAVY, lw=2.4); text(ax, 41, y, 'Estimated', color=INK, ha='left', va='center')
-    ax.plot([66, 75], [y, y], color=MID, lw=1.6, ls=(0, (4, 3))); text(ax, 77, y, 'Reference', color=INK, ha='left', va='center')
+    f0, f1 = rgb(os.path.join(SRC, 'endo-first.jpg')), rgb(os.path.join(SRC, 'endo-last.jpg'))
+    w = 42; h = w * .75; y = 90 - 4 - h
+    show(ax, mf.mute(f0, keep=.7), 3, y, w, h); show(ax, mf.mute(f1, keep=.7), 117 - w, y, w, h)
+    text(ax, 3 + w / 2, y - 1.2, 'first frame'); text(ax, 117 - w / 2, y - 1.2, 'last frame')
+    t = np.linspace(0, 1, 400); px = 22 + 76 * t; py = 25 + 7 * np.sin(2 * np.pi * t * 1.05) - 2 * t
+    ax.plot(px, py - 2.2 + 2.4 * np.sin(8 * t + .4), color=MID, lw=1.5, ls=(0, (4, 3)))
+    ax.plot(px, py, color=NAVY, lw=2.2)
+    for k in np.linspace(10, 390, 5).astype(int):
+        a = np.arctan2(py[min(k + 4, 399)] - py[k - 4], px[min(k + 4, 399)] - px[k - 4]); R = np.array([[np.cos(a), -np.sin(a)], [np.sin(a), np.cos(a)]])
+        ax.add_patch(Polygon(np.array([[0, 0], [6.4, 3.4], [6.4, -3.4]]) @ R.T + [px[k], py[k]], closed=True, fc=GROUND, ec=NAVY, lw=1.3, zorder=4))
+    ax.plot([3 + w / 2, px[0]], [y - 6.5, py[0] + 4], color=RULE, lw=1.0, ls=(0, (2, 2)))
+    ax.plot([117 - w / 2, px[-1]], [y - 6.5, py[-1] + 4], color=RULE, lw=1.0, ls=(0, (2, 2)))
+    yy = 8
+    ax.plot([30, 38], [yy, yy], color=NAVY, lw=2.2); text(ax, 40, yy, 'Estimated', color=INK, ha='left', va='center')
+    ax.plot([66, 74], [yy, yy], color=MID, lw=1.5, ls=(0, (4, 3))); text(ax, 76, yy, 'Reference', color=INK, ha='left', va='center')
     save(fig, 'endoscope-motion')
 
 
 def pose():
+    """Human pose: keypoints found by a pose network (YOLOv8n-pose, COCO keypoints) on a photograph of The Thinker
+    (by Eungjoo Lee), top right; and a skeleton tracked across frames, small, on the left."""
     fig, ax = tile()
-    def skeleton(ph):
-        sw = np.sin(ph); hip = np.array([0., 0.]); neck = np.array([.4, 6.2]); head = neck + [.5, 2.0]
+    ph = rgb(os.path.join(SRC, 'pose-thinker.jpg')); K = json.load(open(os.path.join(SRC, 'pose-thinker.json')))
+    S = 62; px0, py0 = 117 - S, 90 - 4 - S
+    show(ax, mf.mute(ph, keep=.6), px0, py0, S, S)
+    kp = np.array(K['kp']); cf = np.array(K['conf']); W_, H_ = K['size']
+    P = np.c_[px0 + kp[:, 0] / W_ * S, py0 + S - kp[:, 1] / H_ * S]
+    sk = [(5, 7), (7, 9), (6, 8), (8, 10), (5, 6), (5, 11), (6, 12), (11, 12), (11, 13), (13, 15), (12, 14), (14, 16)]
+    for a, b in sk:
+        if cf[a] > .5 and cf[b] > .5:
+            ax.plot(*zip(P[a], P[b]), color='#ee9a45', lw=1.8, solid_capstyle='round', zorder=4)
+    for (x, y), q in zip(P, cf):
+        if q > .5: ax.plot([x], [y], 'o', ms=4.2, mfc='white', mec='#ee9a45', mew=1.0, zorder=5)
+    def skeleton(ph_):
+        sw = np.sin(ph_); hip = np.array([0., 0.]); neck = np.array([.4, 6.2]); head = neck + [.5, 2.0]
         sl, sr = neck + [-1.0, -.3], neck + [1.0, -.3]; hl, hr = hip + [-.8, 0], hip + [.8, 0]
         el, er = sl + [-1.2 * sw, -2.6], sr + [1.2 * sw, -2.6]; wl, wr = el + [-.6 * sw + .6, -2.2], er + [.6 * sw + .6, -2.2]
         kl, kr = hl + [1.6 * sw, -3.4], hr + [-1.6 * sw, -3.4]; al, ar = kl + [.6 * sw - .3, -3.6], kr + [-.6 * sw - .3, -3.6]
@@ -245,15 +299,16 @@ def pose():
     bones = [('head', 'neck', INK), ('neck', 'hip', INK), ('neck', 'sl', GREEN), ('sl', 'el', GREEN), ('el', 'wl', GREEN),
              ('neck', 'sr', NAVY), ('sr', 'er', NAVY), ('er', 'wr', NAVY), ('hip', 'hl', GREEN), ('hl', 'kl', GREEN), ('kl', 'al', GREEN),
              ('hip', 'hr', NAVY), ('hr', 'kr', NAVY), ('kr', 'ar', NAVY)]
-    sc = 4.1; step = 36
-    for k, ph in enumerate(np.linspace(-1, 1, 3)):
-        cx = CX + (k - 1) * step
-        P = {kk: v * sc for kk, v in skeleton(ph).items()}; off = np.array([cx - .5, CY + 8])
+    sc = 2.0; base = 20
+    for k, ph_ in enumerate(np.linspace(-1, 1, 3)):
+        cx = 10 + k * 15.5
+        Q = {kk: v * sc for kk, v in skeleton(ph_).items()}; off = np.array([cx, base + 15])
         for a, b, c in bones:
-            p, q = P[a] + off, P[b] + off; ax.plot([p[0], q[0]], [p[1], q[1]], color=c, lw=2.4, solid_capstyle='round', zorder=3)
-        for v in P.values(): ax.plot(*(v + off), 'o', ms=5.4, mfc=GROUND, mec=INK, mew=1.1, zorder=4)
-        ax.plot([cx - 12, cx + 12], [CY - 25.5, CY - 25.5], color=RULE, lw=1.0)
-        text(ax, cx, CY - 28, f't{k + 1}')
+            p, q = Q[a] + off, Q[b] + off; ax.plot([p[0], q[0]], [p[1], q[1]], color=c, lw=1.6, solid_capstyle='round', zorder=3)
+        for v in Q.values(): ax.plot(*(v + off), 'o', ms=3.2, mfc=GROUND, mec=INK, mew=.9, zorder=4)
+        text(ax, cx, base - 1.2, f't{k + 1}')
+    arrow(ax, (6, base - 9), (46, base - 9), color=MID, lw=1.0, head=9)
+    text(ax, 26, base - 11.5, 'video frames')
     save(fig, 'human-pose')
 
 
@@ -263,19 +318,23 @@ def wsi_selection():
     ambiguity); patch colour is the routing score, red to yellow on a square-root scale."""
     fig, ax = tile()
     raw, pooled = rgb(os.path.join(SRC, 'wsi-raw.jpg')), rgb(os.path.join(SRC, 'wsi-pooled.jpg'))
+    tissue = raw.min(axis=2) < .8                                     # crop both to the tissue
+    ys, xs = np.where(tissue); pad = 8
+    y0_, y1_, x0_, x1_ = max(ys.min() - pad, 0), ys.max() + pad, max(xs.min() - pad, 0), xs.max() + pad
+    raw, pooled = raw[y0_:y1_, x0_:x1_], pooled[y0_:y1_, x0_:x1_]
     gr = ground_rgb()
     def on_ground(im):                                               # the slide's glass takes the page colour
         m = np.clip((im.min(axis=2) - .86) / .07, 0, 1)[..., None]
         return im * (1 - m) + gr * m
     raw, pooled = on_ground(raw), on_ground(pooled)
     g = 2; w = (118 - g) / 2; h = w * raw.shape[0] / raw.shape[1]; x0 = CX - 59; y0 = CY - h / 2 + 7
-    for k, (im, nm) in enumerate(((raw, '126,401 × 86,891 px'), (pooled, 'Selected patches'))):
+    for k, (im, nm) in enumerate(((raw, '126,401 \u00d7 86,891 px'), (pooled, 'Selected patches'))):
         x = x0 + k * (w + g); show(ax, im, x, y0, w, h)
         text(ax, x + w / 2, y0 - 1.2, nm, color=INK if k else GREY)
-    gx0, gx1, gy = CX + 4, CX + 34, y0 - 13.4
+    gy = y0 - 13.2; bw = 26
     ax.imshow(np.linspace(0, 1, 256)[None, :], cmap=LinearSegmentedColormap.from_list('r', ['#e8261d', '#ff9a00', '#fff200']),
-              aspect='auto', extent=(gx0, gx1, gy - 1.0, gy + 1.0), zorder=2)
-    text(ax, gx0 - 2, gy, 'routing score', ha='right', va='center')
+              aspect='auto', extent=(CX - bw / 2, CX + bw / 2, gy - 1.0, gy + 1.0), zorder=2)
+    text(ax, CX - bw / 2 - 2, gy, 'low', ha='right', va='center'); text(ax, CX + bw / 2 + 2, gy, 'high', ha='left', va='center')
     save(fig, 'wsi-selection')
 
 
@@ -366,7 +425,7 @@ if __name__ == '__main__':
     for theme in ('light', 'dark'):
         use(theme)
         retrieval(); neutral()
-        deferral('deferral-ultrasound', ultrasound); deferral('deferral-bscan', bscan, share=('81%', '19%'))
+        deferral('deferral-ultrasound', ultrasound, ranked); deferral('deferral-bscan', bscan, operating)
         retinal_grading(); retinal_layers(); indoor_slam(); brain(); endoscope(); pose()
         wsi_selection(); distribution_shift(); distillation(); tta()
     print('pictures saved to', OUT)

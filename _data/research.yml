@@ -24,7 +24,7 @@ directions:
     #        _build/figures/make_works.py: same canvas, ground, subject box, and label size)
     works:
       - {image: retrieval.webp, label: Object retrieval, note: 'The robot uncovers a hidden target, looks again, and grasps'}
-      - {image: neutral-sentiment.webp, label: Multimodal sentiment, note: 'Neutral clips told apart by their text, audio, and video cues'}
+      - {image: neutral-sentiment.webp, label: Multimodal sentiment, note: 'Neutral clips told apart by their text, audio, and vision cues'}
       - {image: deferral-ultrasound.webp, label: Deferral in DVT ultrasound, note: '823 videos, four classes; uncertain ones go to review'}
       - {image: deferral-bscan.webp, label: Deferral in ocular ultrasound, note: '800 exams; 81% pre-labelled, 5 errors in 97 (held-out)'}
     topics:
@@ -54,8 +54,8 @@ directions:
       - {image: retinal-layers.webp, label: Retinal layers, note: 'OCT B-scan with annotated layer boundaries (NR206)'}
       - {image: indoor-slam.webp, label: Indoor SLAM, note: 'A room mapped online as 3D Gaussians by a robot'}
       - {image: brain-connectivity.webp, label: Brain connectivity, note: 'Brain regions as a graph and a connectivity matrix'}
-      - {image: endoscope-motion.webp, label: Endoscope motion, note: 'Camera path from surgical video, against a reference'}
-      - {image: human-pose.webp, label: Human pose, note: 'Body pose tracked across video frames'}
+      - {image: endoscope-motion.webp, label: Endoscope motion, note: 'Camera path between first and last endoscope frames'}
+      - {image: human-pose.webp, label: Human pose, note: 'Keypoints found by a pose network, tracked over frames'}
     topics:
       - Foundation models for medical and ophthalmic imaging
       - Surgical video understanding
@@ -80,7 +80,7 @@ directions:
     title: Reliable and Efficient AI Systems
     summary: Models that hold up under distribution shift and run on the hardware at hand, through test-time adaptation and distillation.
     works:
-      - {image: wsi-selection.webp, label: Patch selection on slides, note: 'A 10.9-gigapixel breast-cancer slide and its routed patches'}
+      - {image: wsi-selection.webp, label: Patch selection on slides, note: 'A 10.9-gigapixel slide; patches coloured by routing score'}
       - {image: distribution-shift.webp, label: Distribution shift, note: 'Degraded images: accuracy near chance, confidence 87%'}
       - {image: distillation.webp, label: Knowledge distillation, note: 'A single-head student learns from a multi-head teacher'}
       - {image: test-time-adaptation.webp, label: Test-time adaptation, note: 'Adapting to fog and rain while deployed, without labels'}

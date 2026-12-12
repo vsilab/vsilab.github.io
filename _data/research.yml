@@ -83,7 +83,7 @@ directions:
       - {image: wsi-selection.webp, label: Patch selection on slides, note: 'From a 10.9-gigapixel slide, the patches the model reads'}
       - {image: distribution-shift.webp, label: Distribution shift, note: 'Degraded images: accuracy near chance, confidence 87%'}
       - {image: distillation.webp, label: Knowledge distillation, note: 'A single-head student learns from a multi-head teacher'}
-      - {image: test-time-adaptation.webp, label: Test-time adaptation, note: 'Fewer mistakes in fog after adapting without labels (FedTTA)'}
+      - {image: test-time-adaptation.webp, label: Test-time adaptation, note: 'Accuracy in fog after adapting without labels (FedTTA)'}
     topics:
       - Robustness to distribution shift; test-time adaptation
       - Knowledge distillation and compact models

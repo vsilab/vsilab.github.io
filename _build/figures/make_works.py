@@ -433,30 +433,27 @@ def distillation():
 
 
 def tta():
-    """Test-time adaptation (FedTTA, SPIE DCS 2026): the corruptions the clients face -- fog, snow and frost, made with the
-    ImageNet-C corruption code (imagecorruptions, severity 5) on a scikit-image photograph of a cat, a CIFAR-10 class;
-    below, the share of CIFAR-10-C fog images classified wrongly after 50 communication rounds (3 clients), before and
-    after FedTTA's label-free adaptation, as 100 squares (metrics from github.com/vsi-lab/federated-tta)."""
+    """Test-time adaptation (FedTTA, SPIE DCS 2026): fog, snow and frost, made with the ImageNet-C corruption code
+    (imagecorruptions, severity 3 for display) on an outdoor photograph from scikit-image; below, accuracy on CIFAR-10-C
+    fog (severity 5) after 50 communication rounds with 3 clients: FedAvg, and FedTTA before and after its label-free
+    adaptation (metrics from github.com/vsi-lab/federated-tta)."""
     fig, ax = tile()
-    fw, g = 33.0, 2.4; fh = fw * 300 / 451; x0 = (120 - 3 * fw - 2 * g) / 2; ytop = 87.5
+    fw, g = 35.6, 2.6; fh = fw * 300 / 496; x0 = (120 - 3 * fw - 2 * g) / 2; ytop = 84.5
     for k, nm in enumerate(('fog', 'snow', 'frost')):
         xx = x0 + k * (fw + g)
         show(ax, rgb(os.path.join(SRC, f'tta-{nm}.jpg')), xx, ytop - fh, fw, fh)
         text(ax, xx + fw / 2, ytop - fh - 1.6, nm)
-    # errors per 100 foggy test images, FedTTA after 50 rounds, before and after label-free adaptation (real)
     D = json.load(open(os.path.join(SRC, 'fedtta-fog.json')))
-    errs = [100 - D['fedtta_before'][-1], 100 - D['fedtta_after'][-1]]
-    cell, gp = 2.5, .4; gw = 10 * cell + 9 * gp; gy1 = 45.5
-    cxs = [60 - 10.0 - gw, 60 + 10.0]
-    text(ax, 60, gy1 + 4.2, 'wrong answers in 100 fog images (CIFAR-10-C)', ha='center', va='bottom')
-    for (cx, err, nm) in zip(cxs, errs, ('before adapting', 'after adapting')):
-        k_err = int(round(err))
-        for i in range(100):
-            r_, c_ = divmod(i, 10)
-            wrong = i >= 100 - k_err
-            col = (NAVY if SUFFIX == '' else INK) if wrong else TRACK
-            ax.add_patch(Rectangle((cx + c_ * (cell + gp), gy1 - (r_ + 1) * cell - r_ * gp), cell, cell, fc=col, ec='none', zorder=3))
-        text(ax, cx + gw / 2, gy1 - gw - 2.0, f'{nm}  {err:.1f}%', color=GREEN if nm.startswith('after') else INK)
+    rows = [('FedAvg', D['fedavg'][-1], MID), ('FedTTA, before adapting', D['fedtta_before'][-1], MID),
+            ('FedTTA, adapted without labels', D['fedtta_after'][-1], GREEN)]
+    x1 = 120 - x0; w = x1 - x0
+    text(ax, x0, 43.5, 'accuracy on CIFAR-10-C fog', ha='left', va='bottom')
+    for k, (nm, acc, col) in enumerate(rows):
+        y = 34.5 - k * 11.0
+        text(ax, x0, y + 1, nm, color=INK if col == GREEN else GREY, ha='left', va='bottom')
+        text(ax, x1, y + 1, f'{acc:.1f}%', color=GREEN if col == GREEN else INK, ha='right', va='bottom')
+        ax.add_patch(Rectangle((x0, y - 2.2), w, 2.2, fc=TRACK, ec='none', zorder=2))
+        ax.add_patch(Rectangle((x0, y - 2.2), w * acc / 100, 2.2, fc=col, ec='none', zorder=3))
     save(fig, 'test-time-adaptation')
 
 

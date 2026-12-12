@@ -252,7 +252,7 @@ def oct_seg(image):
     w, h = OCT['w'], OCT['h']
     bands = ''.join(f'<path class="oct-l" style="--c:{L["color"]}" d="{L["d"]}"/>' for L in OCT['layers'])
     key = ''.join(f'<span style="--c:{L["color"]}">{e(L["name"])}</span>' for L in OCT['layers'])
-    return (f'<svg class="oct-svg" viewBox="0 0 {w} {h}" aria-hidden="true">'
+    return (f'<svg class="oct-svg" viewBox="0 0 {w} {h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'   # a taller box trims the sides, never the layers
             f'<image data-href="assets/home/{e(image)}?v={ver("home/" + image)}" width="{w}" height="{h}"/>{bands}</svg>'   # fetched once the first slide is in
             f'<p class="oct-key">{key}</p>')
 
@@ -353,8 +353,9 @@ def page_research():
         out.append(section(f'<span class="r-num" aria-hidden="true">{numeral}</span>{e(d["title"])}',
             f'<div class="r-text"><p class="lead">{e(d["summary"])}</p>{works(d) or plate(d) + (tiles(d) or f"<ul class=\"topics\">{topics}</ul>")}'
             f'<h3 class="minor">Related papers</h3><ul class="r-papers">{papers}</ul></div>', d['id'], 'stack numbered'))
-    collab = ''.join(f'<div class="co-group"><h3 class="minor">{e(g["institution"])}</h3><ul class="co">'
-                     + ''.join(f'<li>{e(u)}</li>' for u in g.get('units', [])) + '</ul></div>'
+    collab = ''.join(f'<div class="co-group"><h3 class="minor">{e(g["institution"])}</h3>'
+                     + (('<ul class="co">' + ''.join(f'<li>{e(u)}</li>' for u in g['units']) + '</ul>') if g.get('units') else '')
+                     + (f'<p class="co-note">{e(g["note"])}</p>' if g.get('note') else '') + '</div>'   # a consortium: one sentence, no units
                      for g in RESEARCH.get('collaborations', []))
     if collab:
         out.append(section('Collaborations', f'<div class="co-grid">{collab}</div>', 'collaborations'))

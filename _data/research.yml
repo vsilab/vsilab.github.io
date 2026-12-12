@@ -80,8 +80,6 @@ directions:
       - image: brain-connectivity.webp
         label: Brain connectivity
         about: Resting-state functional MRI is summarized as a graph of brain regions and their connections. A self-supervised graph transformer learns a representation of each subject from this graph for autism detection.
-        paper: 'Self-Supervised Graph Transformer with Contrastive Learning for Brain Connectivity Analysis towards Improving Autism Detection'
-        links: [[Paper, 'https://ieeexplore.ieee.org/document/10981292']]
         note: 'Brain regions as a graph and graph-transformer attention (schematic); t-SNE of subject embeddings, control and autism (ABIDE)'
       - image: endoscope-motion.webp
         label: Endoscope motion

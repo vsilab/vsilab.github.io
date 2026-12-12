@@ -47,7 +47,7 @@ directions:
       - "Multimodal Learning for Enhanced Detection in Oral Cancer Screening"
 
   - id: medical
-    title: Image, Video, and 3D Scene Understanding
+    title: Visual Representation and 3D Understanding
     summary: Medical images, surgical video, human motion, brain connectivity, and 3D maps of indoor scenes.
     works:
       - {image: retinal-grading.webp, label: Retinal grading, note: 'Diabetic retinopathy graded on five levels'}
@@ -63,7 +63,7 @@ directions:
       - Graph learning on brain connectivity
       - 3D mapping for indoor robots
     figure: overview-medical.svg
-    short: Image, Video, and 3D Scenes
+    short: Visual Representation and 3D
     banner:
       note: Retinal images, ultrasound, and 3D maps from a moving robot
       gallery:

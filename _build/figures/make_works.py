@@ -177,7 +177,7 @@ def bscan(ax):
     text(ax, x0 + 1.5 * s_ + g, y0 - 1.2, 'one eye, several views')
 
 
-# ───────────── II. Image, video and 3D scene understanding ─────────────
+# ───────────── II. Visual representation and 3D understanding ─────────────
 def retinal_grading():
     fig, ax = tile()
     d = 64; fy = 23

@@ -1,0 +1,1 @@
+{"classes": ["neutral", "happiness", "surprise", "sadness", "anger", "disgust", "fear", "contempt"], "p": [0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "box": [160, 50, 290, 180], "model": "FER+ (emotion-ferplus-8, ONNX Model Zoo)", "image": "skimage.data.astronaut (NASA, public domain)"}

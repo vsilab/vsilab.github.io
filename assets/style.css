@@ -963,3 +963,15 @@ body[data-page="publications"] .page-head>p{max-width:none}
   .chip[aria-pressed="true"]::before{background:var(--ink)}
 }
 @media (max-width:380px){.people{gap:24px 12px}}
+/* student portraits: a per-photo zoom and anchor (set by _build/portraits/frame.py) so heads read at one size and
+   the eyes sit at one height; the photo files are unchanged */
+.people .portrait img[style]{transform:scale(var(--s,1));transform-origin:var(--px,50%) var(--py,50%)}
+/* phones, slides II and III: the picture sits just above the heading (as on slide I) rather than at the top, and
+   the heading, description and Explore line up across all three slides */
+@media (max-width:760px){
+  .banner .slide:has(>.gallery),.banner .slide:has(>.ov-eff){gap:clamp(24px,5svh,44px)}
+  .banner .slide>.gallery,.banner .slide>.ov-script.ov-eff{margin-top:auto}
+  .banner .slide:has(>.gallery)>.slide-cap,.banner .slide:has(>.ov-eff)>.slide-cap{margin-top:0}
+  .banner .slide-title{max-width:11.5em}
+  .banner .slide-note{min-height:3em}
+}

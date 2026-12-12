@@ -8,7 +8,7 @@ You normally never run this yourself: GitHub runs it on every commit
     pip install pyyaml
     python3 _build/build.py --in-place   # then open index.html
 """
-import html, os, shutil, sys
+import html, json, os, shutil, sys
 import yaml
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
@@ -164,9 +164,18 @@ def figure(d):
     return f'<figure class="fig{cls}"><div class="fig-mat">{img}<span class="fig-empty" aria-hidden="true"></span></div></figure>'
 
 
+# per-photo framing (zoom and anchor) so heads appear at one size with the eyes at one height; written by
+# _build/portraits/frame.py. A photo without an entry is shown as it is.
+try:
+    FRAMING = json.load(open(os.path.join(ROOT, '_data', 'portrait-framing.json')))
+except (OSError, ValueError):
+    FRAMING = {}
+
 def photo(file, name, cls='portrait'):
     if file:
-        return f'<div class="{cls}"><img src="assets/people/{e(file)}" alt="{e(name)}" loading="lazy" decoding="async"></div>'
+        f = FRAMING.get(file) if cls == 'portrait' else None
+        st = f' style="--s:{f["s"]};--px:{f["px"]}%;--py:{f["py"]}%"' if f else ''
+        return f'<div class="{cls}"><img src="assets/people/{e(file)}" alt="{e(name)}" loading="lazy" decoding="async"{st}></div>'
     ini = ''.join(w[0] for w in name.replace(',', '').split()[:2])
     return f'<div class="{cls} ph"><span>{e(ini)}</span></div>'
 

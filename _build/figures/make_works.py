@@ -434,7 +434,7 @@ def distillation():
 
 def tta():
     """Test-time adaptation (FedTTA, SPIE DCS 2026): fog, snow and frost, made with the ImageNet-C corruption code
-    (imagecorruptions, severity 3 for display) on an outdoor photograph from scikit-image; below, accuracy on CIFAR-10-C
+    (imagecorruptions; fog and snow at severity 3, frost at 1, for display) on an outdoor photograph from scikit-image; below, accuracy on CIFAR-10-C
     fog (severity 5) after 50 communication rounds with 3 clients: FedAvg, and FedTTA before and after its label-free
     adaptation (metrics from github.com/vsi-lab/federated-tta)."""
     fig, ax = tile()

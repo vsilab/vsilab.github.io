@@ -1148,3 +1148,9 @@ a{transition:color var(--t-ui) var(--ease),text-decoration-color var(--t-ui) var
 .masthead .nav a{color:var(--muted)}
 .masthead .nav a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--ink)}
 @media (hover:hover){.masthead .nav a:hover{color:var(--ink)}}
+/* the lab name, mark and seal a step larger in the black band (light serif capitals read thinner on black) */
+@media (min-width:901px){.brand-name{font-size:17px;letter-spacing:.26em}.mark{width:42px;height:47px}.seal{width:30px;height:30px}.seal-rule{height:26px}.brand{gap:18px}}
+@media (min-width:761px) and (max-width:900px){.brand-name{font-size:14px;letter-spacing:.24em}.mark{width:38px;height:42px}.seal{width:28px;height:28px}}
+@media (max-width:760px){.brand-name{font-size:13px}.mark{width:33px;height:37px}.seal{width:27px;height:27px}}
+@media (max-width:359px){.brand-name{font-size:12px}.mark{width:30px;height:34px}.seal{width:25px;height:25px}}
+@media (max-width:340px){.brand-name{letter-spacing:.1em}}

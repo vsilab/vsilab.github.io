@@ -162,6 +162,6 @@ collaborations:
   - institution: Jeju National University Hospital, Korea
     units:
       - Department of Ophthalmology
-  # a consortium: a note (one sentence) in place of units
+  # a consortium: its paper (exact title in publications.yml) in place of units
   - institution: Global RETFound Consortium
-    note: We contribute to an international collaboration on retinal foundation models pretrained on real and synthetic fundus images, alongside researchers from UCL, Moorfields Eye Hospital, NUS, and other participating institutions.
+    paper: 'Global RETFound: A Protocol for the World’s First Global Medical Foundation Model'

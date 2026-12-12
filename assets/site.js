@@ -109,16 +109,9 @@ window.vsiFigError=function(img){if(!img.dataset.retried){img.dataset.retried='1
     if(Math.abs(dx)>40&&Math.abs(dx)>1.5*Math.abs(dy))go(i+(dx<0?1:-1));},{passive:true});
   b.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1);});
   document.addEventListener('visibilitychange',function(){if(document.hidden)clearTimeout(t);else schedule();});
-  // overlays: a typed question and answer; image patches pruned to those that carry the subject
+  // overlays: the question and answer shown whole; image patches pruned to those that carry the subject
   var otimers=[];
   function later(ms,fn){otimers.push(setTimeout(fn,ms));}
-  // the full sentence is laid out from the start (unseen) so the panel keeps its final size while the text appears
-  // the query and the response appear with a short fade, not letter by letter
-  function reveal(el,at){
-    el.classList.remove('in');
-    later(at,function(){el.classList.add('in');});
-    return at+700;
-  }
   // distillation: the same logits through a softmax whose temperature rises from 1 to 4
   function distill(sl){
     var bs=[].slice.call(sl.querySelectorAll('.kd-b')); if(!bs.length) return;
@@ -136,11 +129,9 @@ window.vsiFigError=function(img){if(!img.dataset.retried){img.dataset.retried='1
     otimers.forEach(clearTimeout); otimers=[];
     var sl=slides[k], q=sl.querySelector('.ov-q'), a=sl.querySelector('.ov-a');
     var fr=[].slice.call(sl.querySelectorAll('.ov-frames figure'));
-    fr.forEach(function(f){f.classList.toggle('lit',still);});
-    if(q){q.classList.toggle('in',still);a.classList.toggle('in',still);}
-    if(q&&!still){var t2=reveal(q,400)+600;
-      fr.forEach(function(f,j){later(t2+j*750,function(){f.classList.add('lit');});});
-      reveal(a,t2+fr.length*750+300);}
+    // the request, the frames and the answer are shown together, as a still figure (no staged reveal)
+    fr.forEach(function(f){f.classList.add('lit');});
+    if(q){q.classList.add('in');a.classList.add('in');}
     distill(sl); octLayers(sl);
     // token pruning as a ViT-B/16 did it on this image (EViT-style): three steps, and within each step the patches
     // with the least class-token attention fade out first, so the cut happens gradually rather than all at once

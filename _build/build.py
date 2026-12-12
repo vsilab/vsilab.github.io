@@ -304,7 +304,7 @@ def kd_bars():
 
 def page_home():
     """A full-width banner that turns through the three directions (image or muted video loop). Each slide's
-    Explore link opens that direction; the row of named tabs along the bottom moves between them."""
+    A quiet 'View research' link opens that direction; the row of named tabs along the bottom moves between them."""
     slides, tabs = '', ''
     ds = RESEARCH['directions']
     for n, d in enumerate(ds):
@@ -361,7 +361,7 @@ def page_home():
         slides += (f'<div class="slide{" on" if n == 0 else ""}{" right" if bn.get("align") == "right" else ""}" role="group" aria-roledescription="slide" '
                    f'aria-label="{n + 1} of {len(ds)}"{hidden}>{media}{ov}'
                    f'<div class="slide-cap"><span class="slide-num">{num}</span><h2 class="slide-title">{e(d["title"])}</h2>{note}'
-                   f'<a class="slide-more" href="{href("research", d["id"])}"{"" if n == 0 else " tabindex=\"-1\""}>Explore</a></div></div>')
+                   f'<a class="slide-more" href="{href("research", d["id"])}"{"" if n == 0 else " tabindex=\"-1\""}>View research</a></div></div>')
         short = d.get('short') or d['title']
         tabs += (f'<button type="button" class="btab{" on" if n == 0 else ""}" aria-pressed="{"true" if n == 0 else "false"}">'
                  f'<i aria-hidden="true"></i><span class="btab-n">{num}</span><span class="btab-t">{e(short)}</span></button>')
@@ -391,7 +391,8 @@ def page_research():
             d['id'], 'stack numbered'))
     collab = ''.join(f'<div class="co-group"><h3 class="minor">{e(g["institution"])}</h3>'
                      + (('<ul class="co">' + ''.join(f'<li>{e(u)}</li>' for u in g['units']) + '</ul>') if g.get('units') else '')
-                     + (f'<p class="co-note">{e(g["note"])}</p>' if g.get('note') else '') + '</div>'   # a consortium: one sentence, no units
+                     + (f'<p class="co-note">{e(g["note"])}</p>' if g.get('note') else '')
+                     + (f'<p class="co-note">{ext(BY_TITLE[g["paper"]]["url"], e(g["paper"]))}, <i>{venue_year(BY_TITLE[g["paper"]])}</i></p>' if g.get('paper') else '') + '</div>'   # a consortium: its paper, no units
                      for g in RESEARCH.get('collaborations', []))
     if collab:
         out.append(section('Collaborations', f'<div class="co-grid">{collab}</div>', 'collaborations'))

@@ -1224,3 +1224,13 @@ body>main{flex:1 0 auto}
 .wl-text .pub-links{margin-top:6px}
 .page-head>p.page-aside{font-size:var(--fs-5);margin-top:-6px}
 @media (max-width:760px){.wl-pub{margin-top:14px}}
+/* the slide's link to its research: a quiet underlined label, not a boxed button */
+.slide-more{padding:6px 0 5px;border:0;border-bottom:1px solid rgba(255,255,255,.55);background:none;position:relative}
+.slide-more:focus-visible{background:none;color:#fff;border-bottom-color:#fff;outline:1px solid rgba(255,255,255,.8);outline-offset:6px}
+@media (hover:hover){.slide-more:hover{background:none;color:#fff;border-bottom-color:#fff}}
+.slide-more::after{content:"";position:absolute;inset:-12px -10px}
+.slide-more{transition:border-color var(--t-ui) var(--ease)}
+/* the request, frames and answer are a still figure: all shown from the first paint, nothing staged */
+.ov-script .ov-q,.ov-script .ov-a{opacity:1;transition:none}
+.ov-frames figure img{opacity:1;filter:none}
+.ov-frames figure figcaption{color:#fff}

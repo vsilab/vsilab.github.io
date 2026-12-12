@@ -1131,3 +1131,8 @@ a{transition:color var(--t-ui) var(--ease),text-decoration-color var(--t-ui) var
 @media (max-width:760px){.brand{position:relative}.brand::after{content:"";position:absolute;left:0;right:0;top:-4px;bottom:-4px}}
 /* publication authors: a name never breaks across lines */
 .nw{white-space:nowrap}
+/* portraits: colour comes in slowly and evenly (0.6s, gentle at both ends), so a face does not seem to flush red
+   against the black-and-white grid; back to black and white a little quicker. The colours are the files' own. */
+.portrait img{transition:filter .35s cubic-bezier(.45,0,.25,1)}
+@media (hover:hover){.portrait:hover img,.person:hover .portrait img{transition:filter .6s cubic-bezier(.45,0,.25,1)}}
+@media (prefers-reduced-motion:reduce){.portrait img,.portrait:hover img,.person:hover .portrait img{transition:none}}

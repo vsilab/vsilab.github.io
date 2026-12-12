@@ -187,7 +187,7 @@ window.vsiFigError=function(img){if(!img.dataset.retried){img.dataset.retried='1
     if(im.complete||(im.closest('.banner')&&!im.closest('.slide.on'))) return;   // other slides' pictures are fetched ahead
     if(im.closest('.works')&&im.getAttribute('fetchpriority')==='high') return;   // the first Research picture comes with the page: no fade
     im.style.opacity='0'; im.style.transition='opacity .4s cubic-bezier(.22,1,.36,1)';
-    var on=function(){im.style.opacity='';};
+    var on=function(){im.style.opacity=''; setTimeout(function(){im.style.transition='';},450);};   // then the stylesheet's own transitions (e.g. a portrait's colour) apply again
     im.addEventListener('load',on,{once:true}); im.addEventListener('error',on,{once:true});
   });
 })();

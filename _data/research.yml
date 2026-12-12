@@ -63,7 +63,7 @@ directions:
       - Graph learning on brain connectivity
       - 3D mapping for indoor robots
     figure: overview-medical.svg
-    short: Visual Representation and 3D
+    short: Visual Representation
     banner:
       note: Retinal images, ultrasound, and 3D maps from a moving robot
       gallery:

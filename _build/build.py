@@ -359,7 +359,7 @@ def page_home():
               f'<p><a href="mailto:{e(SITE["email"])}">{e(SITE["email"])}</a></p></section>')
 
 def page_research():
-    out = [page_head('Research', 'Our research investigates how vision systems can make reliable decisions with limited visual evidence and computational resources. We pursue this question across medicine and the physical world.')]
+    out = [page_head('Research', 'Our research investigates how vision systems can make reliable decisions with limited information and computing resources. We pursue this question across medicine and the physical world.')]
     for n, d in enumerate(RESEARCH['directions']):
         topics = ''.join(f'<li>{e(t)}</li>' for t in d['topics'])
         papers = ''
@@ -484,7 +484,7 @@ def build_site(in_place=False):
     open(os.path.join(OUT, '.nojekyll'), 'w').close()
     desc = SITE.get('description') or SITE['intro'].strip().split('. ')[0] + '.'
     for key, name, fn in PAGES:
-        title = f'{SITE["lab_name"]}, University of Arizona' if key == 'index' else f'{name}, {SITE["lab_name"]}'
+        title = f'{SITE["lab_name"]}, University of Arizona' if key == 'index' else f'{name} \u2014 {SITE["lab_name"]}'   # page, then site
         pdesc = (SITE.get('page_descriptions') or {}).get(key, desc)
         url = f'https://vsilab.github.io/{"" if key == "index" else key + ".html"}'
         doc = f'''<!doctype html>
@@ -511,7 +511,8 @@ def build_site(in_place=False):
         '<main id="main" class="wrap"><section class="nf"><p class="nf-k">404</p><h1>This page does not exist.</h1>'
         f'<p>It may have moved. The <a href="{href("index")}">home page</a> and <a href="{href("research")}">research</a> are good places to start.</p></section></main>'
         + home_doc.split('</main>', 1)[1])
-    nf = nf.replace(f'<title>{e(SITE["lab_name"])}, University of Arizona</title>', f'<title>Page not found, {e(SITE["lab_name"])}</title><meta name="robots" content="noindex">')
+    nf = nf.replace(f'<title>{e(SITE["lab_name"])}, University of Arizona</title>', f'<title>Page not found \u2014 {e(SITE["lab_name"])}</title><meta name="robots" content="noindex">')
+    nf = nf.replace(f'og:title" content="{e(SITE["lab_name"])}, University of Arizona"', f'og:title" content="Page not found \u2014 {e(SITE["lab_name"])}"')
     nf = nf.replace('data-page="index"', 'data-page="404"').replace(' aria-current="page"', '')
     nf = nf.replace('<link rel="canonical" href="https://vsilab.github.io/">', '')   # a missing page names no address of its own
     nf = _re.sub(r'(href|src)="(?!https?:|mailto:|#|/)', r'\1="/', nf)

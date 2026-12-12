@@ -1154,3 +1154,14 @@ a{transition:color var(--t-ui) var(--ease),text-decoration-color var(--t-ui) var
 @media (max-width:760px){.brand-name{font-size:13px}.mark{width:33px;height:37px}.seal{width:27px;height:27px}}
 @media (max-width:359px){.brand-name{font-size:12px}.mark{width:30px;height:34px}.seal{width:25px;height:25px}}
 @media (max-width:340px){.brand-name{letter-spacing:.1em}}
+/* Collaborations, as the Team service list: the institution is the name (body serif, ink), its departments and a
+   consortium's sentence are the detail beneath (smaller, muted) */
+.co-group{gap:6px}
+.co-group>h3.minor{font-family:var(--face);font-size:inherit;font-weight:400;letter-spacing:0;text-transform:none;color:var(--ink);line-height:1.35;margin:0}
+.co{gap:4px}
+.co li,.co-note{font-size:var(--fs-5);color:var(--muted);line-height:1.45}
+/* the footer sits at the foot of the screen on short pages (Resources on a tall monitor) */
+body{min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
+body>main{flex:1 0 auto}
+/* section headings in the left column break into even lines */
+.sec-title{text-wrap:balance}

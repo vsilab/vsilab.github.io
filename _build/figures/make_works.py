@@ -179,6 +179,8 @@ def bscan(ax):
 
 # ───────────── II. Visual representation and 3D understanding ─────────────
 def retinal_grading():
+    """Diabetic retinopathy grading: the five ICDR grades; the photograph (CC0, Haggstrom) is of a normal eye, so its
+    grade, None, is marked."""
     fig, ax = tile()
     d = 64; fy = 23
     show(ax, mf.real_fundus(800), CX - d / 2, fy, d, d)
@@ -187,7 +189,9 @@ def retinal_grading():
     x0, x1, y = 8, 112, 14.5; sw = (x1 - x0) / 5
     for k, (c, nm) in enumerate(zip(shades, names)):
         ax.add_patch(Rectangle((x0 + k * sw + .3, y), sw - .6, 3.4, fc=c, ec='none'))
-        text(ax, x0 + (k + .5) * sw, y - 1.4, nm)
+        text(ax, x0 + (k + .5) * sw, y - 1.4, nm, color=INK if k == 0 else None)
+    # this photograph is of a normal eye: its grade is None, marked on the scale
+    ax.plot([x0 + .5 * sw], [y + 5.4], marker='v', ms=6.5, mfc=INK, mec='none')
     save(fig, 'retinal-grading')
 
 
@@ -277,36 +281,33 @@ def brain():
 
 
 def endoscope():
-    """Endoscope motion (RVO-MIS, MIDL 2026): a frame of SCARED sequence 1 (Fig. 3 of the paper) and the camera's path
-    through space over its 197 frames, ground truth and RVO-MIS, origin-aligned (positions read from Fig. 6), seen
-    in an oblique view with small markers every 40 frames."""
+    """Endoscope motion (RVO-MIS, MIDL 2026): a frame of SCARED sequence 1 (Fig. 3 of the paper) and the camera
+    trajectory over its 197 frames seen from above (x-z plane, equal scale, mm), ground truth and RVO-MIS,
+    origin-aligned (positions read from Fig. 6 and lightly smoothed)."""
     fig, ax = tile()
     D = json.load(open(os.path.join(SRC, 'rvomis-seq1.json')))
-    fw = 52.0; fh = fw * 0.8; fx0 = 2.0; fy0 = CY - fh / 2 + 7
+    fw = 50.0; fh = fw * 0.8; fx0 = 2.0; fy0 = CY - fh / 2 + 6
     show(ax, rgb(os.path.join(SRC, 'scared-seq1.jpg')), fx0, fy0, fw, fh)
     text(ax, fx0 + fw / 2, fy0 - 2.0, 'laparoscopic video (SCARED)')
-    az, el = np.deg2rad(70), np.deg2rad(25)
-    def proj(m):
-        x, y, z = (np.array(D[m][k]) for k in 'xyz')
-        u = z * np.cos(az) + x * np.sin(az)
-        d = -z * np.sin(az) + x * np.cos(az)
-        v = y * np.cos(el) + d * np.sin(el)
-        return u, v
-    U = {m: proj(m) for m in ('gt', 'rvo')}
-    allu = np.concatenate([U[m][0] for m in U]); allv = np.concatenate([U[m][1] for m in U])
-    px0, px1 = 62.0, 117.0; sc = (px1 - px0) / (allu.max() - allu.min())
-    ph = (allv.max() - allv.min()) * sc; py0 = fy0 + (fh - ph) / 2
-    X = lambda u: px0 + (u - allu.min()) * sc; Y = lambda v: py0 + (v - allv.min()) * sc
     ink2 = NAVY if SUFFIX == '' else INK
-    ax.plot(X(U['gt'][0]), Y(U['gt'][1]), color=ink2, lw=1.2, ls=(0, (3.2, 2.2)), zorder=3)
-    ax.plot(X(U['rvo'][0]), Y(U['rvo'][1]), color=GREEN, lw=1.9, zorder=4, solid_joinstyle='round', solid_capstyle='round')
-    for i in range(0, len(U['rvo'][0]), 40):
-        ax.plot([X(U['rvo'][0][i])], [Y(U['rvo'][1][i])], 'o', ms=3.4, mfc=GROUND, mec=GREEN, mew=1.1, zorder=5)
-    ax.plot([X(U['rvo'][0][-1])], [Y(U['rvo'][1][-1])], 'o', ms=3.8, mfc=GREEN, mec=GREEN, zorder=5)
-    text(ax, X(U['rvo'][0][0]) + 2.0, Y(U['rvo'][1][0]) + .4, 'start', ha='left', va='bottom')
-    text(ax, X(U['gt'][0][-1]) - 2.2, Y(U['gt'][1][-1]), 'end', ha='right', va='center')
-    text(ax, (px0 + px1) / 2, fy0 - 2.0, 'camera path, 197 frames')
-    ky = fy0 - 10.5; kx = px0 + 3.0
+    Z = {m: np.array(D[m]['z']) for m in ('gt', 'rvo')}; Xm = {m: np.array(D[m]['x']) for m in ('gt', 'rvo')}
+    zmin = min(v.min() for v in Z.values()); zmax = max(v.max() for v in Z.values())
+    xmin = min(v.min() for v in Xm.values()); xmax = max(v.max() for v in Xm.values())
+    px0, px1 = 64.0, 116.0; sc = (px1 - px0) / (zmax - zmin)
+    ph = (xmax - xmin) * sc; py0 = fy0 + (fh - ph) / 2 + 3
+    U = lambda z: px0 + (z - zmin) * sc; V = lambda x: py0 + (x - xmin) * sc
+    ax.plot(U(Z['gt']), V(Xm['gt']), color=ink2, lw=1.2, ls=(0, (3.2, 2.2)), zorder=3)
+    ax.plot(U(Z['rvo']), V(Xm['rvo']), color=GREEN, lw=1.9, zorder=4, solid_joinstyle='round', solid_capstyle='round')
+    ax.plot([U(0)], [V(0)], 'o', ms=4.2, mfc=GROUND, mec=ink2, mew=1.1, zorder=5)
+    text(ax, U(0), V(0) + 2.4, 'start', va='bottom')
+    # axes named, and a 5 mm scale bar
+    yb = py0 - 5.0
+    ax.plot([px1 - 5 * sc, px1], [yb, yb], color=INK, lw=1.1)
+    for xx in (px1 - 5 * sc, px1): ax.plot([xx, xx], [yb - .8, yb + .8], color=INK, lw=1.1)
+    text(ax, px1 - 2.5 * sc, yb - 1.6, '5 mm')
+    text(ax, px0, yb, 'z, forward \u2192', ha='left', va='center')
+    text(ax, (px0 + px1) / 2, fy0 - 2.0, 'camera trajectory, top view')
+    ky = fy0 - 10.5; kx = px0
     for k, (nm, col, ls, lw) in enumerate((('ground truth', ink2, (0, (3.2, 2.2)), 1.2), ('RVO-MIS', GREEN, '-', 1.9))):
         x_ = kx + k * 31.0
         ax.plot([x_, x_ + 6.0], [ky, ky], color=col, ls=ls, lw=lw)
@@ -432,37 +433,22 @@ def distillation():
 
 
 def tta():
-    """Test-time adaptation (FedTTA, SPIE DCS 2026): clients see fog, rain and snow (illustrated on one photograph);
+    """Test-time adaptation (FedTTA, SPIE DCS 2026): the corruptions the clients face -- fog, snow and frost, made with the
+    ImageNet-C corruption code (imagecorruptions, severity 5) on a scikit-image photograph of a cat, a CIFAR-10 class;
     below, the share of CIFAR-10-C fog images classified wrongly after 50 communication rounds (3 clients), before and
     after FedTTA's label-free adaptation, as 100 squares (metrics from github.com/vsi-lab/federated-tta)."""
     fig, ax = tile()
-    from skimage import data as skdata, transform as sktf
-    scene = mf.mute(sktf.resize(skdata.rocket().astype(float)[40:427, 0:640] / 255, (312, 408), anti_aliasing=True))
-    rng = np.random.default_rng(3)
-    def fog(im): return im * .45 + .55 * np.array([.84, .85, .87])
-    def rain(im):
-        im = im * .62 + .38 * np.array([.55, .58, .62]); out = im.copy(); h, w = im.shape[:2]
-        for _ in range(520):
-            y, x = rng.integers(0, h - 16), rng.integers(0, w - 7)
-            for t in range(15): out[y + t, min(w - 1, x + t // 3)] = out[y + t, min(w - 1, x + t // 3)] * .4 + .6
-        return out
-    def snow(im):
-        im = im * .7 + .3 * np.array([.78, .8, .84]); out = im.copy(); h, w = im.shape[:2]
-        for _ in range(900):
-            y, x = rng.integers(2, h - 3), rng.integers(2, w - 3); r_ = rng.integers(1, 3)
-            out[y - r_:y + r_, x - r_:x + r_] = out[y - r_:y + r_, x - r_:x + r_] * .25 + .75
-        return out
-    fw, g = 31.0, 2.6; fh = fw * 312 / 408; x0 = (120 - 3 * fw - 2 * g) / 2; ytop = 88.0
-    for k, (nm, im) in enumerate((('fog', fog(scene)), ('rain', rain(scene)), ('snow', snow(scene)))):
+    fw, g = 33.0, 2.4; fh = fw * 300 / 451; x0 = (120 - 3 * fw - 2 * g) / 2; ytop = 87.5
+    for k, nm in enumerate(('fog', 'snow', 'frost')):
         xx = x0 + k * (fw + g)
-        show(ax, np.clip(im, 0, 1), xx, ytop - fh, fw, fh)
+        show(ax, rgb(os.path.join(SRC, f'tta-{nm}.jpg')), xx, ytop - fh, fw, fh)
         text(ax, xx + fw / 2, ytop - fh - 1.6, nm)
     # errors per 100 foggy test images, FedTTA after 50 rounds, before and after label-free adaptation (real)
     D = json.load(open(os.path.join(SRC, 'fedtta-fog.json')))
     errs = [100 - D['fedtta_before'][-1], 100 - D['fedtta_after'][-1]]
     cell, gp = 2.5, .4; gw = 10 * cell + 9 * gp; gy1 = 45.5
     cxs = [60 - 10.0 - gw, 60 + 10.0]
-    text(ax, 60, gy1 + 4.2, 'wrong answers in 100 foggy images', ha='center', va='bottom')
+    text(ax, 60, gy1 + 4.2, 'wrong answers in 100 fog images (CIFAR-10-C)', ha='center', va='bottom')
     for (cx, err, nm) in zip(cxs, errs, ('before adapting', 'after adapting')):
         k_err = int(round(err))
         for i in range(100):

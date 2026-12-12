@@ -50,11 +50,11 @@ directions:
     title: Visual Representation and 3D Understanding
     summary: Medical images, surgical video, human motion, brain connectivity, and 3D maps of indoor scenes.
     works:
-      - {image: retinal-grading.webp, label: Retinal grading, note: 'Diabetic retinopathy graded on five levels'}
+      - {image: retinal-grading.webp, label: Retinal grading, note: 'Five grades of diabetic retinopathy; this eye has none'}
       - {image: retinal-layers.webp, label: Retinal layers, note: 'OCT B-scan with annotated layer boundaries (NR206)'}
       - {image: indoor-slam.webp, label: Indoor SLAM, note: 'A room mapped online as 3D Gaussians by a robot'}
       - {image: brain-connectivity.webp, label: Brain connectivity, note: 'Region graph, graph transformer, and subject embedding (ABIDE)'}
-      - {image: endoscope-motion.webp, label: Endoscope motion, note: 'Camera path from RVO-MIS against ground truth (SCARED)'}
+      - {image: endoscope-motion.webp, label: Endoscope motion, note: 'RVO-MIS trajectory against ground truth (SCARED)'}
       - {image: rehab-counting.webp, label: Rehabilitation exercise, note: 'Pose tracking and VLM counting for sit-to-stand'}
     topics:
       - Foundation models for medical and ophthalmic imaging

@@ -111,7 +111,7 @@ directions:
 
   - id: reliable
     title: Reliable and Efficient AI Systems
-    summary: Models that hold up under distribution shift and run on the hardware at hand, through test-time adaptation and distillation.
+    summary: Models that stay reliable under distribution shift and run on limited hardware, through test-time adaptation and distillation.
     works:
       - image: wsi-selection.webp
         label: Patch selection on slides
@@ -142,7 +142,7 @@ directions:
       image: banner-victory.webp
       position: 50% 34%
       credit: Photograph by EJL, September 30, 2026.
-      note: Smaller, steadier models for the hardware at hand
+      note: Models that stay reliable under distribution shift and run on limited hardware
       tokens:
         image: tokens-victory.webp
         # 12 x 16 patches, row by row, from a ViT-B/16 (ImageNet) run on this image with EViT-style pruning:

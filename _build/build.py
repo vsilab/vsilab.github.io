@@ -145,7 +145,8 @@ def works(d):
                f'alt="{e(alt)}"{load} decoding="async">')
         if os.path.exists(os.path.join(ROOT, 'assets', dark)):
             img = f'<picture><source media="(prefers-color-scheme: dark)" srcset="{srcset(dark)}" sizes="{sizes}">{img}</picture>'
-        note = f'<p class="wl-note"><span class="wl-k">Figure</span>{keep(x["note"])}</p>' if x.get('note') else ''
+        note = (f'<p class="wl-note"><span class="wl-k">In collaboration with</span>{keep(x["with"])}</p>' if x.get('with') else '') \
+             + (f'<p class="wl-note"><span class="wl-k">Figure</span>{keep(x["note"])}</p>' if x.get('note') else '')
         rows += (f'<li><div class="wl-pic">{img}</div><div class="wl-text"><h3 class="wl-title">{e(x["label"])}</h3>'
                  f'<p class="wl-about">{keep(x.get("about", ""))}</p>{note}</div></li>')
     return f'<ol class="wl">{rows}</ol>'

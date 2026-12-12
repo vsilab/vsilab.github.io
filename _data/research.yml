@@ -129,8 +129,9 @@ directions:
         note: 'A single-head student learns from a multi-head teacher; the attention maps are schematic'
       - image: test-time-adaptation.webp
         label: Test-time adaptation
-        about: Cameras in the field meet fog, snow, and frost unseen in training. FedTTA adapts a model across distributed clients at test time, without labels, while each client keeps its own images.
-        note: 'Fog, snow, and frost applied to a sample photograph (ImageNet-C corruptions). Accuracy on CIFAR-10-C fog (severity 5), 3 clients, after 50 communication rounds: FedAvg 84.4%; FedTTA 83.4% before and 89.6% after label-free adaptation'
+        about: We study how models trained across clients adapt to fog without labels. The public CIFAR-10-C implementation adapts a global model on a shared stream of test images.
+        links: [[Code, 'https://github.com/vsi-lab/federated-tta'], [Experiment notes, 'resources.html#protocols']]
+        note: 'The image illustrates fog, snow and frost. Archived CIFAR-10-C fog logs at round 50 record 83.4% accuracy before adaptation and 89.6% after. The logs do not identify a single severity level.'
     topics:
       - Robustness to distribution shift; test-time adaptation
       - Knowledge distillation and compact models

@@ -285,7 +285,7 @@ def oct_seg(image):
 
 def dvt_clip(images):
     """Compression ultrasound as video: the stack of training clips from Fig. 2b of the lab's DVT video-classification
-    manuscript (each card one clip sampled uniformly from the same video), and beside it the clip embeddings a frozen
+    study (each card one clip sampled uniformly from the same video), and beside it the clip embeddings a frozen
     VideoMAE encoder and a token mean give, one vector (column) per clip, drawn as a 5 x 7 block. A schematic:
     close from clip to clip, as embeddings of one examination are. Shown still; the OCT beside it carries the motion."""
     import random

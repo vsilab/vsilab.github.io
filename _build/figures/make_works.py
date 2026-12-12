@@ -149,7 +149,8 @@ def ranked(ax, x0):
     text(ax, (x0 + xc) / 2, y + 17, 'Accept', color=GREEN, va='bottom')
     text(ax, (xc + x1) / 2, y + 17, 'Review', color=INK, va='bottom')
     ax.plot([xc, xc], [y - 7, y + 12], color=INK, lw=1.0, zorder=2)
-    text(ax, (x0 + x1) / 2, y - 11, 'ranked by confidence \u00b7 \u00d7 error')
+    text(ax, (x0 + x1) / 2, y - 11, 'ranked by selection score')
+    text(ax, (x0 + x1) / 2, y - 16.5, '\u00d7 error')
 
 
 def operating(ax, x0):
@@ -247,7 +248,7 @@ def brain():
     """Brain connectivity: brain regions as a graph on an axial slice (left); a graph transformer, in which each region
     is updated from its neighbours in the graph and attends to every other region (right, top; schematic); and the
     subject embedding it learns on ABIDE, control and autism (right, bottom; t-SNE positions read from Fig. 3 of the
-    lab's structure-guided transformer manuscript)."""
+    lab's structure-guided transformer study)."""
     fig, ax = tile()
     mni = plt.imread(os.path.join(SRC, 'mni152-axial.png')); g_ = mni if mni.ndim == 2 else mni[..., 0]
     info = json.load(open(os.path.join(SRC, 'mni152-rois.json'))); H_, W_ = info['shape']
@@ -286,7 +287,7 @@ def brain():
         else:
             ax.plot([x], [y], 'o', ms=8.0, mfc=g0 + att[k_] * (g1 - g0), mec=GREEN, mew=.9, zorder=5)
     text(ax, (gx0 + gx1) / 2, gy0 - 3.4, 'graph-transformer attention')
-    # the subject embedding it learns: t-SNE positions from the manuscript, drawn at equal aspect
+    # the subject embedding it learns: t-SNE positions from the study, drawn at equal aspect
     T = json.load(open(os.path.join(SRC, 'sgt-tsne.json')))
     allp = np.array(T['control'] + T['autism']); lo, hi = allp.min(0), allp.max(0)
     sh_ = 29.5; sc = sh_ / (hi[1] - lo[1]); sw = (hi[0] - lo[0]) * sc     # top kept clear of the attention caption
@@ -338,7 +339,7 @@ def endoscope():
 
 
 def rehab():
-    """Rehabilitation exercise (lab manuscript, C-MHAD sit-to-stand): illustrative frames of one repetition (Fig. 1;
+    """Rehabilitation exercise (lab study, C-MHAD sit-to-stand): illustrative frames of one repetition (Fig. 1;
     faces blurred by the authors, softened here) with the pose estimated on each frame (YOLOv8-pose keypoints, drawn
     here), and what the VLM path does: a temporal head on frozen Qwen3-VL features marks each completed stand; it counts
     75% of 120-s recordings exactly (leave-one-subject-out, 60 recordings)."""

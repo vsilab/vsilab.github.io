@@ -8,6 +8,7 @@
 #          position (which part of the image stays in view, as 'x% y%'). Add video: file.mp4 (in
 #          assets/home/) to play a muted loop instead of the image; the image is then its poster frame.
 #          note: one line under the title. script: a request and answer typed over the image, with frames.
+#          credit: a line for the photograph (who took it, when), at the slide's foot.
 #          gallery: images set side by side on a dark ground instead of one photograph.
 #          tokens: an image and its patch ranks (token pruning in stages), with knowledge distillation (softmax temperature) below
 #
@@ -51,7 +52,8 @@ directions:
     banner:
       image: banner-thinker.webp
       position: 50% 36%
-      note: The robot uncovers the hidden object, looks again, and grasps it
+      credit: Photograph by EJL, September 30, 2026.
+      note: Models that combine images, language, and other signals, and decide when the evidence is enough to act
       script:
         query: Pick up the target inside the covered container.
         answer: The target is hidden. Remove the cover, look again, then grasp.
@@ -139,6 +141,7 @@ directions:
     banner:
       image: banner-victory.webp
       position: 50% 34%
+      credit: Photograph by EJL, September 30, 2026.
       note: Smaller, steadier models for the hardware at hand
       tokens:
         image: tokens-victory.webp

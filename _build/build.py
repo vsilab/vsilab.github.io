@@ -302,6 +302,13 @@ def kd_bars():
     """Class bars for one image; JS sets their heights from the logits at the current temperature."""
     return ''.join(f'<span class="kd-b" data-z="{z}"><b class="kd-sb"></b><em>{e(c)}</em></span>' for c, z in KD_CLASSES)
 
+def credit(c):
+    """A photograph's credit line (who took it, when); any text before 'Photograph' is hidden on phones."""
+    if not c: return ''
+    k = c.find('Photograph')
+    what, who = (c[:k], c[k:]) if k > 0 else ('', c)
+    return f'<p class="slide-credit">' + (f'<span class="cr-what">{e(what)}</span>' if what else '') + f'{e(who)}</p>'
+
 def page_home():
     """A full-width banner that turns through the three directions (image or muted video loop). Each slide's
     A quiet 'View research' link opens that direction; the row of named tabs along the bottom moves between them."""
@@ -361,7 +368,8 @@ def page_home():
         slides += (f'<div class="slide{" on" if n == 0 else ""}{" right" if bn.get("align") == "right" else ""}" role="group" aria-roledescription="slide" '
                    f'aria-label="{n + 1} of {len(ds)}"{hidden}>{media}{ov}'
                    f'<div class="slide-cap"><span class="slide-num">{num}</span><h2 class="slide-title">{e(d["title"])}</h2>{note}'
-                   f'<a class="slide-more" href="{href("research", d["id"])}"{"" if n == 0 else " tabindex=\"-1\""}>View research</a></div></div>')
+                   f'<a class="slide-more" href="{href("research", d["id"])}"{"" if n == 0 else " tabindex=\"-1\""}>View research</a></div>'
+                   + credit(bn.get('credit')) + '</div>')
         short = d.get('short') or d['title']
         tabs += (f'<button type="button" class="btab{" on" if n == 0 else ""}" aria-pressed="{"true" if n == 0 else "false"}">'
                  f'<i aria-hidden="true"></i><span class="btab-n">{num}</span><span class="btab-t">{e(short)}</span></button>')

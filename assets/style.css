@@ -1234,3 +1234,10 @@ body>main{flex:1 0 auto}
 .ov-script .ov-q,.ov-script .ov-a{opacity:1;transition:none}
 .ov-frames figure img{opacity:1;filter:none}
 .ov-frames figure figcaption{color:#fff}
+/* a museum-label credit for the slide's photograph, small at its foot, below the direction tabs */
+.slide-credit{position:absolute;z-index:1;right:max(32px,calc(50vw - 568px));bottom:12px;margin:0;max-width:min(560px,70%);text-align:right;
+  font:italic 400 12.5px/1.35 var(--face);letter-spacing:.01em;color:rgba(255,255,255,.66);pointer-events:none;
+  text-shadow:0 0 2px rgba(8,9,11,.55),0 0 10px rgba(8,9,11,.5)}
+@media (max-width:760px){.slide-credit{right:18px;left:18px;max-width:none;bottom:8px;font-size:11px}}
+@media (max-width:760px){.slide-credit{bottom:6px;font-size:10.5px}.slide-credit .cr-what{display:none}}
+.slide-note{text-wrap:balance}

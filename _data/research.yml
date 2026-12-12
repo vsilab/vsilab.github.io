@@ -37,7 +37,7 @@ directions:
       - image: deferral-ultrasound.webp
         label: Deferral in DVT ultrasound
         about: We classify compression ultrasound videos for deep vein thrombosis and defer low-scoring predictions for clinical review. Our clinical partner is the Department of Emergency Medicine at the University of Arizona College of Medicine – Tucson.
-        note: 'Frames from the four categories of 823 expert-labeled videos: visible clot (136), suboptimal compression (84), good compression (502), and incompressible without visible clot (101); right, selective prediction as a schematic'
+        note: 'Frames from the four categories of 823 expert-labeled videos: visible clot (136), suboptimal compression (84), good compression (502), and incompressible without visible clot (101); right, a schematic of selective prediction'
       - image: deferral-bscan.webp
         label: Deferral in ocular ultrasound
         about: We design a rule that decides which multi-view ocular B-scan examinations a model may pre-label and which go to an expert (800 eye examinations, 369 subjects). We develop it with the Department of Ophthalmology at Jeju National University Hospital, Korea.

@@ -478,8 +478,8 @@ def page_resources():
     ]
     github = SITE['github'].rstrip('/')
     software = ''.join(
-        f'<div><p>{ext(github + "/" + repo, title)} — {e(description)}</p>'
-        f'<p class="item-code">{e(detail)}</p></div>'
+        f'<div><p>{ext(github + "/" + repo, title)} — {keep(description)}</p>'
+        f'<p class="item-code">{keep(detail)}</p></div>'
         for title, repo, description, detail in projects
     )
     return (page_head('Resources', 'Research software and lab documentation.')

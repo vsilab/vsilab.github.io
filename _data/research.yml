@@ -131,7 +131,7 @@ directions:
         label: Test-time adaptation
         about: We study how models trained across clients adapt to fog without labels. The public CIFAR-10-C implementation adapts a global model on a shared stream of test images.
         links: [[Code, 'https://github.com/vsi-lab/federated-tta']]
-        note: 'The image illustrates fog, snow and frost. Archived CIFAR-10-C fog logs at round 50 record 83.4% accuracy before adaptation and 89.6% after. The logs do not identify a single severity level.'
+        note: 'Fog, snow, and frost on a sample photograph; below, accuracy on CIFAR-10-C fog for FedAvg and for FedTTA before and after label-free adaptation, from the archived round-50 logs'
     topics:
       - Robustness to distribution shift; test-time adaptation
       - Knowledge distillation and compact models

@@ -259,13 +259,13 @@ def oct_seg(image):
 def dvt_clip(images):
     """Compression ultrasound as video: three consecutive frames of one clip, stacked (Fig. 2b of the lab's DVT
     video-classification manuscript), and beside them the clip embeddings a frozen video encoder turns it into,
-    one vector per clip, eight per video as the temporal fusion takes them. The vector values are a schematic:
+    one vector per clip, drawn as a 5 x 7 block (five values, seven clips). The vector values are a schematic:
     close from clip to clip, as embeddings of one examination are. Shown still; the OCT beside it carries the motion."""
     import random
     r = random.Random(7)
-    base = [r.uniform(.2, .85) for _ in range(6)]
+    base = [r.uniform(.2, .85) for _ in range(5)]                     # 5 values per vector, 7 clips: a 5 x 7 block
     cols = ''.join('<b>' + ''.join(f'<i style="--v:{max(.12, min(.95, v + r.uniform(-.2, .2))):.2f}"></i>' for v in base) + '</b>'
-                   for _ in range(8))
+                   for _ in range(7))
     frames = ''.join(f'<img src="assets/home/{e(x)}?v={ver("home/" + x)}" alt="" decoding="async" loading="lazy">' for x in reversed(images))
     return (f'<div class="dvt-stack">{frames}</div><span class="dvt-arrow" aria-hidden="true"></span>'
             f'<div class="dvt-emb" aria-hidden="true"><div class="dvt-m">{cols}</div></div>')   # the caption names them

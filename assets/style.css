@@ -1113,8 +1113,8 @@ a{transition:color var(--t-ui) var(--ease),text-decoration-color var(--t-ui) var
 .banner .slide .gallery .gal-dvt .dvt-arrow{flex:none;position:relative;width:16px;height:1px;background:rgba(255,255,255,.45)}
 .banner .slide .gallery .gal-dvt .dvt-arrow::after{content:"";position:absolute;right:-1px;top:-3px;border-style:solid;border-width:3.5px 0 3.5px 5px;border-color:transparent transparent transparent rgba(255,255,255,.45)}
 .banner .slide .gallery .gal-dvt .dvt-emb{flex:1;min-width:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:9px}
-.banner .slide .gallery .gal-dvt .dvt-m{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;height:58%}
-.banner .slide .gallery .gal-dvt .dvt-m b{display:grid;grid-template-rows:repeat(6,1fr);gap:3px}
+.banner .slide .gallery .gal-dvt .dvt-m{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;height:58%}
+.banner .slide .gallery .gal-dvt .dvt-m b{display:grid;grid-template-rows:repeat(5,1fr);gap:3px}
 .banner .slide .gallery .gal-dvt .dvt-m i{background:rgba(143,188,168,var(--v))}
 @media (min-width:761px) and (max-width:1180px){.banner .slide .gallery .gal-dvt>.gal-pics{gap:9px}.banner .slide .gallery .gal-dvt .dvt-m,.banner .slide .gallery .gal-dvt .dvt-m b{gap:2px}}
 @media (max-width:760px){
@@ -1123,3 +1123,9 @@ a{transition:color var(--t-ui) var(--ease),text-decoration-color var(--t-ui) var
   .banner .slide .gallery .gal-dvt .dvt-m{height:66%}
   .banner .slide .gallery .gal-dvt .dvt-m,.banner .slide .gallery .gal-dvt .dvt-m b{gap:2px}
 }
+/* the 5 x 7 block keeps square cells at every width (its height follows its width) */
+.banner .slide .gallery .gal-dvt .dvt-m{height:auto;aspect-ratio:7/5;max-height:76%}
+/* phone held sideways (wide but short): the banner 40px taller so slide I's panel ends above the tabs */
+@media (min-width:761px) and (max-height:500px){.banner{height:520px}}
+/* phones: the lab name link reaches the 44px touch height without moving */
+@media (max-width:760px){.brand{position:relative}.brand::after{content:"";position:absolute;left:0;right:0;top:-4px;bottom:-4px}}

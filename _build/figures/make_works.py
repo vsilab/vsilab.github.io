@@ -246,28 +246,32 @@ def brain():
         else: ax.plot([x], [y], 'o', ms=4.6, mfc=net_col[nt], mec=GROUND, mew=.9, zorder=4)
     LY = 12.0                                                         # one baseline for the lower labels
     text(ax, c1, LY, 'brain regions as a graph')
-    # graph transformer: grey edges are the graph; green curves are attention from one region to all the others,
-    # strongest to its graph neighbours (structure-guided)
-    gx0, gx1, gy0, gy1 = 64.0, 114.0, 60.0, 82.0
+    # graph-transformer attention: grey edges are the graph; the shade of each region is the attention it receives from
+    # one region (ringed), strongest within two hops of it in the graph (schematic)
+    gx0, gx1, gy0, gy1 = 66.0, 112.0, 60.0, 82.0
     Q = np.array([[.02, .45], [.2, .95], [.22, .08], [.46, .52], [.66, 1.0], [.7, .05], [.86, .62], [1.0, .2]])
     Q = np.c_[gx0 + Q[:, 0] * (gx1 - gx0), gy0 + Q[:, 1] * (gy1 - gy0)]
     E = [(0, 1), (0, 2), (1, 3), (2, 3), (3, 4), (3, 5), (4, 6), (5, 6), (6, 7), (5, 7)]
     for a_, b_ in E: ax.plot(*zip(Q[a_], Q[b_]), color=MID, lw=1.0, zorder=2)
-    q = 3; att = {0: .35, 1: .95, 2: .75, 4: .85, 5: .6, 6: .4, 7: .2}
-    for k_, w_ in att.items():
-        ax.add_patch(FancyArrowPatch(Q[q], Q[k_], arrowstyle='-', connectionstyle='arc3,rad=.28', lw=.6 + 1.9 * w_,
-                                     color=GREEN, alpha=.35 + .65 * w_, shrinkA=3, shrinkB=3, zorder=3))
+    q = 3; att = {1: .95, 2: .8, 4: .85, 5: .7, 0: .42, 6: .38, 7: .14}
+    g0, g1 = np.array(to_rgb(GROUND)), np.array(to_rgb(GREEN))
     for k_, (x, y) in enumerate(Q):
-        ax.plot([x], [y], 'o', ms=6.2 if k_ == q else 4.8, mfc=NAVY if k_ == q else GROUND, mec=NAVY, mew=1.0, zorder=5)
-    text(ax, (gx0 + gx1) / 2, gy0 - 3.4, 'graph transformer')
-    # the subject embedding it learns (real positions)
+        if k_ == q:
+            ax.plot([x], [y], 'o', ms=7.0, mfc=NAVY, mec=NAVY, zorder=5)
+            ax.plot([x], [y], 'o', ms=12.0, mfc='none', mec=NAVY, mew=.9, zorder=5)
+        else:
+            ax.plot([x], [y], 'o', ms=8.0, mfc=g0 + att[k_] * (g1 - g0), mec=GREEN, mew=.9, zorder=5)
+    text(ax, (gx0 + gx1) / 2, gy0 - 3.4, 'graph-transformer attention')
+    # the subject embedding it learns: t-SNE positions from the manuscript, drawn at equal aspect
     T = json.load(open(os.path.join(SRC, 'sgt-tsne.json')))
-    sw, sh_ = 34.0, 29.0; sx0 = (gx0 + gx1) / 2 - sw / 2; sy0 = LY + 6.0
+    allp = np.array(T['control'] + T['autism']); lo, hi = allp.min(0), allp.max(0)
+    sh_ = 29.0; sc = sh_ / (hi[1] - lo[1]); sw = (hi[0] - lo[0]) * sc
+    sx0 = (gx0 + gx1) / 2 - sw / 2; sy0 = LY + 6.0
     for key, col in (('control', NAVY if SUFFIX == '' else INK), ('autism', GREEN)):
         A = np.array(T[key])
-        ax.plot(sx0 + A[:, 0] * sw, sy0 + A[:, 1] * sh_, 'o', ms=2.3, mfc=col, mec='none', alpha=.9, zorder=3)
-    text(ax, sx0 - 1.0, sy0 + sh_ * .93, 'control', color=NAVY if SUFFIX == '' else INK, ha='right', va='center')
-    text(ax, sx0 + sw + 1.0, sy0 + sh_ * .1, 'autism', color=GREEN, ha='left', va='center')
+        ax.plot(sx0 + (A[:, 0] - lo[0]) * sc, sy0 + (A[:, 1] - lo[1]) * sc, 'o', ms=2.3, mfc=col, mec='none', alpha=.9, zorder=3)
+    text(ax, sx0 - 1.5, sy0 + sh_ * .9, 'control', color=NAVY if SUFFIX == '' else INK, ha='right', va='center')
+    text(ax, sx0 + sw + 1.5, sy0 + sh_ * .08, 'autism', color=GREEN, ha='left', va='center')
     text(ax, (gx0 + gx1) / 2, LY, 'subject embedding (t-SNE)')
     save(fig, 'brain-connectivity')
 
@@ -323,18 +327,33 @@ def rehab():
             ax.plot(*zip(X(kp[i_]), X(kp[j_])), color=AMB, lw=1.3, solid_capstyle='round', zorder=4)
         for i_ in (5, 6, 11, 12, 13, 14, 15, 16):
             ax.plot(*X(kp[i_]), 'o', ms=2.6, mfc=AMB, mec='none', zorder=5)
-    text(ax, x0, ytop - h - 2.0, 'pose estimated on each frame', ha='left')
-    rows = [('Pose', 'knee angle and hip height', .3833), ('VLM', 'Qwen3-VL features, temporal head', .75)]
-    y = 24.0; x1 = 120 - x0
-    text(ax, x0, y + 7.0, 'repetitions counted from', ha='left', va='bottom')
-    text(ax, x1, y + 7.0, 'exact count', ha='right', va='bottom')
-    for k, (nm, how, acc) in enumerate(rows):
-        yy = y - k * 10.5
-        ax.plot([x0, x1], [yy + 5.2, yy + 5.2], color=RULE, lw=.8, zorder=1)
-        text(ax, x0, yy, nm, color=INK, ha='left', va='bottom')
-        text(ax, x0 + 13.5, yy, how, ha='left', va='bottom')
-        text(ax, x1, yy, f'{acc * 100:.0f}%', color=GREEN if nm == 'VLM' else INK, ha='right', va='bottom')
-    ax.plot([x0, x1], [y - 10.5 - 1.6, y - 10.5 - 1.6], color=RULE, lw=.8, zorder=1)
+    # how each path sees one repetition. Pose: hip height from the keypoints above (0 seated, 1 standing; standing when
+    # above 0.9, the manuscript's rule r <= 0.1). VLM: completion probability per 1.5-s unit from the temporal head on
+    # frozen Qwen3-VL features (held-out subject 1, trial 1, 20-28 s; manuscript Fig. 3a)
+    hip = np.array([(np.array(K[k]['xy'])[11, 1] + np.array(K[k]['xy'])[12, 1]) / 2 for k in range(5)])
+    seat, stand = hip[:2].mean(), hip[3:].mean(); hh = np.clip((seat - hip) / (seat - stand), 0, 1)
+    ts = np.array([20.60, 21.40, 22.13, 22.87, 23.60])
+    pw_, gapc = 48.0, 120 - 2 * x0 - 2 * 48.0
+    panels = [(x0, 'Pose', 'hip height', .3833), (x0 + pw_ + gapc, 'VLM', 'completion probability', .75)]
+    ty, py0, py1, by = 46.8, 19.5, 32.0, 14.0
+    for px, nm, what, acc in panels:
+        text(ax, px, ty, nm, color=INK, ha='left')
+        text(ax, px + 10.5, ty, what, ha='left')
+        ax.plot([px, px + pw_], [py0, py0], color=RULE, lw=.9, zorder=1)
+        text(ax, px, by, 'exact count', ha='left')
+        text(ax, px + pw_, by, f'{acc * 100:.0f}%', color=GREEN if nm == 'VLM' else INK, ha='right')
+    px = panels[0][0]; X = lambda t: px + 3 + (pw_ - 6) * (t - ts[0]) / (ts[-1] - ts[0])
+    ax.plot([px, px + pw_], [py0 + .9 * (py1 - py0)] * 2, color=GREY, lw=.8, ls=(0, (2, 2)), zorder=1)
+    text(ax, px, py0 + .9 * (py1 - py0) + .8, 'standing', ha='left', va='bottom')
+    ax.plot([X(t) for t in ts], py0 + hh * (py1 - py0), color=AMB, lw=1.4, zorder=3)
+    ax.plot([X(t) for t in ts], py0 + hh * (py1 - py0), 'o', ms=3.0, mfc=AMB, mec='none', zorder=4)
+    px = panels[1][0]; units = [(21.77, .0), (23.23, 1.0), (24.77, .0)]
+    X = lambda t: px + 3 + (pw_ - 6) * (t - 20.3) / (26.3 - 20.3)
+    ax.plot([px, px + pw_], [py0 + .5 * (py1 - py0)] * 2, color=GREY, lw=.8, ls=(0, (2, 2)), zorder=1)
+    text(ax, px, py0 + .5 * (py1 - py0) + .8, '0.5', ha='left', va='bottom')
+    for t, pr in units:
+        if pr > .01: ax.plot([X(t), X(t)], [py0, py0 + pr * (py1 - py0)], color=GREEN, lw=1.8, solid_capstyle='butt', zorder=3)
+        ax.plot([X(t)], [py0 + pr * (py1 - py0)], 'o', ms=3.0, mfc=GREEN, mec='none', zorder=4)
     save(fig, 'rehab-counting')
 
 

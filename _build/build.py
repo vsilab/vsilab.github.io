@@ -469,34 +469,20 @@ def page_teaching():
 
 def page_resources():
     projects = [
-        ('RVO-MIS', 'RVOMIS', 'Estimate camera motion from monocular surgical video.'),
-        ('BCG-Former', 'BCGFormer', 'Classify hyperspectral images using band-contextual gating.'),
-        ('FedTTA', 'federated-tta', 'Study federated test-time adaptation under changing weather conditions.'),
+        ('RVO-MIS', 'RVOMIS', 'Camera motion estimation from monocular surgical video.'),
+        ('BCG-Former', 'BCGFormer', 'Hyperspectral image classification with band-contextual gating.'),
+        ('FedTTA', 'federated-tta', 'Federated test-time adaptation under changing weather conditions.'),
     ]
     github = SITE['github'].rstrip('/')
+    notes = 'https://github.com/vsilab/vsilab.github.io/blob/main/experiment-notes.md'
     software = ''.join(
-        f'<p>{ext(github + "/" + repo, title)} — {description}</p>'
+        f'<p>{ext(github + "/" + repo, title)} — {description} '
+        f'{ext(notes + "#" + title.lower(), "Notes")}</p>'
         for title, repo, description in projects
-    )
-    cpu = (
-        '<p>Median and 95th-percentile forward times on an AMD EPYC 9V74 CPU with one thread and a batch size of one.</p>'
-        '<p><strong>BCG-Former</strong> · 0.69 ms median, 0.95 ms p95. A 5 × 5 patch with 103 bands and nine output classes.</p>'
-        '<p><strong>FedTTA backbone</strong> · 17.44 ms median, 19.90 ms p95. ResNet-18 on a 32 × 32 RGB image, excluding adaptation and communication.</p>'
-        '<p>Each model ran 50 warm-up passes and 500 timed passes with random weights and synthetic inputs in PyTorch 2.15. These measurements exclude data loading and preprocessing.</p>'
-        '<p><a href="assets/benchmarks/measure.py" download>Measurement script</a> · '
-        '<a href="assets/benchmarks/cpu.jsonl" download>Raw timings and versions</a></p>'
-    )
-    protocols = (
-        f'<p><strong>RVO-MIS</strong> · The {ext(github + "/RVOMIS#reproducibility-and-platform-notes", "platform comparison")} describes how feature matching can vary between Windows and Linux. The Python and MATLAB backends were compared with matched feature correspondences.</p>'
-        f'<p><strong>BCG-Former</strong> · The {ext("https://arxiv.org/pdf/2607.15639#page=3", "preprint")} reports three transformer blocks, 50 epochs and 0.1 label smoothing on an NVIDIA RTX A6000. The {ext(github + "/BCGFormer/tree/b2c6fa6263607e28dbbd64181b9d724594854322", "profiled code")} uses two blocks and no smoothing. Its example benchmark runs for 100 epochs.</p>'
-        f'<p><strong>FedTTA</strong> · The archived {ext(github + "/federated-tta/blob/5dc0d73cd1d083e7ba70c976d8f512a4f75726d8/checkpoints_fedtta/metrics.jsonl#L50", "round 50 log")} records 83.406% before adaptation and 89.642% after. The {ext(github + "/federated-tta/tree/5dc0d73cd1d083e7ba70c976d8f512a4f75726d8#interpreting-results", "current evaluation")} pools all five fog severities. Training settings for the archived comparisons are incomplete.</p>'
-        '<p>The CPU measurements above do not reproduce the accuracy results of either classifier.</p>'
     )
     return (page_head('Resources', 'Research software and lab documentation.')
             + section('Research Software', software
-                      + f'<p>{ext(github, "All research repositories on GitHub")}</p>', cls='quiet')
-            + section('CPU Inference', cpu, 'inference', 'quiet')
-            + section('Reproducibility', protocols, 'protocols', 'quiet')
+                      + f'<p>{ext(github, "All research repositories on GitHub")}</p>', sid='protocols', cls='quiet')
             + section('Lab Wiki', f'<p>Onboarding, compute, and lab practices for members are on the {ext(SITE["wiki"], "lab wiki")}.</p>', cls='quiet'))
 
 PAGES = [('index', 'Home', page_home), ('research', 'Research', page_research), ('people', 'Team', page_people),

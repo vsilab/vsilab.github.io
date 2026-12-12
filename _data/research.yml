@@ -24,7 +24,7 @@ directions:
     #        sentence), and note (what the picture shows, after the word 'Figure', or 'Illustrative example' when
     #        illustrative: true). paper: the exact title of a published paper in publications.yml (its venue and
     #        year are shown) and links: [label, url] pairs (Paper, Code, Project page, Dataset, Preprint), verified;
-    #        a row with neither is ongoing research, said once at the top of the page
+    #        a row with neither shows only its figure line
     works:
       - image: retrieval.webp
         label: Object retrieval

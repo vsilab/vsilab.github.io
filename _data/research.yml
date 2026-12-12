@@ -23,7 +23,7 @@ directions:
     # works: every line of work in this direction, one catalogue tile each (assets/research/works, drawn by
     #        _build/figures/make_works.py: same canvas, ground, subject box, and label size)
     works:
-      - {image: retrieval.webp, label: Object retrieval, note: 'The robot uncovers a hidden target, looks again, and grasps'}
+      - {image: retrieval.webp, label: Object retrieval, note: 'The robot uncovers a hidden target, looks again, and grasps it'}
       - {image: neutral-sentiment.webp, label: Multimodal sentiment, note: 'Neutral clips told apart by their text, audio, and vision cues'}
       - {image: deferral-ultrasound.webp, label: Deferral in DVT ultrasound, note: '823 videos, four classes; uncertain ones go to review'}
       - {image: deferral-bscan.webp, label: Deferral in ocular ultrasound, note: '800 exams; 81% pre-labeled, 5 errors in 97 (held-out)'}
@@ -36,7 +36,7 @@ directions:
     banner:
       image: banner-thinker.webp
       position: 50% 36%
-      note: Asked for a hidden object, the robot uncovers it, looks again, then grasps
+      note: The robot uncovers the hidden object, looks again, and grasps it
       script:
         query: Pick up the target inside the covered container.
         answer: The target is hidden. Remove the cover, look again, then grasp.

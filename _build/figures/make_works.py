@@ -282,7 +282,7 @@ def brain():
 
 def endoscope():
     """Endoscope motion (RVO-MIS, MIDL 2026): a frame of SCARED sequence 1 (Fig. 3 of the paper) and the camera
-    trajectory over its 197 frames seen from above (x-z plane, equal scale, mm), ground truth and RVO-MIS,
+    trajectory over its 197 frames seen from above (x-z plane, equal scale), ground truth and RVO-MIS,
     origin-aligned (positions read from Fig. 6 and lightly smoothed)."""
     fig, ax = tile()
     D = json.load(open(os.path.join(SRC, 'rvomis-seq1.json')))
@@ -300,11 +300,7 @@ def endoscope():
     ax.plot(U(Z['rvo']), V(Xm['rvo']), color=GREEN, lw=1.9, zorder=4, solid_joinstyle='round', solid_capstyle='round')
     ax.plot([U(0)], [V(0)], 'o', ms=4.2, mfc=GROUND, mec=ink2, mew=1.1, zorder=5)
     text(ax, U(0), V(0) + 2.4, 'start', va='bottom')
-    # axes named, and a 5 mm scale bar
     yb = py0 - 5.0
-    ax.plot([px1 - 5 * sc, px1], [yb, yb], color=INK, lw=1.1)
-    for xx in (px1 - 5 * sc, px1): ax.plot([xx, xx], [yb - .8, yb + .8], color=INK, lw=1.1)
-    text(ax, px1 - 2.5 * sc, yb - 1.6, '5 mm')
     text(ax, px0, yb, 'z, forward \u2192', ha='left', va='center')
     text(ax, (px0 + px1) / 2, fy0 - 2.0, 'camera trajectory, top view')
     ky = fy0 - 10.5; kx = px0

@@ -1199,3 +1199,15 @@ body>main{flex:1 0 auto}
    so it never runs into slide II's pictures however short the window */
 @media (min-width:761px) and (max-width:1180px){.b-thesis{max-width:calc(44vw - 88px);text-wrap:balance}}
 @media (min-width:761px) and (max-height:640px){.b-thesis{top:24px}}   /* short windows: room between the thesis and the slide's numeral */
+/* Finishing, after the Louvre: (1) a barely-there hairline between the name and the menu, 4% of the band's width in from each side,
+   laid over the gap above the menu so nothing moves; (2) the menu a pixel larger, its line box held at 18.4px so the
+   band keeps its height, and the resting labels at .74 (from .66); (3) the thesis 17px to 19px on desktop only,
+   phones and the compact-header tablets unchanged */
+@media (min-width:901px){
+  .masthead::after{content:"";position:absolute;left:4%;right:4%;top:92px;height:1px;background:rgba(255,255,255,.08);pointer-events:none}   /* 26px padding + 47px brand + 19px: midway to the menu */
+  .nav a{font-size:12.5px;line-height:18.4px}
+  .masthead .nav a:not([aria-current="page"]){color:rgba(243,241,236,.74)}
+  .b-thesis{font-size:19px}
+}
+@media (hover:hover) and (min-width:901px){.masthead .nav a:not([aria-current="page"]):hover{color:var(--ink)}}
+@media (min-width:901px) and (max-height:640px){.b-thesis{font-size:17px}}   /* very short windows keep the earlier size, clear of the numeral */

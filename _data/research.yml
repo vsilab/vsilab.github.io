@@ -27,19 +27,19 @@ directions:
     works:
       - image: retrieval.webp
         label: Object retrieval
-        about: With Shinkyu Park’s lab at KAUST, we ask a robot in words for an object it cannot yet see. It grasps only when what it sees supports the request, and otherwise acts to reveal more.
-        note: 'The KAUST robot uncovers a hidden target, looks again, and grasps it'
+        about: We ask a robot in words for an object it cannot yet see. It grasps only when what it sees supports the request, and otherwise acts to reveal more. The robot is in Shinkyu Park’s lab at KAUST, our partner in this work.
+        note: 'The robot uncovers a hidden target, looks again, and grasps it'
       - image: neutral-sentiment.webp
         label: Multimodal sentiment
         about: A clip can be neutral overall while its words, voice, and face are not. Hierarchical neutral supervision tells four kinds of neutral apart by the polarity of each cue.
         note: 'Absence, localized affect, cancellation, and suppression; every row is neutral overall'
       - image: deferral-ultrasound.webp
         label: Deferral in DVT ultrasound
-        about: With the Department of Emergency Medicine at the University of Arizona College of Medicine – Tucson, we screen compression ultrasound videos for deep vein thrombosis. Selective prediction accepts the cases the model is sure of and defers the rest to a clinician.
+        about: Our model screens compression ultrasound videos for deep vein thrombosis, accepting the cases it is sure of and deferring the rest to a clinician. Our clinical partner is the Department of Emergency Medicine at the University of Arizona College of Medicine – Tucson.
         note: '823 videos, four classes; uncertain ones go to review'
       - image: deferral-bscan.webp
         label: Deferral in ocular ultrasound
-        about: With the Department of Ophthalmology at Jeju National University Hospital in Korea, we study multi-view B-scan examinations of the eye. A selective rule decides which exams the model may pre-label and which go to an expert, at two operating points that trade coverage against accepted errors.
+        about: We design a selective rule that decides which multi-view B-scan examinations of the eye a model may pre-label and which go to an expert, at two operating points that trade coverage against accepted errors. We develop it with the Department of Ophthalmology at Jeju National University Hospital, Korea.
         note: '800 exams; 81% pre-labeled, 5 errors in 97 (held-out)'
     topics:
       - Vision-language models for perception and robotics
@@ -66,7 +66,7 @@ directions:
     works:
       - image: retinal-grading.webp
         label: Retinal grading
-        about: Fundus photographs are graded for diabetic retinopathy on the five-step international scale. With the Department of Ophthalmology and Vision Science at the University of Arizona, we study grading through clinical concepts a reader can check, and how it holds up on images from other clinics.
+        about: We grade fundus photographs for diabetic retinopathy on the five-step international scale, through clinical concepts a reader can check, and test how the grading holds up on images from other clinics. The University of Arizona’s Department of Ophthalmology and Vision Science collaborates with us on it.
         note: 'Five grades of diabetic retinopathy; this eye has none'
       - image: retinal-layers.webp
         label: Retinal layers
@@ -86,7 +86,7 @@ directions:
         note: 'RVO-MIS trajectory against ground truth (SCARED)'
       - image: rehab-counting.webp
         label: Rehabilitation exercise
-        about: With the Arizona Telemedicine Program, we count exercise repetitions from ordinary video. Body pose is tracked in every frame, and a temporal head on a vision-language model marks each completed sit-to-stand.
+        about: We count exercise repetitions from ordinary video. Body pose is tracked in every frame, and a temporal head on a vision-language model marks each completed sit-to-stand. We carry this out together with the Arizona Telemedicine Program.
         note: 'Exact counts in 75% of two-minute recordings (C-MHAD, leave-one-subject-out)'
     topics:
       - Foundation models for medical and ophthalmic imaging

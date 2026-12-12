@@ -379,7 +379,7 @@ def wsi_selection():
     bx, by = x0 + (cx - half) / W_ * w, y0 + h - (cy + half) / H_ * h; bs = 2 * half / W_ * w
     ax.add_patch(Rectangle((bx, by), bs, bs, fc='none', ec=INK, lw=1.0, zorder=4))
     s_ = 34; ix, iy = 117 - s_, 4
-    ax.plot([bx + bs, ix + s_], [by, iy + s_], color=INK, lw=.8, zorder=3)
+    ax.plot([bx + bs, ix], [by, iy + s_], color=INK, lw=.8, zorder=3)      # region's lower-right corner to the inset's upper-left
     ax.add_patch(Rectangle((ix - .6, iy - .6), s_ + 1.2, s_ + 1.2, fc=GROUND, ec='none', zorder=4))
     show(ax, sub, ix, iy, s_, s_, z=5)
     ax.add_patch(Rectangle((ix, iy), s_, s_, fc='none', ec=INK, lw=1.0, zorder=6))

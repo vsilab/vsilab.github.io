@@ -117,14 +117,19 @@ def pub_item(p):
             f'<p class="pub-meta"><i>{e(p["venue"])}</i></p>'
             + (f'<p class="pub-links">{"".join(links)}</p>' if links else '') + '</div></li>')
 
+def keep(t):
+    """Escaped text in which a hyphenated word (sit-to-stand, leave-one-subject-out) never breaks at its hyphens."""
+    return re.sub(r'(?<![\w-])([\w.%’]+(?:-[\w.%’]+)+)', r'<span class="nw">\1</span>', e(t))
+
 def works(d):
-    """Every line of work in a direction: one picture each, all the same size on a two-column grid.
-    Each picture has a version drawn for the dark page, chosen by the browser."""
+    """Every line of work in a direction, as a list in the manner of a museum programme: one row each,
+    the picture on the left and, on the right, its title, two sentences on what the work is, and a line
+    on what the picture shows. Each picture has a version drawn for the dark page, chosen by the browser."""
     ws = d.get('works')
     if not ws: return ''
-    cells = ''
+    rows = ''
     first = d is RESEARCH["directions"][0]
-    sizes = '(max-width: 760px) calc(100vw - 36px), (max-width: 1180px) 45vw, 408px'   # the picture's shown width
+    sizes = '(max-width: 760px) calc(100vw - 36px), (max-width: 1180px) 42vw, 380px'   # the picture's shown width
     def srcset(path):
         small = path.replace('.webp', '-600.webp')
         both = os.path.exists(os.path.join(ROOT, 'assets', small))
@@ -134,12 +139,16 @@ def works(d):
         dark = src.replace('.webp', '-dark.webp')
         # the first picture is on screen when the page opens on any device: fetched first, not lazily
         load = ' fetchpriority="high"' if first and k == 0 else ' loading="lazy"'
-        img = (f'<img src="assets/{e(src)}?v={ver(src)}" srcset="{srcset(src)}" sizes="{sizes}" '
-               f'alt="{e(x["label"])}"{load} decoding="async">')
+        alt = x['label'] + (f': {x["note"]}' if x.get('note') else '')
+        w, h = 1200, 900
+        img = (f'<img src="assets/{e(src)}?v={ver(src)}" srcset="{srcset(src)}" sizes="{sizes}" width="{w}" height="{h}" '
+               f'alt="{e(alt)}"{load} decoding="async">')
         if os.path.exists(os.path.join(ROOT, 'assets', dark)):
             img = f'<picture><source media="(prefers-color-scheme: dark)" srcset="{srcset(dark)}" sizes="{sizes}">{img}</picture>'
-        cells += f'<figure>{img}<figcaption><span>{e(x["label"])}</span>{e(x.get("note", ""))}</figcaption></figure>'
-    return f'<div class="works">{cells}</div>'
+        note = f'<p class="wl-note"><span class="wl-k">Figure</span>{keep(x["note"])}</p>' if x.get('note') else ''
+        rows += (f'<li><div class="wl-pic">{img}</div><div class="wl-text"><h3 class="wl-title">{e(x["label"])}</h3>'
+                 f'<p class="wl-about">{keep(x.get("about", ""))}</p>{note}</div></li>')
+    return f'<ol class="wl">{rows}</ol>'
 
 
 def tiles(d):
@@ -222,7 +231,7 @@ def footer():
             f'<p><span class="nw">School of Electrical, Computing, and Software Engineering</span>, <span class="nw">University of Arizona</span></p>'
             f'<p>{addr}</p>'
             f'<p class="foot-contact"><a href="mailto:{e(SITE["email"])}">{e(SITE["email"])}</a><span>{e(SITE["phone"])}</span></p>'
-            f'<p class="foot-copy">© 2026 {e(SITE["lab_name"])}, University of Arizona</p>'
+            f'<p class="foot-copy"><span class="nw">© 2026 {e(SITE["lab_name"])},</span> <span class="nw">University of Arizona</span></p>'
             f'</div></footer>')
 
 # ───────────────────────── pages ─────────────────────────

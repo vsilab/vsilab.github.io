@@ -894,17 +894,6 @@ body[data-page="publications"] .page-head>p{max-width:none}
 .r-text .topics li::before{content:none !important}
 .r-text .topics li:not(:last-child)::after{content:"·";margin:0 12px;color:var(--muted)}
 
-/* Research (final): every line of work at one size, on a two-column grid */
-.works{display:grid;grid-template-columns:1fr 1fr;gap:40px 22px;margin:36px 0 46px}
-.works figure{margin:0;display:grid;gap:12px;align-content:start}
-.works img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;display:block}
-.works figcaption{font:400 14.5px/1.5 var(--face);color:var(--muted)}
-.works figcaption span{display:block;margin-bottom:4px;font:500 10.5px/1.4 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--ink)}
-@media (max-width:760px){.works{grid-template-columns:1fr;gap:30px;margin:26px 0 34px}}
-/* Research catalogue: pictures sit on the page itself, with room between rows */
-.works{gap:56px 30px;margin:40px 0 50px}
-.works figure{gap:14px}
-@media (max-width:760px){.works{gap:40px}}
 
 /* detail pass: larger, slightly darker reading type; less letterspacing where it repeats; a quieter banner panel */
 @media (min-width:761px){:root{--fs-1:36px;--fs-2:23px;--fs-4:18px;--fs-5:16px}}
@@ -915,8 +904,6 @@ body[data-page="publications"] .page-head>p{max-width:none}
 :root[data-theme="dark"]{--muted:#bdb7ab}
 .pub-title{font-size:18.5px}
 .al-name{font-size:16px}.al-now,.alumni span{font-size:15px}
-.works figcaption{font-size:15.5px}
-.works figcaption span{letter-spacing:.15em}
 @media (min-width:901px){.nav a{letter-spacing:.23em}}
 .pub-links a{letter-spacing:.06em}
 .mark{width:34px;height:38px}
@@ -976,11 +963,6 @@ body[data-page="publications"] .page-head>p{max-width:none}
   .banner .slide-note{min-height:3em}
 }
 
-/* Research figures: more air between neighbouring pictures */
-.works{gap:76px 64px}
-.works figure{gap:16px}
-@media (min-width:761px) and (max-width:1060px){.works{gap:64px 44px}}
-@media (max-width:760px){.works{gap:52px}}
 /* the lab's name a little larger beside the mark */
 @media (min-width:901px){.brand-name{font-size:14px;letter-spacing:.32em}}
 @media (max-width:900px){.brand-name{font-size:12px}}
@@ -1165,3 +1147,40 @@ body{min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
 body>main{flex:1 0 auto}
 /* section headings in the left column break into even lines */
 .sec-title{text-wrap:balance}
+/* Research as a programme list (the Louvre's What's on): each line of work one row between hairlines, the picture
+   on the left at a fixed 4:3, on the right its title in spaced serif capitals, two sentences on what the work is,
+   and a line on what the picture shows. Phones stack the picture over the text. */
+.wl{list-style:none;margin:30px 0 26px;padding:0;border-top:1px solid var(--rule)}
+.wl>li{display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);column-gap:clamp(30px,4.4vw,60px);
+  align-items:center;padding:30px 0;border-bottom:1px solid var(--rule)}
+.wl-pic{min-width:0}
+.wl-pic img{display:block;width:100%;height:auto;aspect-ratio:4/3}
+.wl-text{min-width:0}
+.wl-title{margin:0 0 16px;font:400 18.5px/1.3 var(--face);letter-spacing:.11em;text-transform:uppercase;color:var(--ink)}
+.wl-about{margin:0;font-size:var(--fs-4);line-height:1.62;color:var(--ink);max-width:34em;text-wrap:pretty}
+.wl-note{margin:20px 0 0;font-size:var(--fs-5);line-height:1.5;color:var(--muted);max-width:34em;text-wrap:pretty}
+.wl-note .wl-k{display:block;margin-bottom:5px;font:500 10.5px/1.4 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--ink)}
+@media (min-width:761px) and (max-width:1060px){.wl>li{padding:26px 0}.wl-title{font-size:17px}}
+@media (max-width:760px){
+  .wl{margin:24px 0 18px}
+  .wl>li{grid-template-columns:1fr;row-gap:22px;padding:34px 0 36px}
+  .wl-title{font-size:16.5px;margin-bottom:12px}
+  .wl-note{margin-top:16px}
+}
+/* the masthead: the lab name a step larger, and more air between it and the menu */
+@media (min-width:901px){
+  html{scroll-padding-top:154px}
+  .brand-name{font-size:18.5px}
+  .nav{padding-top:34px}
+}
+@media (min-width:761px) and (max-width:900px){.brand-name{font-size:15px}}
+/* the current page's line under the menu a weight heavier, so the place reads at a glance */
+@media (min-width:901px){.nav a{border-bottom-width:2px;padding-bottom:15px}}
+/* the footer as a black band, closing the page as the masthead opens it (the Louvre's way) */
+.foot{--paper:#111;--ink:#f3f1ec;--muted:rgba(243,241,236,.66);--rule:rgba(243,241,236,.16);--accent:#f3f1ec;
+  background:#111;color:var(--ink);border-top:0;margin-top:40px;padding-block:64px 44px}
+@media (max-width:760px){.foot{margin-top:24px;padding-block:48px 36px}}
+/* on the dark page the band is close to the page's own colour: a hairline marks where it begins */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .foot{border-top:1px solid #2e2b27}}
+:root[data-theme="dark"] .foot{border-top:1px solid #2e2b27}
+@media (min-width:360px) and (max-width:760px){.brand-name{font-size:13.5px}}

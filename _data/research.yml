@@ -20,13 +20,27 @@ directions:
   - id: multimodal
     title: Multimodal Perception and Decision Systems
     summary: Models that combine images, video, audio, and text, and decide when the evidence is enough to act.
-    # works: every line of work in this direction, one catalogue tile each (assets/research/works, drawn by
-    #        _build/figures/make_works.py: same canvas, ground, subject box, and label size)
+    # works: every line of work in this direction, one row of the Research page list each: its picture
+    #        (assets/research/works, drawn by _build/figures/make_works.py: same canvas, ground, subject box,
+    #        and label size), then label (the row's title), about (two sentences: what the work is), and
+    #        note (one line on what the picture shows, after the word 'Figure')
     works:
-      - {image: retrieval.webp, label: Object retrieval, note: 'The robot uncovers a hidden target, looks again, and grasps it'}
-      - {image: neutral-sentiment.webp, label: Multimodal sentiment, note: 'Neutral clips told apart by their text, audio, and vision cues'}
-      - {image: deferral-ultrasound.webp, label: Deferral in DVT ultrasound, note: '823 videos, four classes; uncertain ones go to review'}
-      - {image: deferral-bscan.webp, label: Deferral in ocular ultrasound, note: '800 exams; 81% pre-labeled, 5 errors in 97 (held-out)'}
+      - image: retrieval.webp
+        label: Object retrieval
+        about: A robot is asked in words for an object it cannot yet see. It grasps only when what it sees supports the request, and otherwise acts to reveal more.
+        note: 'The robot uncovers a hidden target, looks again, and grasps it'
+      - image: neutral-sentiment.webp
+        label: Multimodal sentiment
+        about: A clip can be neutral overall while its words, voice, and face are not. Hierarchical neutral supervision tells four kinds of neutral apart by the polarity of each cue.
+        note: 'Absence, localized affect, cancellation, and suppression; every row is neutral overall'
+      - image: deferral-ultrasound.webp
+        label: Deferral in DVT ultrasound
+        about: Compression ultrasound videos are screened for deep vein thrombosis. Selective prediction accepts the cases the model is sure of and defers the rest to a clinician.
+        note: '823 videos, four classes; uncertain ones go to review'
+      - image: deferral-bscan.webp
+        label: Deferral in ocular ultrasound
+        about: A selective rule decides which multi-view B-scan examinations of the eye the model may pre-label and which go to an expert. Two operating points trade coverage against accepted errors.
+        note: '800 exams; 81% pre-labeled, 5 errors in 97 (held-out)'
     topics:
       - Vision-language models for perception and robotics
       - Multimodal reasoning under uncertainty
@@ -50,12 +64,30 @@ directions:
     title: Visual Representation and 3D Understanding
     summary: Medical images, surgical video, human motion, brain connectivity, and 3D maps of indoor scenes.
     works:
-      - {image: retinal-grading.webp, label: Retinal grading, note: 'Five grades of diabetic retinopathy; this eye has none'}
-      - {image: retinal-layers.webp, label: Retinal layers, note: 'OCT B-scan with annotated layer boundaries (NR206)'}
-      - {image: indoor-slam.webp, label: Indoor SLAM, note: 'A room mapped online as 3D Gaussians by a TurtleBot 4'}
-      - {image: brain-connectivity.webp, label: Brain connectivity, note: 'Region graph, graph transformer, and subject embedding (ABIDE)'}
-      - {image: endoscope-motion.webp, label: Endoscope motion, note: 'RVO-MIS trajectory against ground truth (SCARED)'}
-      - {image: rehab-counting.webp, label: Rehabilitation exercise, note: 'Pose tracking and VLM counting for sit-to-stand'}
+      - image: retinal-grading.webp
+        label: Retinal grading
+        about: Fundus photographs are graded for diabetic retinopathy on the five-step international scale. We study grading through clinical concepts a reader can check, and how it holds up on images from other clinics.
+        note: 'Five grades of diabetic retinopathy; this eye has none'
+      - image: retinal-layers.webp
+        label: Retinal layers
+        about: Optical coherence tomography shows the retina in cross-section. We segment its layers and study how each layer bears on diagnosis.
+        note: 'OCT B-scan with annotated layer boundaries (NR206)'
+      - image: indoor-slam.webp
+        label: Indoor SLAM
+        about: A mobile robot maps a room as it moves, from its own camera. The scene is kept as 3D Gaussians, so the map can be rendered from any viewpoint while it is still being built.
+        note: 'A room mapped online as 3D Gaussians by a TurtleBot 4'
+      - image: brain-connectivity.webp
+        label: Brain connectivity
+        about: Functional MRI becomes a graph of brain regions and the connections between them. A graph transformer learns from it a representation of each subject, for the detection of autism.
+        note: 'Region graph, graph transformer, and subject embedding (ABIDE)'
+      - image: endoscope-motion.webp
+        label: Endoscope motion
+        about: In minimally invasive surgery, the endoscope’s own motion has to be recovered from its video alone. RVO-MIS is a visual odometry method built to stay robust in these scenes.
+        note: 'RVO-MIS trajectory against ground truth (SCARED)'
+      - image: rehab-counting.webp
+        label: Rehabilitation exercise
+        about: Exercise repetitions are counted from ordinary video. Body pose is tracked in every frame, and a temporal head on a vision-language model marks each completed sit-to-stand.
+        note: 'Exact counts in 75% of two-minute recordings (C-MHAD, leave-one-subject-out)'
     topics:
       - Foundation models for medical and ophthalmic imaging
       - Surgical video understanding
@@ -80,10 +112,22 @@ directions:
     title: Reliable and Efficient AI Systems
     summary: Models that hold up under distribution shift and run on the hardware at hand, through test-time adaptation and distillation.
     works:
-      - {image: wsi-selection.webp, label: Patch selection on slides, note: 'From a 10.9-gigapixel slide, the patches the model reads (AAMIL)'}
-      - {image: distribution-shift.webp, label: Distribution shift, note: 'Degraded images: accuracy near chance, confidence 87%'}
-      - {image: distillation.webp, label: Knowledge distillation, note: 'A single-head student learns from a multi-head teacher'}
-      - {image: test-time-adaptation.webp, label: Test-time adaptation, note: 'Accuracy in fog after adapting without labels (FedTTA)'}
+      - image: wsi-selection.webp
+        label: Patch selection on slides
+        about: A whole-slide image holds billions of pixels, far too many to read in full. The model routes its attention to a small set of informative patches and classifies the slide from them.
+        note: 'From a 10.9-gigapixel slide, the patches the model reads (AAMIL)'
+      - image: distribution-shift.webp
+        label: Distribution shift
+        about: Models trained on clean data meet blurred, noisy, and otherwise degraded inputs in use. Their accuracy falls while their confidence often does not, so we study how to notice the shift and adapt to it.
+        note: 'Degraded images: accuracy near chance, confidence 87%'
+      - image: distillation.webp
+        label: Knowledge distillation
+        about: A large teacher model passes what it has learned to a compact student. The student keeps as much of the accuracy as it can while running on limited hardware.
+        note: 'A single-head student learns from a multi-head teacher'
+      - image: test-time-adaptation.webp
+        label: Test-time adaptation
+        about: Cameras in the field meet fog, snow, and frost unseen in training. FedTTA adapts models across distributed clients at test time, without labels, while each client keeps its own images.
+        note: 'Accuracy in fog after adapting without labels (FedTTA)'
     topics:
       - Robustness to distribution shift; test-time adaptation
       - Knowledge distillation and compact models

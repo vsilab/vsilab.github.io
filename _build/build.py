@@ -216,17 +216,16 @@ def header(active):
         return a
     items = ''.join(item(k, n) for k, n in NAV)
     return (f'<header class="masthead"><div class="masthead-in">'
-            f'<a class="brand" href="{href("index")}"><span class="mark" role="img" aria-label="VSI"></span>'
-            f'<span class="brand-name">{brand_lines()}</span>'
-            f'<span class="seal-rule" aria-hidden="true"></span>'
-            f'<span class="seal" role="img" aria-label="이응주" style="-webkit-mask-image:url(assets/seal.svg?v={ver("seal.svg")});mask-image:url(assets/seal.svg?v={ver("seal.svg")})"></span></a>'
+            # the lab's name alone, as a wordmark (the VSI mark closes the page in the footer; the seal signs the PI)
+            f'<a class="brand" href="{href("index")}"><span class="brand-name">{brand_lines()}</span></a>'
             f'<button class="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>'
             f'<nav id="nav" class="nav" aria-label="Main">{items}</nav></div></header>')
 
 def footer():
-    """Centered footer: lab name, affiliation, address, contact. Logo and profile links live in the header and PI section."""
+    """Centered footer: the VSI mark, then lab name, affiliation, address, contact. Profile links live in the PI section."""
     addr = ', '.join(f'<span class="nw">{e(x)}</span>' for x in SITE['address'])
     return (f'<footer class="foot"><div class="foot-in">'
+            f'<span class="mark foot-mark" aria-hidden="true"></span>'
             f'<p class="foot-name">{e(SITE["lab_name"])}</p>'
             f'<p><span class="nw">School of Electrical, Computing, and Software Engineering</span>, <span class="nw">University of Arizona</span></p>'
             f'<p>{addr}</p>'
@@ -240,7 +239,9 @@ def pi_block():
     links = [ext(pi['scholar'], 'Google Scholar'), ext(pi['orcid'], 'ORCID'), f'<a href="mailto:{e(SITE["email"])}">{e(SITE["email"])}</a>']
     if pi.get('cv'):
         links.insert(0, ext(pi['cv'], 'Curriculum vitae'))
-    return (f'<div class="pi"><div class="pi-text"><p class="pi-name">{e(pi["name"])}</p>'
+    return (f'<div class="pi"><div class="pi-text"><p class="pi-name">{e(pi["name"])}'
+            # his name seal (이응주), carved, beside his name
+            f'<span class="seal" role="img" aria-label="이응주" style="-webkit-mask-image:url(assets/seal.svg?v={ver("seal.svg")});mask-image:url(assets/seal.svg?v={ver("seal.svg")})"></span></p>'
             f'<p class="pi-roles">{"".join(f'<span>{e(t)}</span>' for t in pi["titles"])}</p>'
             + ''.join(f'<p>{e(b.strip())}</p>' for b in pi['bio'])
             + f'<p class="pi-links">{"".join(links)}</p></div>{photo(pi["photo"], pi["name"], "pi-photo portrait")}</div>')

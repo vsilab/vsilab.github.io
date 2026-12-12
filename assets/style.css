@@ -372,7 +372,7 @@ figcaption a{text-decoration:none}
 /* home intro and join note: wider than the 64ch body measure, a little short of the full section width */
 .hero p,.hero .join{max-width:760px;width:auto}
 
-/* name seal (이응주, carved): sits after the full lab name, coloured with the ink like the VSI mark */
+/* name seal (이응주, carved): signs the PI's name on Team, coloured with the ink */
 .seal-rule{flex:none;width:1px;height:22px;background:var(--rule)}
 .seal{flex:none;display:block;width:30px;height:30px;background:var(--ink);
   -webkit-mask-position:center;mask-position:center;-webkit-mask-size:contain;mask-size:contain;
@@ -1211,3 +1211,10 @@ body>main{flex:1 0 auto}
 }
 @media (hover:hover) and (min-width:901px){.masthead .nav a:not([aria-current="page"]):hover{color:var(--ink)}}
 @media (min-width:901px) and (max-height:640px){.b-thesis{font-size:17px}}   /* very short windows keep the earlier size, clear of the numeral */
+/* the masthead carries the lab's name alone; the band keeps its height (the mark's 47px row) on desktop */
+@media (min-width:901px){.brand{min-height:47px}}
+/* the VSI mark closes the page, above the lab's name in the black footer */
+.foot-mark{margin-bottom:18px}
+/* the seal beside the PI's name, like a signature */
+.pi-name .seal{display:inline-block;width:34px;height:34px;margin-left:16px;vertical-align:-8px}
+@media (max-width:760px){.pi-name .seal{width:30px;height:30px;margin-left:12px;vertical-align:-7px}}

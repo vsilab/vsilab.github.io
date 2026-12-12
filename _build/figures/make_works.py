@@ -220,9 +220,8 @@ def indoor_slam():
 
 
 def brain():
-    """Brain connectivity (ISBI 2025): the same axial slice twice. Left, brain regions as a graph, joined within their
-    functional networks. Right, how a graph transformer reads it: attention from one region (posterior cingulate, default
-    mode) to every other region, line weight proportional to the attention weight (illustrative values)."""
+    """Brain connectivity: brain regions as a graph, joined within their functional networks (left), and the attention
+    a structure-guided graph transformer (SGT, lab manuscript) learns over 200 regions on ABIDE (right, real values)."""
     fig, ax = tile()
     mni = plt.imread(os.path.join(SRC, 'mni152-axial.png')); g_ = mni if mni.ndim == 2 else mni[..., 0]
     info = json.load(open(os.path.join(SRC, 'mni152-rois.json'))); H_, W_ = info['shape']
@@ -230,7 +229,7 @@ def brain():
     net_col = {'DefaultMode': NAVY, 'Visual': GREEN, 'Auditory': MID, 'FrontoParietal': INK}
     nets = [r['net'] if r['net'] in net_col else 'Other' for r in rois]
     bh = 74.0; bw = bh * W_ / H_; by0 = CY - bh / 2 + 2.5              # the slice has a clear margin, so the two may overlap
-    c1, c2 = 31.0, 89.0
+    c1, c2 = 28.0, 89.0
     tone = .55 if SUFFIX == '' else .38
     rgba = np.dstack([g_, g_, g_, np.clip((g_ - .04) * 12, 0, 1) * tone])
     def place(bx0):
@@ -248,26 +247,16 @@ def brain():
     for (x, y), nt in zip(P, nets):
         if nt == 'Other': ax.plot([x], [y], 'o', ms=3.4, mfc=GROUND, mec=MID, mew=.8, zorder=4)
         else: ax.plot([x], [y], 'o', ms=4.8, mfc=net_col[nt], mec=GROUND, mew=.9, zorder=4)
-    # right: attention from one region to all others
-    Q = place(c2 - bw / 2)
-    mid = [k for k in range(n) if nets[k] == 'DefaultMode']
-    q = min(mid, key=lambda k: abs(rois[k]['i'] + .5 - W_ / 2) * 3 + rois[k]['j'])      # posterior midline, default mode
-    rng = np.random.default_rng(7)
-    score = np.array([(2.0 if nets[k] == nets[q] else 0.0) - np.hypot(*(Q[k] - Q[q])) / 40 + rng.normal(0, .3)
-                      for k in range(n)])
-    score = 1.5 * score; score[q] = -np.inf; w = np.exp(score - score[np.isfinite(score)].max()); w /= w.sum(); w_ = w / w.max()
-    for k in np.argsort(w):
-        if k == q or w_[k] < .2: continue
-        ax.plot(*zip(Q[q], Q[k]), color=GREEN, lw=.5 + 2.3 * w_[k], alpha=.25 + .75 * w_[k], zorder=2, solid_capstyle='round')
-    for k, (x, y) in enumerate(Q):
-        if k == q: continue
-        ax.plot([x], [y], 'o', ms=3.4 + 2.6 * w_[k] * (w_[k] >= .2), mfc=GREEN if w_[k] >= .2 else GROUND,
-                mec=GREEN if w_[k] >= .2 else MID, mew=.8, alpha=1, zorder=4)
-    ax.plot(*Q[q], 'o', ms=7.0, mfc=NAVY, mec=GROUND, mew=1.2, zorder=5)
-    ax.plot(*Q[q], 'o', ms=11.5, mfc='none', mec=NAVY, mew=.9, zorder=5)
+    # right: the attention the structure-guided transformer learns over 200 regions (first block, mean over control
+    # subjects in the ABIDE test set), decoded from the manuscript figure and redrawn in the page's colours
+    att = np.array(json.load(open(os.path.join(SRC, 'sgt-attention.json')))['layer1_control'])
+    att = np.clip((att - np.percentile(att, 1)) / (np.percentile(att, 99.5) - np.percentile(att, 1)), 0, 1) ** 1.25
+    g0, g1 = np.array(to_rgb(GROUND)), np.array(to_rgb(NAVY if SUFFIX == '' else INK))
+    side = 50.0; vis_mid = by0 + bh * .5
+    show(ax, g0 + att[..., None] * (g1 - g0), c2 - side / 2, vis_mid - side / 2 + 2.0, side, side, interp='nearest')
     ly = by0 + bh * .115
     text(ax, c1, ly, 'region graph')
-    text(ax, c2, ly, 'graph-transformer attention')
+    text(ax, c2, ly, 'learned attention, 200 regions')
     save(fig, 'brain-connectivity')
 
 
@@ -293,54 +282,37 @@ def endoscope():
     save(fig, 'endoscope-motion')
 
 
-def pose():
-    """Sit-to-stand, as used in rehabilitation: a side-view skeleton from seated to standing, and the knee angle it
-    gives over the movement (schematic; computed from the drawn poses, not measured)."""
+def rehab():
+    """Rehabilitation exercise counting (lab manuscript, C-MHAD): one sit-to-stand (frames at 20.6-23.6 s, faces blurred
+    by the authors) and, over the whole 120-s recording, the completion probabilities of a temporal head on frozen
+    Qwen3-VL features, trained with the event loss alone and with event and count losses. Values read from the paper."""
     fig, ax = tile()
-    D = np.deg2rad
-    keys = np.array([[0, 10, 0, 12], [.38, 22, 6, 48], [.62, 12, 48, 30], [1, 0, 90, 2]])   # t, shank, thigh, trunk (deg)
-    def pose_at(t):
-        from scipy.interpolate import PchipInterpolator as Pc
-        th, al, be = (float(Pc(keys[:, 0], keys[:, j])(t)) for j in (1, 2, 3))
-        A = np.array([0., 0.]); K = A + 4.3 * np.array([np.sin(D(th)), np.cos(D(th))])
-        Hh = K + 4.5 * np.array([-np.cos(D(al)), np.sin(D(al))])
-        S = Hh + 5.6 * np.array([np.sin(D(be)), np.cos(D(be))])
-        He = S + 1.5 * np.array([np.sin(D(be)) + .25, np.cos(D(be))])
-        E_ = S + 2.4 * np.array([np.sin(D(be + 150)), np.cos(D(be + 150))])
-        W = E_ + 2.0 * np.array([np.sin(D(be + 60)), np.cos(D(be + 60))])
-        v1, v2 = Hh - K, A - K
-        knee = np.degrees(np.arccos(np.dot(v1, v2) / np.linalg.norm(v1) / np.linalg.norm(v2)))
-        return dict(A=A, K=K, H=Hh, S=S, He=He, E=E_, W=W), knee
-    snaps = [0, .38, .62, 1]; sc = 1.95; gy = 44
-    for k, t in enumerate(snaps):
-        J, _ = pose_at(t); off = np.array([20 + k * 27, gy])
-        Q = {kk: v * sc + off for kk, v in J.items()}
-        if k == 0:                                                   # the chair
-            sx = Q['H'][0]; sy = Q['H'][1] - .6
-            ax.plot([sx - 3, sx + 7.5], [sy, sy], color=MID, lw=1.6, solid_capstyle='butt', zorder=1)
-            ax.plot([sx - 3, sx - 3], [gy, sy + 10], color=MID, lw=1.6, zorder=1)
-            ax.plot([sx + 7.5, sx + 7.5], [gy, sy], color=MID, lw=1.6, zorder=1)
-        for a, b, c in (('A', 'K', GREEN), ('K', 'H', GREEN), ('H', 'S', INK), ('S', 'E', NAVY), ('E', 'W', NAVY)):
-            ax.plot(*zip(Q[a], Q[b]), color=c, lw=2.0, solid_capstyle='round', zorder=3)
-        ax.add_patch(plt.Circle(tuple(Q['He']), 1.5, fc=GROUND, ec=INK, lw=1.2, zorder=4))
-        for kk in ('A', 'K', 'H', 'S', 'E', 'W'):
-            ax.plot(*Q[kk], 'o', ms=3.8, mfc=GROUND, mec=INK, mew=.9, zorder=4)
-    ax.plot([6, 114], [gy, gy], color=RULE, lw=1.0, zorder=0)
-    # knee angle over the movement
-    ts = np.linspace(0, 1, 120); kn = np.array([pose_at(t)[1] for t in ts])
-    x0, x1, y0, y1 = 20, 101, 8, 32
-    X = lambda t: x0 + t * (x1 - x0); Y = lambda a: y0 + (a - 60) / 120 * (y1 - y0)
-    for a_ in (90, 180):
-        ax.plot([x0, x1], [Y(a_)] * 2, color=RULE, lw=.9, zorder=1)
-        text(ax, x0 - 2, Y(a_), f'{a_}\u00b0', ha='right', va='center')
-    ax.plot(X(ts), Y(kn), color=NAVY, lw=2.0, zorder=3)
-    for k, t in enumerate(snaps):
-        ax.plot([X(t)], [Y(pose_at(t)[1])], 'o', ms=4.6, mfc=GROUND, mec=NAVY, mew=1.2, zorder=4)
-    text(ax, x1 + 2, Y(kn[-1]), 'knee', color=NAVY, ha='left', va='center')
-    save(fig, 'human-pose')
+    D = json.load(open(os.path.join(SRC, 'rehab-counting.json')))
+    w, gap = 21.6, 1.2; x0 = (120 - 5 * w - 4 * gap) / 2; h = w * 180 / 190; ytop = 87
+    for k, t in enumerate(D['frames_s']):
+        im = rgb(os.path.join(SRC, f'rehab-sts-{k + 1}.jpg'))[216:396, 252:442]       # the subject, below the blurred face
+        xx = x0 + k * (w + gap); show(ax, im, xx, ytop - h, w, h)
+        text(ax, xx + w / 2, ytop - h - 1.2, f'{t:.1f} s')
+    tx0, tx1 = 33.0, 113.0; X = lambda s_: tx0 + (tx1 - tx0) * s_ / 120
+    rows = [('event only', D['event_only'], MID, 33.0), ('event + count', D['event_count'], GREEN, 12.5)]
+    for name, stems, col, yb in rows:
+        ax.plot([tx0, tx1], [yb, yb], color=RULE, lw=.9, zorder=1)
+        for s_, pr in stems:
+            ax.plot([X(s_), X(s_)], [yb, yb + 11 * pr], color=col, lw=1.6, solid_capstyle='butt', zorder=3)
+        for s_ in D['annotated_s']:
+            ax.add_patch(Polygon([[X(s_) - 1.1, yb + 14.4], [X(s_) + 1.1, yb + 14.4], [X(s_), yb + 12.6]], closed=True,
+                                 fc=NAVY if SUFFIX == '' else INK, ec='none', zorder=4))
+        text(ax, 4, yb + 5.5, name, color=INK, ha='left', va='center')
+        text(ax, 4, yb + .5, f'{len(stems)} counted', ha='left', va='center')
+    for s_ in (0, 60, 120):
+        text(ax, X(s_), 12.5 - 1.4, f'{s_} s' if s_ else '0')
+    lx, ly = 4.0, 33.0 + 13.5                 # on the line of the first row's marks
+    ax.add_patch(Polygon([[lx, ly + .9], [lx + 2.2, ly + .9], [lx + 1.1, ly - .9]], closed=True,
+                         fc=NAVY if SUFFIX == '' else INK, ec='none'))
+    text(ax, lx + 3.4, ly, 'annotated', ha='left', va='center')
+    save(fig, 'rehab-counting')
 
 
-# ───────────── III. Reliable and efficient AI ─────────────
 def wsi_selection():
     """A TCGA-BRCA slide (126,401 x 86,891 px) with the patches the lab's model pooled from it (Fig. 5, Example 2, high
     ambiguity; red to yellow = increasing routing score), and one region magnified four times."""
@@ -455,6 +427,6 @@ if __name__ == '__main__':
         use(theme)
         retrieval(); neutral()
         deferral('deferral-ultrasound', ultrasound, ranked); deferral('deferral-bscan', bscan, operating)
-        retinal_grading(); retinal_layers(); indoor_slam(); brain(); endoscope(); pose()
+        retinal_grading(); retinal_layers(); indoor_slam(); brain(); endoscope(); rehab()
         wsi_selection(); distribution_shift(); distillation(); tta()
     print('pictures saved to', OUT)

@@ -351,8 +351,7 @@ def page_publications():
         items.sort(key=lambda p: -int(p['year']))
         chips.append(f'<button type="button" class="chip" data-cat="{key}" aria-pressed="false">{e(CHIP_LABEL.get(key, label))}</button>')
         groups.append(section(e(label), f'<ol class="pubs">{"".join(pub_item(p) for p in items)}</ol>', key, 'pub-group'))
-    head = (f'<section class="page-head"><h1>Publications</h1><p>Titles link to the published version or preprint where one is available. '
-            f'A complete record is on {ext(SITE["pi"]["scholar"], "Google Scholar")}.</p>'
+    head = (f'<section class="page-head"><h1>Publications</h1><p>A complete list of publications is available on {ext(SITE["pi"]["scholar"], "Google Scholar")}.</p>'
             f'<div class="filters"><div class="chips" role="group" aria-label="Category">{"".join(chips)}</div></div></section>')
     return head + ''.join(groups) + '<p class="empty" id="pub-empty" hidden>No publications in this category.</p>'
 

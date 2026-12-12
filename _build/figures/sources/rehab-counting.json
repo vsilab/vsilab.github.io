@@ -1,0 +1,55 @@
+{
+ "note": "C-MHAD sit-to-stand, held-out subject 1, trial 1 (120 s), seed 42: completion probabilities of the temporal head on frozen Qwen3-VL-8B features, read from the vector figure of the lab manuscript (Fig. 3a). Frames at 20.60, 21.40, 22.13, 22.87, 23.60 s from Fig. 1 (faces blurred by the authors).",
+ "frames_s": [
+  20.6,
+  21.4,
+  22.13,
+  22.87,
+  23.6
+ ],
+ "annotated_s": [
+  23.4,
+  68.8,
+  101.2
+ ],
+ "event_only": [
+  [
+   23.23,
+   1.0
+  ],
+  [
+   24.77,
+   1.0
+  ],
+  [
+   78.77,
+   1.0
+  ],
+  [
+   80.23,
+   0.94
+  ],
+  [
+   101.23,
+   1.0
+  ],
+  [
+   102.77,
+   0.97
+  ]
+ ],
+ "event_count": [
+  [
+   23.23,
+   1.0
+  ],
+  [
+   78.77,
+   0.98
+  ],
+  [
+   101.23,
+   1.0
+  ]
+ ]
+}

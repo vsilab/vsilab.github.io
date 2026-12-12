@@ -432,7 +432,7 @@ def tta():
     """Test-time adaptation (FedTTA, SPIE DCS 2026): fog, snow and frost, made with the ImageNet-C corruption code
     (imagecorruptions; fog and snow at severity 3, frost at 1, for display) on an outdoor photograph from scikit-image; below, accuracy on CIFAR-10-C
     fog (severity 5) after 50 communication rounds with 3 clients: FedAvg, and FedTTA before and after its label-free
-    adaptation (metrics from github.com/vsi-lab/federated-tta)."""
+    adaptation (metrics from github.com/vsi-lab/federated-tta), one line each, bars on a marked 80-90% scale."""
     fig, ax = tile()
     fw, g = 35.6, 2.6; fh = fw * 300 / 496; x0 = (120 - 3 * fw - 2 * g) / 2; ytop = 84.5
     for k, nm in enumerate(('fog', 'snow', 'frost')):
@@ -441,15 +441,21 @@ def tta():
         text(ax, xx + fw / 2, ytop - fh - 1.6, nm)
     D = json.load(open(os.path.join(SRC, 'fedtta-fog.json')))
     rows = [('FedAvg', D['fedavg'][-1], MID), ('FedTTA, before adapting', D['fedtta_before'][-1], MID),
-            ('FedTTA, adapted without labels', D['fedtta_after'][-1], GREEN)]
-    x1 = 120 - x0; w = x1 - x0
-    text(ax, x0, 43.5, 'accuracy on CIFAR-10-C fog', ha='left', va='bottom')
+            ('FedTTA, adapted', D['fedtta_after'][-1], GREEN)]
+    # one line per method; the bars run on a scale from 80% to 90% (marked below them), not from zero
+    x1 = 120 - x0; lo, hi = 80, 90; b0, b1 = 54, 100; bh = 1.9
+    B = lambda v: b0 + (v - lo) / (hi - lo) * (b1 - b0)
+    text(ax, x0, 42.5, 'accuracy on CIFAR-10-C fog', ha='left', va='bottom')
     for k, (nm, acc, col) in enumerate(rows):
-        y = 34.5 - k * 11.0
-        text(ax, x0, y + 1, nm, color=INK if col == GREEN else GREY, ha='left', va='bottom')
-        text(ax, x1, y + 1, f'{acc:.1f}%', color=GREEN if col == GREEN else INK, ha='right', va='bottom')
-        ax.add_patch(Rectangle((x0, y - 2.2), w, 2.2, fc=TRACK, ec='none', zorder=2))
-        ax.add_patch(Rectangle((x0, y - 2.2), w * acc / 100, 2.2, fc=col, ec='none', zorder=3))
+        y = 34 - k * 8.0
+        text(ax, x0, y, nm, color=INK if col == GREEN else GREY, ha='left', va='center')
+        text(ax, x1, y, f'{acc:.1f}%', color=GREEN if col == GREEN else INK, ha='right', va='center')
+        ax.add_patch(Rectangle((b0, y - bh / 2), b1 - b0, bh, fc=TRACK, ec='none', zorder=2))
+        ax.add_patch(Rectangle((b0, y - bh / 2), B(acc) - b0, bh, fc=col, ec='none', zorder=3))
+    ya = 34 - 2 * 8.0 - 4.2
+    for v in (lo, 85, hi):
+        ax.plot([B(v)] * 2, [ya + .2, ya + 1.4], color=MID, lw=1.0, zorder=2)
+        text(ax, B(v), ya - .6, f'{v}%')
     save(fig, 'test-time-adaptation')
 
 

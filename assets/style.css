@@ -1247,7 +1247,7 @@ body>main{flex:1 0 auto}
   .slide>img{height:200%;object-position:50% 0;transform-origin:50% 0}
 }
 /* the name seal at the end of the footer's contact line: text height, a quiet light ink */
-.foot .foot-seal{display:inline-block;width:20px;height:20px;align-self:center;background:rgba(243,241,236,.8)}
+.foot .foot-seal{display:inline-block;width:24px;height:24px;align-self:center;background:rgba(243,241,236,.8)}
 /* the photograph's credit given room below the direction tabs, and a touch more light, so it reads as a credit */
 .btabs{bottom:48px}
 .slide-credit{bottom:8px;color:rgba(255,255,255,.74)}

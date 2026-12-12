@@ -28,7 +28,7 @@ directions:
     works:
       - image: retrieval.webp
         label: Object retrieval
-        about: We ask a robot in words for an object it cannot yet see. It commits to a grasp only when its observations support the request; otherwise it acts to reveal more of the scene. The robot is in Shinkyu Park’s lab at KAUST, our partner in this work.
+        about: We ask a robot in words for an object it cannot yet see; it grasps only when its observations support the request, and otherwise acts to reveal more. The robot is in Shinkyu Park’s lab at KAUST, our partner in this work.
         note: 'Four frames from one trial: the target covered, the cover removed, the container re-observed, the target grasped'
       - image: neutral-sentiment.webp
         label: Multimodal sentiment
@@ -36,11 +36,11 @@ directions:
         note: 'The four neutral subtypes, defined by the polarity of the text, audio, and vision annotations; every row is neutral overall'
       - image: deferral-ultrasound.webp
         label: Deferral in DVT ultrasound
-        about: We classify compression ultrasound videos for deep vein thrombosis assessment into four categories, on an expert-labeled dataset of 823 videos. A selective classifier accepts predictions with high selection scores and defers the remaining videos for clinical review. Our clinical partner is the Department of Emergency Medicine at the University of Arizona College of Medicine – Tucson.
-        note: 'Frames from the four categories: visible clot (136 videos), suboptimal compression (84), good compression (502), and incompressible without visible clot (101); right, selective prediction as a schematic'
+        about: We classify compression ultrasound videos for deep vein thrombosis and defer low-scoring predictions for clinical review. Our clinical partner is the Department of Emergency Medicine at the University of Arizona College of Medicine – Tucson.
+        note: 'Frames from the four categories of 823 expert-labeled videos: visible clot (136), suboptimal compression (84), good compression (502), and incompressible without visible clot (101); right, selective prediction as a schematic'
       - image: deferral-bscan.webp
         label: Deferral in ocular ultrasound
-        about: We study selective prelabeling of multi-view ocular B-scan ultrasound examinations as normal or abnormal, on a retrospective cohort of 800 eye examinations from 369 subjects. A rule fixed on validation data decides which examinations the model pre-labels and which are deferred to an expert. We develop it with the Department of Ophthalmology at Jeju National University Hospital, Korea.
+        about: We design a rule that decides which multi-view ocular B-scan examinations a model may pre-label and which go to an expert (800 eye examinations, 369 subjects). We develop it with the Department of Ophthalmology at Jeju National University Hospital, Korea.
         note: 'Of 120 held-out examinations, the balanced rule pre-labeled 97 (80.8% coverage) with 5 errors among accepted cases; the conservative rule, 70 (58.3%) with 1'
     topics:
       - Vision-language models for perception and robotics
@@ -64,7 +64,7 @@ directions:
     works:
       - image: retinal-grading.webp
         label: Retinal grading
-        about: We grade fundus photographs for diabetic retinopathy on the five-level international scale with concept bottleneck models, which predict clinical concepts a reader can inspect before the grade, and study how they hold up under domain shift. The University of Arizona’s Department of Ophthalmology and Vision Science collaborates with us on it.
+        about: We grade diabetic retinopathy from fundus photographs with concept bottleneck models, which predict clinical concepts a reader can inspect, and test them under domain shift. The University of Arizona’s Department of Ophthalmology and Vision Science collaborates with us on it.
         paper: 'Mitigating Domain Shift in Concept Bottleneck Models for Diabetic Retinopathy Grading via Learnable Concept Projection'
         links: [[Paper, 'https://doi.org/10.1117/12.3088213']]
         illustrative: true
@@ -119,7 +119,7 @@ directions:
         label: Distribution shift
         about: Models trained on clean data meet blurred, noisy, and otherwise degraded inputs in use. Under such shift, accuracy can fall while confidence stays high; we study how to detect the shift and adapt to it.
         illustrative: true
-        note: 'ImageNet-pretrained ViT-B/16 features with a logistic-regression head on scikit-learn handwritten digits (three classes, 165 test images). Under the strongest blur, contrast loss, and noise, accuracy falls to 33% (chance) while the mean top-class probability is 87%'
+        note: 'ViT-B/16 features and a logistic-regression head on scikit-learn digits (3 classes, 165 test images): under the strongest blur, contrast loss, and noise, accuracy falls to 33%, chance, while the mean top-class probability stays at 87%'
       - image: distillation.webp
         label: Knowledge distillation
         about: A large teacher model passes what it has learned to a compact student. The student keeps as much of the teacher’s accuracy as it can while running on limited hardware.

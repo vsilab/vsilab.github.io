@@ -46,7 +46,7 @@ h1,h2,h3,p{margin:0}
 h1,h2,h3{font-weight:400;text-wrap:balance}
 ul,ol{list-style:none;margin:0;padding:0}
 a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em;text-decoration-color:var(--rule);transition:text-decoration-color .2s}
-a:hover{text-decoration-color:var(--ink)}
+@media (hover:hover){a:hover{text-decoration-color:var(--ink)}}
 :focus-visible{outline:1px solid var(--accent);outline-offset:4px}
 [hidden]{display:none!important}
 .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -66,7 +66,7 @@ a:hover{text-decoration-color:var(--ink)}
 [data-preview] .mark{-webkit-mask-image:url(assets/logo-mark.png);mask-image:url(assets/logo-mark.png)}
 .nav{display:flex;gap:32px}
 .nav a{text-decoration:none;color:var(--muted);padding:6px 0;border-bottom:1px solid transparent}
-.nav a:hover{color:var(--ink)}
+@media (hover:hover){.nav a:hover{color:var(--ink)}}
 .nav a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--ink)}
 .menu{display:none;background:none;border:1px solid var(--rule);color:var(--ink);font-family:var(--face);padding:8px 14px;cursor:pointer}
 
@@ -134,7 +134,7 @@ main{display:block;padding-bottom:24px}
 [data-preview] .fig.is-empty .fig-empty{-webkit-mask-image:url(assets/logo-mark.png);mask-image:url(assets/logo-mark.png)}
 figcaption{font-size:var(--fs-5);line-height:1.4;color:var(--muted)}
 figcaption a{text-decoration:none}
-figcaption a:hover{text-decoration:underline}
+@media (hover:hover){figcaption a:hover{text-decoration:underline}}
 .fig-venue{display:block;font-style:italic}
 
 /* current research */
@@ -144,7 +144,7 @@ figcaption a:hover{text-decoration:underline}
 .dir-text{grid-area:text;display:grid;gap:10px}
 .dir h3{font-size:var(--fs-2);font-weight:500;line-height:1.2;margin-top:4px;text-wrap:pretty}
 .dir h3 a{text-decoration:none}
-.dir h3 a:hover{text-decoration:underline}
+@media (hover:hover){.dir h3 a:hover{text-decoration:underline}}
 .dir-text>p{font-size:var(--fs-4);line-height:1.55}
 
 /* research page */
@@ -162,7 +162,7 @@ figcaption a:hover{text-decoration:underline}
 .filters{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 32px;margin-top:18px}
 .chips{display:flex;flex-wrap:wrap;gap:4px 24px}
 .chip{background:none;border:0;border-bottom:1px solid transparent;padding:6px 0;color:var(--muted);font-family:var(--face);cursor:pointer}
-.chip:hover{color:var(--ink)}
+@media (hover:hover){.chip:hover{color:var(--ink)}}
 .chip[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--ink)}
 .search{flex:0 1 320px}
 .search input{width:100%;font:400 var(--fs-5) var(--face);color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--muted);border-radius:0;padding:6px 0}
@@ -173,7 +173,7 @@ figcaption a:hover{text-decoration:underline}
 .pub-body{display:grid;gap:2px;min-width:0}
 .pub-title{font-size:var(--fs-4);font-weight:500;line-height:1.4}
 .pub-title a{text-decoration-color:var(--rule)}
-.pub-title a:hover{text-decoration-color:var(--ink)}
+@media (hover:hover){.pub-title a:hover{text-decoration-color:var(--ink)}}
 .pub-meta{font-size:var(--fs-5);color:var(--muted);line-height:1.45}
 .pub-meta b{font-weight:500;color:var(--ink)}
 .pub-links{display:flex;flex-wrap:wrap;gap:4px 22px;font-size:var(--fs-5);margin-top:2px}
@@ -184,7 +184,7 @@ figcaption a:hover{text-decoration:underline}
 .person{min-width:0;display:grid;gap:2px;align-content:start}
 .portrait{aspect-ratio:4/5;max-width:100%;overflow:hidden;background:var(--rule);margin-bottom:12px}
 .portrait img{width:100%;height:100%;object-fit:cover;filter:grayscale(1);transition:filter .45s ease}
-.portrait:hover img,.person:hover .portrait img{filter:none}
+@media (hover:hover){.portrait:hover img,.person:hover .portrait img{filter:none}}
 /* touch screens have no hover: site.js colors a portrait while it sits in the middle of the screen
    (or when tapped). Without JS, touch screens simply show color. */
 @media (hover:none){html:not(.js) .portrait img{filter:none}}
@@ -358,7 +358,7 @@ figcaption a:hover{text-decoration:underline}
 /* quieter details: paper links read as small labels, and the mobile menu is plain text */
 .pub-links{font-family:var(--sans);font-size:11px;letter-spacing:.08em;text-transform:uppercase;gap:4px 20px;margin-top:5px}
 .pub-links a{color:var(--muted);text-decoration:none;border-bottom:1px solid var(--rule);padding-bottom:1px;transition:color .2s,border-color .2s}
-.pub-links a:hover{color:var(--ink);border-bottom-color:var(--ink)}
+@media (hover:hover){.pub-links a:hover{color:var(--ink);border-bottom-color:var(--ink)}}
 .menu{border:0;padding:8px 0}
 
 /* Research: a small roman numeral for each direction, set in the empty title column */
@@ -408,7 +408,7 @@ html{overflow-y:scroll}
 .lux-row.alt .lux-pic{order:2}
 .lux-pic{aspect-ratio:4/5;overflow:hidden;background:var(--rule)}
 .lux-pic img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.04);transform:scale(1.001);transition:transform 1.4s cubic-bezier(.2,.6,.2,1),filter .8s ease}
-.lux-row:hover .lux-pic img{transform:scale(1.035);filter:grayscale(0)}
+@media (hover:hover){.lux-row:hover .lux-pic img{transform:scale(1.035);filter:grayscale(0)}}
 .lux-text{display:grid;justify-items:start;align-content:center}
 .lux-num{font:500 11.5px/1 var(--sans);letter-spacing:.26em;text-transform:uppercase;color:var(--muted)}
 .lux-text h2{font-size:clamp(27px,2.7vw,36px);font-weight:400;line-height:1.14;letter-spacing:-.01em;margin:22px 0 22px;text-wrap:balance}
@@ -430,7 +430,7 @@ html{overflow-y:scroll}
 /* ── People: Professor and Lab Members tabs */
 .page-head .subtabs{display:flex;gap:36px;margin-top:10px;font:500 var(--fs-6)/1 var(--sans);letter-spacing:.14em;text-transform:uppercase}
 .subtabs a{color:var(--muted);text-decoration:none;padding-bottom:8px;border-bottom:1px solid transparent}
-.subtabs a:hover{color:var(--ink)}
+@media (hover:hover){.subtabs a:hover{color:var(--ink)}}
 .subtabs a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--ink)}
 .js .tabpanel[hidden]{display:none}
 #pi,#service{--muted:color-mix(in srgb,var(--ink) 80%,var(--paper));--rule:color-mix(in srgb,var(--ink) 17%,var(--paper))}
@@ -481,10 +481,10 @@ body{overflow-x:clip}
 .slide-title{font-size:clamp(30px,3.4vw,48px);font-weight:400;line-height:1.08;letter-spacing:-.005em;text-wrap:balance}
 .slide-more{margin-top:14px;font:500 10.5px/1 var(--sans);letter-spacing:.3em;text-transform:uppercase;color:#fff;text-decoration:none;
   padding:15px 30px;border:1px solid rgba(255,255,255,.9);transition:background .3s,color .3s}
-.slide-more:hover,.slide-more:focus-visible{background:#fff;color:#111}
+.slide-more:focus-visible{background:#fff;color:#111}@media (hover:hover){.slide-more:hover{background:#fff;color:#111}}
 .btabs{position:absolute;left:max(32px,calc(50vw - 568px));right:max(32px,calc(50vw - 568px));bottom:40px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
 .btab{position:relative;display:flex;align-items:baseline;gap:14px;padding:18px 0 0;background:none;border:0;color:#fff;opacity:.55;cursor:pointer;text-align:left;transition:opacity .3s}
-.btab:hover,.btab.on{opacity:1}
+.btab.on{opacity:1}@media (hover:hover){.btab:hover{opacity:1}}
 .btab::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:rgba(255,255,255,.35)}
 .btab i{position:absolute;left:0;top:0;height:1px;width:0;background:#fff}
 .btab.on i{width:100%}
@@ -494,7 +494,7 @@ body{overflow-x:clip}
 .btab-n{font:500 10.5px/1 var(--sans);letter-spacing:.28em;min-width:2.2em}
 .btab-t{font:500 10.5px/1.4 var(--sans);letter-spacing:.22em;text-transform:uppercase}
 .b-arrow{position:absolute;top:calc(50% - 60px);width:56px;height:56px;background:none;border:0;cursor:pointer;opacity:.7;transition:opacity .3s}
-.b-arrow:hover{opacity:1}
+@media (hover:hover){.b-arrow:hover{opacity:1}}
 .b-arrow::before{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;border-top:1px solid #fff;border-left:1px solid #fff}
 .b-prev{left:max(10px,calc(50vw - 640px))}
 .b-prev::before{transform:translate(-30%,-50%) rotate(-45deg)}
@@ -1004,10 +1004,43 @@ body[data-page="publications"] .page-head>p{max-width:none}
 @media (max-width:1024px){.btabs .btab-n,.btabs .btab-t{font-size:10.5px}}
 @media (max-width:760px){.btabs .btab-n{font-size:12px}}
 .btab{opacity:.8}
-.btab:hover,.btab.on{opacity:1}
+.btab.on{opacity:1}@media (hover:hover){.btab:hover{opacity:1}}
 .slide::after{content:"";position:absolute;left:0;right:0;bottom:0;height:68%;z-index:0;pointer-events:none;
   background:linear-gradient(to top,rgba(8,9,11,.5) 0%,rgba(8,9,11,.42) 34%,rgba(8,9,11,.24) 64%,rgba(8,9,11,0) 100%)}
 .slide>.slide-cap,.slide>.ov-script,.slide>.gallery{z-index:1}
 .banner .slide-note{color:rgba(255,255,255,.95)}
 @media (max-width:760px){.slide::after{height:76%}}
 @media (min-width:761px) and (max-height:800px){.slide::after{height:74%;background:linear-gradient(to top,rgba(8,9,11,.5) 0%,rgba(8,9,11,.44) 36%,rgba(8,9,11,.28) 66%,rgba(8,9,11,0) 100%)}}
+
+/* ── motion and continuity: one easing, short state changes, a calm hand-over between slides ─────────────── */
+:root{--ease:cubic-bezier(.22,1,.36,1);--t-ui:.2s}
+html{background:var(--paper)}
+/* fallbacks sized and spaced like the web fonts, so text does not move when the fonts arrive */
+@font-face{font-family:"EB Garamond Fallback";src:local("Times New Roman"),local("TimesNewRomanPSMT"),local("Liberation Serif"),local("Tinos");
+  size-adjust:94.57%;ascent-override:106.48%;descent-override:31.51%;line-gap-override:0%}
+@font-face{font-family:"EB Garamond Fallback";font-style:italic;src:local("Times New Roman Italic"),local("TimesNewRomanPS-ItalicMT"),local("Liberation Serif Italic"),local("Tinos Italic");
+  size-adjust:91.33%;ascent-override:110.25%;descent-override:32.63%;line-gap-override:0%}
+@font-face{font-family:"Inter Fallback";src:local("Arial"),local("ArialMT"),local("Liberation Sans"),local("Arimo");
+  size-adjust:107.5%;ascent-override:90.14%;descent-override:22.44%;line-gap-override:0%}
+:root{--face:"EB Garamond","EB Garamond Fallback",serif;--sans:"Inter","Inter Fallback",sans-serif}
+/* interactive states: the same 200 ms and easing for colour, underline, border and opacity */
+a{transition:color var(--t-ui) var(--ease),text-decoration-color var(--t-ui) var(--ease)}
+.nav a,.subtabs a,.chip,.pub-links a,.menu{transition:color var(--t-ui) var(--ease),border-color var(--t-ui) var(--ease),opacity var(--t-ui) var(--ease)}
+.slide-more{transition:background-color var(--t-ui) var(--ease),color var(--t-ui) var(--ease)}
+.btab,.b-arrow{transition:opacity var(--t-ui) var(--ease)}
+.portrait img{transition:filter .25s var(--ease)}
+.lux-pic img{transition:transform .9s var(--ease),filter .25s var(--ease)}
+/* hero: the incoming direction fades in over the outgoing one, which stays whole beneath it until covered,
+   so the picture never dims through the dark ground between them */
+.slide{z-index:0;transition:opacity 0s linear .9s,visibility 0s linear .9s}
+.slide.on{z-index:1;transition:opacity .9s var(--ease),visibility 0s}
+.banner>.btabs,.banner>.b-arrow,.banner .b-arrow,.banner .btabs{z-index:2}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.2s;animation-timing-function:var(--ease)}
+.masthead{view-transition-name:masthead}
+::view-transition-group(masthead){animation-duration:0s}
+@media (prefers-reduced-motion:reduce){
+  .slide,.slide.on{transition:none}
+  a,.nav a,.subtabs a,.chip,.pub-links a,.menu,.slide-more,.btab,.b-arrow,.portrait img,.lux-pic img{transition:none}
+}
+/* tablets: the tab names no longer fit on one line, so the tabs keep only their numerals, as on phones */
+@media (min-width:761px) and (max-width:999px){.btabs .btab-t{display:none}.btabs .btab{gap:0}.btabs .btab-n{font-size:12px}}

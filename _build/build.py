@@ -244,7 +244,7 @@ def oct_seg(image):
     bands = ''.join(f'<path class="oct-l" style="--c:{L["color"]}" d="{L["d"]}"/>' for L in OCT['layers'])
     key = ''.join(f'<span style="--c:{L["color"]}">{e(L["name"])}</span>' for L in OCT['layers'])
     return (f'<svg class="oct-svg" viewBox="0 0 {w} {h}" aria-hidden="true">'
-            f'<image href="assets/home/{e(image)}?v={ver("home/" + image)}" width="{w}" height="{h}"/>{bands}</svg>'
+            f'<image data-href="assets/home/{e(image)}?v={ver("home/" + image)}" width="{w}" height="{h}"/>{bands}</svg>'   # fetched once the first slide is in
             f'<p class="oct-key">{key}</p>')
 
 KD_CLASSES = [('statue', 6.0), ('angel', 3.6), ('bird', 2.6), ('person', 2.2), ('car', -1.0)]
@@ -429,6 +429,8 @@ PAGES = [('index', 'Home', page_home), ('research', 'Research', page_research), 
 
 FONTS = ('<link rel="preload" href="assets/fonts/eb-garamond-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>'
          '<link rel="preload" href="assets/fonts/inter-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>')
+# the home banner's panel sets its query and response in italic: fetched with the others there, so nothing reflows
+FONTS_HOME = '<link rel="preload" href="assets/fonts/eb-garamond-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>'
 
 def ver(name):
     """Short content hash appended to asset URLs so phones and browsers fetch a changed file instead of a cached copy."""
@@ -457,7 +459,8 @@ def build_site(in_place=False):
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:type" content="website"><meta property="og:site_name" content="{e(SITE["lab_name"])}"><meta property="og:url" content="https://vsilab.github.io/{"" if key == "index" else key + ".html"}">
 <meta property="og:image" content="https://vsilab.github.io/assets/og-image.png?v={ver('og-image.png')}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{e(SITE["lab_name"])}, University of Arizona"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://vsilab.github.io/assets/og-image.png?v={ver('og-image.png')}">
 <link rel="icon" href="assets/favicon.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-{FONTS}<link rel="stylesheet" href="assets/style.css?v={ver('style.css')}"></head>
+<script>document.documentElement.classList.add('js')</script>
+{FONTS}{FONTS_HOME if key == 'index' else ''}<link rel="stylesheet" href="assets/style.css?v={ver('style.css')}"></head>
 <body data-page="{key}"><a class="skip" href="#main">Skip to content</a>
 {header(key)}
 <main id="main" class="wrap">{fn()}</main>
@@ -526,7 +529,7 @@ def build_preview(path):
     with open(path, 'w', encoding='utf-8') as f:
         f.write(f'''<title>VSI Lab Website</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-{FONTS}<style>{css}</style>
+<script>document.documentElement.classList.add('js')</script>{FONTS}<style>{css}</style>
 <div data-preview="1"><a class="skip" href="#main">Skip to content</a>
 {header('index')}
 <main id="main" class="wrap">{views}</main>

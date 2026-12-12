@@ -53,13 +53,16 @@ window.vsiFigError=function(img){if(!img.dataset.retried){img.dataset.retried='1
     for(var i=0;i<panels.length;i++){var p=panels[i];if(p.dataset.panel===h||(h&&p.querySelector('[id="'+h+'"]')))return p.dataset.panel;}
     return panels[0].dataset.panel;
   }
-  function show(name){
-    panels.forEach(function(p){p.hidden=p.dataset.panel!==name;});
+  var calm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function show(name,fade){
+    panels.forEach(function(p){var was=p.hidden;p.hidden=p.dataset.panel!==name;
+      // a panel opened by its tab arrives with the site's short fade; nothing fades on first load
+      if(fade&&was&&!p.hidden&&!calm&&p.animate)p.animate([{opacity:0},{opacity:1}],{duration:200,easing:'cubic-bezier(.22,1,.36,1)'});});
     // photos in a tab that was hidden start loading as soon as the tab is shown (some browsers wait otherwise)
     panels.forEach(function(p){if(!p.hidden)[].slice.call(p.querySelectorAll('img[loading=lazy]')).forEach(function(im){im.loading='eager';});});
     tabs.forEach(function(t){if(t.dataset.tab===name)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current');});
   }
-  tabs.forEach(function(t){t.addEventListener('click',function(ev){ev.preventDefault();show(t.dataset.tab);
+  tabs.forEach(function(t){t.addEventListener('click',function(ev){ev.preventDefault();show(t.dataset.tab,true);
     try{history.replaceState(null,'','#'+t.dataset.tab);}catch(e){}});});
   window.addEventListener('hashchange',function(){show(pick(location.hash));var h=location.hash.replace('#','');if(h==='professor'||h==='members')window.scrollTo(0,0);});
   show(pick(location.hash));
@@ -76,12 +79,15 @@ window.vsiFigError=function(img){if(!img.dataset.retried){img.dataset.retried='1
   var still=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   
   function media(k){return slides[k].querySelector('video');}
-  function restartBar(){tabs[i].style.setProperty('--dwell',dwellFor(i)+'ms');var bar=tabs[i].querySelector('i');bar.style.animation='none';void bar.offsetWidth;bar.style.animation='';}
+  // restart the progress line without forcing a synchronous layout
+  function restartBar(){var tb=tabs[i];tb.style.setProperty('--dwell',dwellFor(i)+'ms');var bar=tb.querySelector('i');bar.style.animation='none';
+    requestAnimationFrame(function(){requestAnimationFrame(function(){bar.style.animation='';});});}
   function go(k){
+    k=(k+n)%n; if(k===i){schedule();return;}            // the current direction: nothing to change
     var v=media(i); if(v) v.pause();
     slides[i].classList.remove('on'); slides[i].setAttribute('aria-hidden','true'); slides[i].querySelector('.slide-more').tabIndex=-1;
     tabs[i].classList.remove('on'); tabs[i].setAttribute('aria-pressed','false');
-    i=(k+n)%n;
+    i=(k+n)%n; load(slides[i]);
     slides[i].classList.add('on'); slides[i].removeAttribute('aria-hidden'); slides[i].querySelector('.slide-more').removeAttribute('tabindex');
     tabs[i].classList.add('on'); tabs[i].setAttribute('aria-pressed','true');
     v=media(i); if(v&&!still){v.preload='auto';v.play().catch(function(){});}
@@ -96,9 +102,11 @@ window.vsiFigError=function(img){if(!img.dataset.retried){img.dataset.retried='1
   // only keyboard focus holds a slide; a mouse resting on the banner or a clicked tab does not stop it turning
   b.addEventListener('focusin',function(e){var fv=false;try{fv=e.target.matches(':focus-visible');}catch(x){}if(fv)pause(true);});
   b.addEventListener('focusout',function(){if(hold)pause(false);});
-  var x0=null;
-  b.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;},{passive:true});
-  b.addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>40)go(i+(dx<0?1:-1));});
+  // a swipe turns the slide only when it is clearly sideways, so scrolling the page never does
+  var x0=null,y0=0;
+  b.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;y0=e.touches[0].clientY;},{passive:true});
+  b.addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;
+    if(Math.abs(dx)>40&&Math.abs(dx)>1.5*Math.abs(dy))go(i+(dx<0?1:-1));},{passive:true});
   b.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1);});
   document.addEventListener('visibilitychange',function(){if(document.hidden)clearTimeout(t);else schedule();});
   // overlays: a typed question and answer; image patches pruned to those that carry the subject
@@ -161,6 +169,12 @@ window.vsiFigError=function(img){if(!img.dataset.retried){img.dataset.retried='1
       ls.concat(ks).forEach(function(x){x.classList.remove('lit');});
       l.classList.add('lit');if(ks[j])ks[j].classList.add('lit');});});
   }
+  // once the page has loaded, fetch the other directions' pictures quietly, so no slide ever arrives blank
+  function load(sl){[].slice.call(sl.querySelectorAll('img')).forEach(function(im){im.loading='eager';});
+    [].slice.call(sl.querySelectorAll('image[data-href]')).forEach(function(im){im.setAttribute('href',im.getAttribute('data-href'));im.removeAttribute('data-href');});
+    var vv=sl.querySelector('video');if(vv&&!still&&vv.preload==='none')vv.preload='metadata';}
+  function warm(){slides.forEach(function(sl,k){if(k)load(sl);});}
+  if(document.readyState==='complete')setTimeout(warm,300);else window.addEventListener('load',function(){(window.requestIdleCallback||function(f){setTimeout(f,300);})(warm);},{once:true});
   if(!still) b.classList.add('playing');
   var v=media(0); if(v&&!still) v.play().catch(function(){});
   restartBar(); schedule(); overlay(0);
@@ -170,8 +184,8 @@ window.vsiFigError=function(img){if(!img.dataset.retried){img.dataset.retried='1
 (function(){
   if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   [].slice.call(document.querySelectorAll('main img')).forEach(function(im){
-    if(im.complete) return;
-    im.style.opacity='0'; im.style.transition='opacity .6s ease';
+    if(im.complete||(im.closest('.banner')&&!im.closest('.slide.on'))) return;   // other slides' pictures are fetched ahead
+    im.style.opacity='0'; im.style.transition='opacity .4s cubic-bezier(.22,1,.36,1)';
     var on=function(){im.style.opacity='';};
     im.addEventListener('load',on,{once:true}); im.addEventListener('error',on,{once:true});
   });

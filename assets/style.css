@@ -989,3 +989,6 @@ body[data-page="publications"] .page-head>p{max-width:none}
 .works figure{gap:16px}
 @media (min-width:761px) and (max-width:1060px){.works{gap:64px 44px}}
 @media (max-width:760px){.works{gap:52px}}
+/* the lab's name a little larger beside the mark */
+@media (min-width:901px){.brand-name{font-size:14px;letter-spacing:.32em}}
+@media (max-width:900px){.brand-name{font-size:12px}}

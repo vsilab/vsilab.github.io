@@ -230,7 +230,7 @@ def brain():
     rois = info['rois']; n = len(rois)
     net_col = {'DefaultMode': NAVY, 'Visual': GREEN, 'Auditory': MID, 'FrontoParietal': INK}
     nets = [r['net'] if r['net'] in net_col else 'Other' for r in rois]
-    bh = 80.0; bw = bh * W_ / H_; c1 = 29.0; by0 = 46.5 - bh / 2
+    bh = 64.0; bw = bh * W_ / H_; c1 = 26.0; by0 = 48.5 - bh / 2
     tone = .55 if SUFFIX == '' else .38
     show(ax, np.dstack([g_, g_, g_, np.clip((g_ - .04) * 12, 0, 1) * tone]), c1 - bw / 2, by0, bw, bh, z=1)
     P = np.array([(c1 - bw / 2 + (r['i'] + .5) / W_ * bw, by0 + (r['j'] + .5) / H_ * bh) for r in rois])
@@ -248,7 +248,7 @@ def brain():
     text(ax, c1, LY, 'brain regions as a graph')
     # graph-transformer attention: grey edges are the graph; the shade of each region is the attention it receives from
     # one region (ringed), strongest within two hops of it in the graph (schematic)
-    gx0, gx1, gy0, gy1 = 66.0, 112.0, 60.0, 82.0
+    gx0, gx1, gy0, gy1 = 58.0, 114.0, 59.0, 83.0
     Q = np.array([[.02, .45], [.2, .95], [.22, .08], [.46, .52], [.66, 1.0], [.7, .05], [.86, .62], [1.0, .2]])
     Q = np.c_[gx0 + Q[:, 0] * (gx1 - gx0), gy0 + Q[:, 1] * (gy1 - gy0)]
     E = [(0, 1), (0, 2), (1, 3), (2, 3), (3, 4), (3, 5), (4, 6), (5, 6), (6, 7), (5, 7)]
@@ -265,7 +265,7 @@ def brain():
     # the subject embedding it learns: t-SNE positions from the manuscript, drawn at equal aspect
     T = json.load(open(os.path.join(SRC, 'sgt-tsne.json')))
     allp = np.array(T['control'] + T['autism']); lo, hi = allp.min(0), allp.max(0)
-    sh_ = 29.0; sc = sh_ / (hi[1] - lo[1]); sw = (hi[0] - lo[0]) * sc
+    sh_ = 32.0; sc = sh_ / (hi[1] - lo[1]); sw = (hi[0] - lo[0]) * sc
     sx0 = (gx0 + gx1) / 2 - sw / 2; sy0 = LY + 6.0
     for key, col in (('control', NAVY if SUFFIX == '' else INK), ('autism', GREEN)):
         A = np.array(T[key])
@@ -277,32 +277,38 @@ def brain():
 
 
 def endoscope():
-    """Endoscope motion (RVO-MIS, MIDL 2026): a frame of SCARED sequence 1 (Fig. 3 of the paper) and the camera
-    position over its 197 frames, x and y, for the ground truth and RVO-MIS, origin-aligned (read from Fig. 6)."""
-    from scipy.signal import savgol_filter
+    """Endoscope motion (RVO-MIS, MIDL 2026): a frame of SCARED sequence 1 (Fig. 3 of the paper) and the camera's path
+    through space over its 197 frames, ground truth and RVO-MIS, origin-aligned (positions read from Fig. 6), seen
+    in an oblique view with small markers every 40 frames."""
     fig, ax = tile()
     D = json.load(open(os.path.join(SRC, 'rvomis-seq1.json')))
-    for m in ('gt', 'rvo'):                              # light smoothing of the pixel read-out (about one pixel of noise)
-        for k in ('x', 'y'):
-            D[m][k] = savgol_filter(np.array(D[m][k]), 9, 2); D[m][k][0] = 0.0
-    fw = 46.0; fh = fw * 0.8; fx0 = 3.0; fy0 = CY - fh / 2 + 6
+    fw = 52.0; fh = fw * 0.8; fx0 = 2.0; fy0 = CY - fh / 2 + 7
     show(ax, rgb(os.path.join(SRC, 'scared-seq1.jpg')), fx0, fy0, fw, fh)
     text(ax, fx0 + fw / 2, fy0 - 2.0, 'laparoscopic video (SCARED)')
+    az, el = np.deg2rad(70), np.deg2rad(25)
+    def proj(m):
+        x, y, z = (np.array(D[m][k]) for k in 'xyz')
+        u = z * np.cos(az) + x * np.sin(az)
+        d = -z * np.sin(az) + x * np.cos(az)
+        v = y * np.cos(el) + d * np.sin(el)
+        return u, v
+    U = {m: proj(m) for m in ('gt', 'rvo')}
+    allu = np.concatenate([U[m][0] for m in U]); allv = np.concatenate([U[m][1] for m in U])
+    px0, px1 = 62.0, 117.0; sc = (px1 - px0) / (allu.max() - allu.min())
+    ph = (allv.max() - allv.min()) * sc; py0 = fy0 + (fh - ph) / 2
+    X = lambda u: px0 + (u - allu.min()) * sc; Y = lambda v: py0 + (v - allv.min()) * sc
     ink2 = NAVY if SUFFIX == '' else INK
-    px0, px1 = 62.0, 116.0; n = len(D['gt']['x']); T = px0 + (px1 - px0) * np.arange(n) / (n - 1)
-    rh, gap = 14.5, 4.0
-    for k, key in enumerate(('x', 'y')):
-        y1 = fy0 + fh - k * (rh + gap); y0 = y1 - rh
-        lo = min(D['gt'][key].min(), D['rvo'][key].min()); hi = max(D['gt'][key].max(), D['rvo'][key].max())
-        Y = lambda v: y0 + (np.array(v) - lo) / (hi - lo) * rh
-        ax.plot([px0, px1], [y0 - 1.0, y0 - 1.0], color=RULE, lw=.8, zorder=1)
-        ax.plot(T, Y(D['gt'][key]), color=ink2, lw=1.2, ls=(0, (3.2, 2.2)), zorder=3)
-        ax.plot(T, Y(D['rvo'][key]), color=GREEN, lw=1.8, zorder=4)
-        text(ax, px0 - 2.5, y0 + rh / 2, key, ha='right', va='center', style='italic')
-    text(ax, (px0 + px1) / 2, fy0 - 2.0, 'camera position over 197 frames')
-    ky = fy0 - 10.5; kx = px0
-    for k, (nm, col, ls, lw) in enumerate((('ground truth', ink2, (0, (3.2, 2.2)), 1.2), ('RVO-MIS', GREEN, '-', 1.8))):
-        x_ = kx + k * 33.0
+    ax.plot(X(U['gt'][0]), Y(U['gt'][1]), color=ink2, lw=1.2, ls=(0, (3.2, 2.2)), zorder=3)
+    ax.plot(X(U['rvo'][0]), Y(U['rvo'][1]), color=GREEN, lw=1.9, zorder=4, solid_joinstyle='round', solid_capstyle='round')
+    for i in range(0, len(U['rvo'][0]), 40):
+        ax.plot([X(U['rvo'][0][i])], [Y(U['rvo'][1][i])], 'o', ms=3.4, mfc=GROUND, mec=GREEN, mew=1.1, zorder=5)
+    ax.plot([X(U['rvo'][0][-1])], [Y(U['rvo'][1][-1])], 'o', ms=3.8, mfc=GREEN, mec=GREEN, zorder=5)
+    text(ax, X(U['rvo'][0][0]) + 2.0, Y(U['rvo'][1][0]) + .4, 'start', ha='left', va='bottom')
+    text(ax, X(U['gt'][0][-1]) - 2.2, Y(U['gt'][1][-1]), 'end', ha='right', va='center')
+    text(ax, (px0 + px1) / 2, fy0 - 2.0, 'camera path, 197 frames')
+    ky = fy0 - 10.5; kx = px0 + 3.0
+    for k, (nm, col, ls, lw) in enumerate((('ground truth', ink2, (0, (3.2, 2.2)), 1.2), ('RVO-MIS', GREEN, '-', 1.9))):
+        x_ = kx + k * 31.0
         ax.plot([x_, x_ + 6.0], [ky, ky], color=col, ls=ls, lw=lw)
         text(ax, x_ + 8.0, ky, nm, color=INK if nm == 'RVO-MIS' else GREY, ha='left', va='center')
     save(fig, 'endoscope-motion')
@@ -446,24 +452,28 @@ def tta():
             y, x = rng.integers(2, h - 3), rng.integers(2, w - 3); r_ = rng.integers(1, 3)
             out[y - r_:y + r_, x - r_:x + r_] = out[y - r_:y + r_, x - r_:x + r_] * .25 + .75
         return out
-    fw, fh, g = 30, 23, 2.2; x0 = 3; ytop = CY + 1.5 * fh + g + 3
+    fw, g = 35.6, 2.6; fh = fw * 312 / 408; x0 = (120 - 3 * fw - 2 * g) / 2; ytop = 87.0
     for k, (nm, im) in enumerate((('fog', fog(scene)), ('rain', rain(scene)), ('snow', snow(scene)))):
-        y = ytop - fh - k * (fh + g)
-        show(ax, np.clip(im, 0, 1), x0, y, fw, fh)
-        text(ax, x0 + fw + 1.8, y + fh / 2, nm, ha='left', va='center')
-    # accuracy over communication rounds (real)
+        xx = x0 + k * (fw + g)
+        show(ax, np.clip(im, 0, 1), xx, ytop - fh, fw, fh)
+        text(ax, xx + fw / 2, ytop - fh - 1.8, nm)
+    # accuracy under fog after 50 rounds (real): FedAvg, and FedTTA before and after label-free adaptation
     D = json.load(open(os.path.join(SRC, 'fedtta-fog.json')))
-    cx0, cx1 = 55.0, 100.0; cy0, cy1 = ytop - 3 * fh - 2 * g + 9, ytop - 3
-    lo, hi = 79.0, 91.0; Y = lambda v: cy0 + (np.array(v) - lo) / (hi - lo) * (cy1 - cy0)
-    n = len(D['fedavg']); X = cx0 + (cx1 - cx0) * np.arange(n) / (n - 1)
+    before, after, avg = D['fedtta_before'][-1], D['fedtta_after'][-1], D['fedavg'][-1]
+    lx, cx0, cx1 = x0, x0 + 24.0, 120 - x0 - 2.0; lo, hi = 80.0, 92.0; X = lambda v: cx0 + (v - lo) / (hi - lo) * (cx1 - cx0)
+    ya, yt, yx = 36.0, 26.0, 8.5
+    text(ax, lx, 45.0, 'accuracy under fog (CIFAR-10-C)', ha='left', va='center')
     for v in (80, 85, 90):
-        ax.plot([cx0, cx1], [Y(v), Y(v)], color=RULE, lw=.8, zorder=1)
-        text(ax, cx0 - 1.5, Y(v), f'{v}%', ha='right', va='center')
-    ax.plot(X, Y(D['fedavg']), color=MID, lw=1.4, zorder=3)
-    ax.plot(X, Y(D['fedtta_after']), color=GREEN, lw=1.9, zorder=4)
-    text(ax, cx1 + 1.5, Y(D['fedtta_after'][-1]), 'FedTTA', color=GREEN, ha='left', va='center')
-    text(ax, cx1 + 1.5, Y(D['fedavg'][-1]) - .5, 'FedAvg', ha='left', va='center')
-    text(ax, (cx0 + cx1) / 2, cy0 - 2.0, 'accuracy under fog, 50 rounds')
+        ax.plot([X(v), X(v)], [yx + 1.6, ya + 4.0], color=RULE, lw=.8, zorder=1)
+        text(ax, X(v), yx, f'{v}%')
+    text(ax, lx, ya, 'FedAvg', ha='left', va='center')
+    ax.plot([X(avg)], [ya], 'o', ms=6.0, mfc=MID, mec=MID, zorder=3)
+    text(ax, lx, yt, 'FedTTA', color=INK, ha='left', va='center')
+    ax.plot([X(before), X(after)], [yt, yt], color=GREEN, lw=2.0, alpha=.5, zorder=2, solid_capstyle='butt')
+    ax.plot([X(before)], [yt], 'o', ms=6.0, mfc=GROUND, mec=GREEN, mew=1.4, zorder=3)
+    ax.plot([X(after)], [yt], 'o', ms=6.0, mfc=GREEN, mec=GREEN, zorder=3)
+    text(ax, X(before), yt - 2.6, 'before', ha='center', va='top')
+    text(ax, X(after), yt - 2.6, 'adapted', color=GREEN, ha='center', va='top')
     save(fig, 'test-time-adaptation')
 
 

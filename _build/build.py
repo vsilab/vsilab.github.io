@@ -468,8 +468,19 @@ def page_teaching():
             + section('Independent Study and Research Advising', f'<ul class="rows">{advising}</ul>', cls='quiet ruled'))
 
 def page_resources():
-    return (page_head('Resources', 'Code from our papers, and the lab wiki.')
-            + section('Code', f'<p>Public repositories that accompany our papers are on {ext(SITE["github"], "GitHub")}.</p>', cls='quiet')
+    projects = [
+        ('RVO-MIS', 'RVOMIS', 'Estimate camera motion from monocular surgical video.'),
+        ('BCG-Former', 'BCGFormer', 'Classify hyperspectral images using band-contextual gating.'),
+        ('FedTTA', 'federated-tta', 'Study federated test-time adaptation under changing weather conditions.'),
+    ]
+    github = SITE['github'].rstrip('/')
+    software = ''.join(
+        f'<p>{ext(github + "/" + repo, title)} — {description}</p>'
+        for title, repo, description in projects
+    )
+    return (page_head('Resources', 'Research software and lab documentation.')
+            + section('Research Software', software
+                      + f'<p>{ext(github, "All research repositories on GitHub")}</p>', cls='quiet')
             + section('Lab Wiki', f'<p>Onboarding, compute, and lab practices for members are on the {ext(SITE["wiki"], "lab wiki")}.</p>', cls='quiet'))
 
 PAGES = [('index', 'Home', page_home), ('research', 'Research', page_research), ('people', 'Team', page_people),

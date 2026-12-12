@@ -7,6 +7,8 @@
 #   url:     link to the published version (a DOI link is best)
 #   code / project:  optional links
 #   note:    optional short note, e.g. "Equal contribution"
+# authors: list every author by name. Only consortium papers keep a short form, written as
+#          "A, B, et al., including Eungjoo Lee" or "X Consortium, including Eungjoo Lee".
 # Your own name is set in bold automatically. Order inside the file does not matter;
 # the site sorts each section by year, newest first.
 # ─────────────────────────────────────────────────────────────────────────────
@@ -115,7 +117,7 @@
   url: https://doi.org/10.1007/s10845-025-02726-x
 
 - title: "Investigating Machine Learning Algorithms to Classify Label-Free Images of Pancreatic Neuroendocrine Neoplasms"
-  authors: "Noelle Daigle, Shuyuan Guan, Suzann Duan, Thomas G. Knapp, et al., including Eungjoo Lee"
+  authors: "Noelle Daigle, Shuyuan Guan, Suzann Duan, Thomas G. Knapp, Eungjoo Lee, Ali Azhdarinia, Sukhen C. Ghosh, Solmaz AghaAmiri, Servando Hernandez Vargas, Naruhiko Ikoma, Jeannelyn Estrella, Martin J. Schnermann, Tobias Else, Michelle Kang Kim, Juanita L. Merchant, Travis W. Sawyer"
   venue: "Biophotonics Discovery"
   year: 2025
   type: journal
@@ -150,7 +152,7 @@
   url: https://doi.org/10.1038/s41598-023-45063-w
 
 - title: "Comparative Validation of Machine Learning Algorithms for Surgical Workflow and Skill Analysis with the HeiChole Benchmark"
-  authors: "Martin Wagner, Beat-Peter Müller-Stich, et al., including Eungjoo Lee"
+  authors: "Martin Wagner, Beat-Peter Müller-Stich, Anna Kisilenko, Duc Tran, Patrick Heger, Lars Mündermann, David M. Lubotsky, Benjamin Müller, Tornike Davitashvili, Manuela Capek, Annika Reinke, Carissa Reid, Tong Yu, Armine Vardazaryan, Chinedu Innocent Nwoye, Nicolas Padoy, Xinyang Liu, Eungjoo Lee, Constantin Disch, Hans Meine, Tong Xia, Fucang Jia, Satoshi Kondo, Wolfgang Reiter, Yueming Jin, Yonghao Long, Meirui Jiang, Qi Dou, Pheng Ann Heng, Isabell Twick, Kadir Kirtac, Enes Hosgor, Jon Lindström Bolmgren, Michael Stenzel, Björn von Siemens, Long Zhao, Zhenxiao Ge, Haiming Sun, Di Xie, Mengqi Guo, Daochang Liu, Hannes G. Kenngott, Felix Nickel, Moritz von Frankenberg, Franziska Mathis-Ullrich, Annette Kopp-Schneider, Lena Maier-Hein, Stefanie Speidel, Sebastian Bodenstedt"
   venue: "Medical Image Analysis"
   year: 2023
   type: journal

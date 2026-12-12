@@ -79,15 +79,22 @@ def pub_links(p):
     return out
 
 def short_authors(a):
-    """Lists of five or more authors are shortened to the first author plus 'et al., including Eungjoo Lee'."""
-    if ', including ' in a:                       # already shortened in the data, e.g. "A, B, et al., including ..."
+    """Every author is listed by name. Only consortium papers, whose author lists run to hundreds, keep the short
+    form written in the data ("A, B, et al., including Eungjoo Lee" or "X Consortium, including Eungjoo Lee")."""
+    if ', including ' in a:
         head = a.split(', including ')[0]
         return f'{head.split(",")[0].strip()} et al., including {OWNER}' if 'et al' in head else a
-    names = [n.strip() for n in a.split(',')]
-    if len(names) < 5 or OWNER not in names:
-        return a
-    return f'{OWNER} et al.' if names[0] == OWNER else f'{names[0]} et al., including {OWNER}'
+    return a
 
+
+def names_html(t):
+    """Author text as HTML: each name on one line (no break inside a name, not even at a hyphen; lines break only
+    after a comma), the lab's own name in bold."""
+    out = []
+    for x in t.split(', '):
+        h = e(x).replace(e(OWNER), f'<b>{e(OWNER)}</b>')
+        out.append(f'<span class="nw">{h}</span>' if x.strip() else h)
+    return ', '.join(out)
 
 def pub_item(p):
     title = ext(p['url'], e(p['title'])) if p.get('url') else e(p['title'])
@@ -99,10 +106,9 @@ def pub_item(p):
         rest = 'et al.' if short != p['authors'] else ', '.join(n[2:])
         short = f'{n[0]} and {n[1]}'
         eq, note_txt = (', ' + rest) if rest else '', ''
-        authors = (e(short).replace(OWNER, f'<b>{OWNER}</b>') + ' <span class="pub-note">(equal contribution)</span>'
-                   + e(eq).replace(OWNER, f'<b>{OWNER}</b>'))
+        authors = names_html(short) + ' <span class="pub-note">(equal contribution)</span>' + names_html(eq)
     else:
-        authors = e(short).replace(OWNER, f'<b>{OWNER}</b>')
+        authors = names_html(short)
     note = f' <span class="pub-note">({e(note_txt)})</span>' if note_txt else ''
     links = pub_links(p)
     srch = e(' '.join(str(p.get(k, '')) for k in ('title', 'authors', 'venue', 'year')).lower())
@@ -257,9 +263,9 @@ def oct_seg(image):
             f'<p class="oct-key">{key}</p>')
 
 def dvt_clip(images):
-    """Compression ultrasound as video: three consecutive frames of one clip, stacked (Fig. 2b of the lab's DVT
-    video-classification manuscript), and beside them the clip embeddings a frozen video encoder turns it into,
-    one vector per clip, drawn as a 5 x 7 block (five values, seven clips). The vector values are a schematic:
+    """Compression ultrasound as video: the stack of training clips from Fig. 2b of the lab's DVT video-classification
+    manuscript (each card one clip sampled uniformly from the same video), and beside it the clip embeddings a frozen
+    VideoMAE encoder and a token mean give, one vector (column) per clip, drawn as a 5 x 7 block. A schematic:
     close from clip to clip, as embeddings of one examination are. Shown still; the OCT beside it carries the motion."""
     import random
     r = random.Random(7)

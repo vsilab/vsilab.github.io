@@ -22,6 +22,20 @@
   type: journal
   status: to-appear
 
+- title: "Evaluating Vision–Language Models for Rehabilitation Repetition Counting"
+  authors: "Hansol Ko, Joseph Finkelstein, Eungjoo Lee"
+  venue: "IEEE Computing and Communication Workshop and Conference (CCWC)"
+  year: 2027
+  type: conference
+  status: to-appear
+
+- title: "Variance-Matched Soft ABTT for VideoMAE-Based DVT Compression Ultrasound Classification"
+  authors: "Yicheng Leng, Srikar Adhikari, Eungjoo Lee"
+  venue: "SPIE Medical Imaging"
+  year: 2027
+  type: conference
+  status: to-appear
+
 - title: "Global RETFound: A Protocol for the World’s First Global Medical Foundation Model"
   authors: "Paul Nderitu, Yukun Zhou, An Ran Ran, et al., including Eungjoo Lee"
   note: "Global RETFound Consortium"

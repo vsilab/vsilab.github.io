@@ -5,7 +5,6 @@
 #   type:    journal | conference | workshop | chapter | abstract | report
 #   status:  to-appear   (accepted, not yet published: shown with ", to appear" after the venue;
 #                         delete this line and add the url once it is published)
-#   hidden:  true        (keeps an entry off the site)
 #   url:     link to the published version (a DOI link is best)
 #   code / project:  optional links
 #   note:    optional short note, e.g. "Equal contribution"
@@ -16,7 +15,7 @@
 # ─────────────────────────────────────────────────────────────────────────────
 
 # ── Most recent (entries with "status: to-appear" show ", to appear" until published) ──
-- title: "Reliable Surgical Question Answering through Graph-Based Evidence Verification"
+- title: "Graph-Based Evidence Recovery for Surgical Question Answering"
   authors: "Eungjoo Lee, Manglam Srivastav, Abhimanyu Pandey"
   venue: "International Journal of Computer Assisted Radiology and Surgery"
   year: 2026
@@ -66,7 +65,6 @@
   year: 2027
   type: conference
   status: to-appear
-  hidden: true
 
 - title: "Segmentation Reliability under Developmental Distribution Shift in Volumetric Zebrafish Imaging"
   authors: "Puneeth Samarla, Juhyun Lee, Eungjoo Lee"
@@ -74,7 +72,6 @@
   year: 2027
   type: conference
   status: to-appear
-  hidden: true
 
 - title: "Prototype-Based Self-Supervised Distillation for Generalizable Medical Imaging Representation Learning"
   authors: "Soyoun Bang, Jeongwoo Ju, Sanjar Karshiev, Jiuk Hong, Eungjoo Lee, Heechul Jung"
@@ -82,7 +79,6 @@
   year: 2026
   type: conference
   status: to-appear
-  hidden: true
 
 - title: "Bandit-Based Adaptive Inference for Vision Transformers under Distribution Shift"
   authors: "Seok-Ju Hahn, Byeongwoo An, Eungjoo Lee"
@@ -90,7 +86,6 @@
   year: 2026
   type: conference
   status: to-appear
-  hidden: true
 
 # ── Book chapters ────────────────────────────────────────────────────────────
 - title: "AI and Cancer Research"

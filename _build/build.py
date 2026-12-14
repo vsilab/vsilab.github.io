@@ -20,7 +20,7 @@ def load(name):
         return yaml.safe_load(f)
 
 SITE, PEOPLE = load('site'), load('people')
-PUBS = [p for p in load('publications') if not p.get('hidden')]   # status: to-appear shows ', to appear'; hidden: true keeps an entry off the site
+PUBS = load('publications')   # status: to-appear (accepted, not yet published) shows ', to appear' after the venue
 RESEARCH, SERVICE, TEACH = load('research'), load('service'), load('teaching')
 BY_TITLE = {p['title'].strip(): p for p in PUBS}
 OWNER = 'Eungjoo Lee'

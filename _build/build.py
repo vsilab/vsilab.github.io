@@ -20,7 +20,7 @@ def load(name):
         return yaml.safe_load(f)
 
 SITE, PEOPLE = load('site'), load('people')
-PUBS = [p for p in load('publications') if p.get('status') != 'to-appear']   # accepted papers stay hidden until published
+PUBS = [p for p in load('publications') if not p.get('hidden')]   # status: to-appear shows ', to appear'; hidden: true keeps an entry off the site
 RESEARCH, SERVICE, TEACH = load('research'), load('service'), load('teaching')
 BY_TITLE = {p['title'].strip(): p for p in PUBS}
 OWNER = 'Eungjoo Lee'
@@ -65,12 +65,12 @@ def section(title, body, sid='', cls=''):
 def page_head(title, text, aside=''):
     return f'<section class="page-head"><h1>{title}</h1><p>{text}</p>' + (f'<p class="page-aside">{aside}</p>' if aside else '') + '</section>'
 
-def accepted(p):
-    """' (accepted)' after the venue of a paper accepted but not yet published (status: accepted)."""
-    return ' <span class="pub-note">(accepted)</span>' if p.get('status') == 'accepted' else ''
+def to_appear(p):
+    """', to appear' after the venue of a paper accepted but not yet published (status: to-appear), in plain type."""
+    return ', to appear' if p.get('status') == 'to-appear' else ''
 
 def venue_year(p):
-    return f'{e(p["venue"])}, {e(p["year"])}' + (' (accepted)' if p.get('status') == 'accepted' else '')
+    return f'{e(p["venue"])}, {e(p["year"])}{to_appear(p)}'
 
 def pub_links(p):
     out = []
@@ -118,7 +118,7 @@ def pub_item(p):
     srch = e(' '.join(str(p.get(k, '')) for k in ('title', 'authors', 'venue', 'year')).lower())
     return (f'<li class="pub" data-search="{srch}"><span class="pub-year">{e(p["year"])}</span>'
             f'<div class="pub-body"><p class="pub-title">{title}</p><p class="pub-meta">{authors}{note}</p>'
-            f'<p class="pub-meta"><i>{e(p["venue"])}</i>{accepted(p)}</p>'
+            f'<p class="pub-meta"><i>{e(p["venue"])}</i>{to_appear(p)}</p>'
             + (f'<p class="pub-links">{"".join(links)}</p>' if links else '') + '</div></li>')
 
 def keep(t):
@@ -155,9 +155,9 @@ def works(d):
         pub = ''
         if x.get('paper'):
             p = BY_TITLE.get(x['paper'].strip())
-            if not p or p.get('status') == 'to-appear':
-                sys.exit(f'research.yml: {x["label"]} names a paper that is not published in publications.yml: {x["paper"]}')
-            pub += f'<p class="wl-pub"><i>{venue_year(p)}</i></p>'
+            if not p:
+                sys.exit(f'research.yml: {x["label"]} names a paper that is not in publications.yml: {x["paper"]}')
+            pub += f'<p class="wl-pub"><i>{e(p["venue"])}, {e(p["year"])}</i>{to_appear(p)}</p>'
         if x.get('links'):
             pub += '<p class="pub-links">' + ''.join(ext(u, e(t)) for t, u in x['links']) + '</p>'
         rows += (f'<li><div class="wl-pic">{img}</div><div class="wl-text"><h3 class="wl-title">{e(x["label"])}</h3>'

@@ -4,6 +4,7 @@
 # To add a paper, copy an entry, paste it at the top of its type, and edit it.
 #   type:    journal | conference | workshop | chapter | abstract | report
 #   status:  to-appear   (the entry stays hidden on the site; delete this line once it is published)
+#            accepted    (the entry is shown, marked "accepted"; delete this line and add the url once it is published)
 #   url:     link to the published version (a DOI link is best)
 #   code / project:  optional links
 #   note:    optional short note, e.g. "Equal contribution"
@@ -14,6 +15,13 @@
 # ─────────────────────────────────────────────────────────────────────────────
 
 # ── Most recent (entries with "status: to-appear" are hidden until published) ──
+- title: "Reliable Surgical Question Answering through Graph-Based Evidence Verification"
+  authors: "Eungjoo Lee, Manglam Srivastav, Abhimanyu Pandey"
+  venue: "International Journal of Computer Assisted Radiology and Surgery"
+  year: 2026
+  type: journal
+  status: accepted
+
 - title: "Global RETFound: A Protocol for the World’s First Global Medical Foundation Model"
   authors: "Paul Nderitu, Yukun Zhou, An Ran Ran, et al., including Eungjoo Lee"
   note: "Global RETFound Consortium"

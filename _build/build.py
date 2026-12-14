@@ -65,8 +65,12 @@ def section(title, body, sid='', cls=''):
 def page_head(title, text, aside=''):
     return f'<section class="page-head"><h1>{title}</h1><p>{text}</p>' + (f'<p class="page-aside">{aside}</p>' if aside else '') + '</section>'
 
+def accepted(p):
+    """' (accepted)' after the venue of a paper accepted but not yet published (status: accepted)."""
+    return ' <span class="pub-note">(accepted)</span>' if p.get('status') == 'accepted' else ''
+
 def venue_year(p):
-    return f'{e(p["venue"])}, {e(p["year"])}'
+    return f'{e(p["venue"])}, {e(p["year"])}' + (' (accepted)' if p.get('status') == 'accepted' else '')
 
 def pub_links(p):
     out = []
@@ -114,7 +118,7 @@ def pub_item(p):
     srch = e(' '.join(str(p.get(k, '')) for k in ('title', 'authors', 'venue', 'year')).lower())
     return (f'<li class="pub" data-search="{srch}"><span class="pub-year">{e(p["year"])}</span>'
             f'<div class="pub-body"><p class="pub-title">{title}</p><p class="pub-meta">{authors}{note}</p>'
-            f'<p class="pub-meta"><i>{e(p["venue"])}</i></p>'
+            f'<p class="pub-meta"><i>{e(p["venue"])}</i>{accepted(p)}</p>'
             + (f'<p class="pub-links">{"".join(links)}</p>' if links else '') + '</div></li>')
 
 def keep(t):

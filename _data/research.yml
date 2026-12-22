@@ -106,7 +106,7 @@ directions:
         - - Paper
           - https://ieeexplore.ieee.org/document/10981292
         illustrative: true
-        note: Graph dilation and shrinkage on one subject; connections and chosen regions are examples
+        note: Graph dilation and shrinkage of one subject’s connectivity matrix; strengths and chosen regions are examples
     topics:
       - Foundation models for medical and ophthalmic imaging
       - Surgical video understanding

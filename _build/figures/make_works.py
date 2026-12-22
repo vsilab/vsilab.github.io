@@ -247,8 +247,8 @@ def indoor_slam():
 def brain():
     """The lab's self-supervision on connectomes (ISBI 2025, arXiv 2501.16346, Sec. 3 and Fig. 2). From one subject's graph
     two views are made: every edge of a few randomly chosen regions is strengthened (dilation) or weakened (shrinkage),
-    and the encoder learns to match the two views. An illustration of the method: region coordinates are real, each region
-    is joined to its nearest regions of the same network, and the chosen regions are examples."""
+    and the encoder learns to match the two views. The views are drawn as connectivity matrices. An illustration of the method: region
+    coordinates are real; the edges, connection strengths and chosen regions are examples."""
     fig, ax = tile()
     mni = plt.imread(os.path.join(SRC, 'mni152-axial.png')); g_ = mni if mni.ndim == 2 else mni[..., 0]
     info = json.load(open(os.path.join(SRC, 'mni152-rois.json'))); H_, W_ = info['shape']
@@ -258,37 +258,35 @@ def brain():
     for a_ in range(n):
         same = sorted([b_ for b_ in range(n) if b_ != a_ and nets[b_] == nets[a_]], key=lambda b_: np.hypot(*(R[a_] - R[b_])))
         for b_ in same[:2]: edges.add((min(a_, b_), max(a_, b_)))
-    deg = lambda k: sum(k in e_ for e_ in edges)
-    def pick(net, right):                                             # the best-connected region of a network, by side
-        c = [k for k in range(n) if nets[k] == net and (R[k, 0] > W_ / 2) == right]
-        return max(c, key=lambda k: (deg(k), R[k, 1]))
-    def slice_(cx, cy, h, k, up=(), down=()):
-        """One brain with its graph; up: regions whose edges are strengthened, down: weakened; k: line scale."""
-        w = h * W_ / H_; x0, y0 = cx - w / 2, cy - h / 2
-        show(ax, np.dstack([g_, g_, g_, np.clip((g_ - .04) * 12, 0, 1) * (.42 if SUFFIX == '' else .32)]), x0, y0, w, h, z=1)
-        P = np.c_[x0 + (R[:, 0] + .5) / W_ * w, y0 + (R[:, 1] + .5) / H_ * h]
-        base = NAVY
-        for a_, b_ in sorted(edges):
-            if {a_, b_} & set(up): st = dict(color=GREEN, lw=3.0 * k, zorder=3)
-            elif {a_, b_} & set(down): st = dict(color=AMBER, lw=1.1 * k, ls=(0, (1.6, 1.6)), zorder=3)
-            else: st = dict(color=base, lw=1.2 * k, zorder=2)
-            ax.plot(*zip(P[a_], P[b_]), **st)
-        for q, (x, y) in enumerate(P):
-            on, off = q in up, q in down
-            ax.plot([x], [y], 'o', ms=(8.2 if on else 5.6 if off else 4.8) * k, mfc=GREEN if on else GROUND if off else base,
-                    mec=AMBER if off else GROUND, mew=1.3 * k if off else .8 * k, zorder=5)
-    slice_(25, 50, 58, 1.0)
-    text(ax, 25, 15.5, 'one subject')
-    slice_(82, 68.5, 37, .82, up=(pick('FrontoParietal', False),), down=(pick('DefaultMode', False),))
-    slice_(82, 28.5, 37, .82, up=(pick('Visual', False),), down=(pick('FrontoParietal', True),))
-    arrow(ax, (51, 54), (63, 63), color=GREY); arrow(ax, (51, 46), (63, 35), color=GREY)
-    ax.add_patch(FancyArrowPatch((101, 63), (101, 34), arrowstyle='<|-|>', mutation_scale=11, lw=1.3, color=GREY,
-                                 connectionstyle='arc3,rad=-.35', shrinkA=0, shrinkB=0, zorder=3))
-    text(ax, 108.5, 48.5, 'match', va='center', ha='left', size=13)
-    # key
-    ax.plot([5, 10], [4.6, 4.6], color=GREEN, lw=3.0); text(ax, 11.8, 4.6, 'dilated', ha='left', va='center', size=13)
-    ax.plot([29, 34], [4.6, 4.6], color=AMBER, lw=1.3, ls=(0, (1.6, 1.6))); text(ax, 35.8, 4.6, 'shrunk', ha='left', va='center', size=13)
-    text(ax, 82, 4.6, 'two augmented views', va='center')
+    # the subject's graph on one slice
+    h = 58.0; w = h * W_ / H_; x0, y0 = 26 - w / 2, 50 - h / 2
+    show(ax, np.dstack([g_, g_, g_, np.clip((g_ - .04) * 12, 0, 1) * (.42 if SUFFIX == '' else .32)]), x0, y0, w, h, z=1)
+    P = np.c_[x0 + (R[:, 0] + .5) / W_ * w, y0 + (R[:, 1] + .5) / H_ * h]
+    for a_, b_ in edges: ax.plot(*zip(P[a_], P[b_]), color=NAVY, lw=1.2, zorder=2)
+    ax.plot(P[:, 0], P[:, 1], 'o', ms=4.8, mfc=NAVY, mec=GROUND, mew=.8, zorder=5)
+    # the same regions as a connectivity matrix, ordered by network; example strengths: high within a network, falling
+    # with distance. In each view one region's whole row and column is strengthened and another's weakened.
+    order = sorted(range(n), key=lambda k: (nets[k], R[k, 0] > W_ / 2, R[k, 1]))
+    D = np.hypot(*(R[order][:, None] - R[order][None]).transpose(2, 0, 1)); N = np.array([nets[k] for k in order])
+    C = np.where(N[:, None] == N[None], .42 + .4 * np.exp(-D / 60), .06 + .26 * np.exp(-D / 45))
+    g0 = np.array(to_rgb(GROUND)); col = lambda c: np.array(to_rgb(c))
+    def matrix(cx, cy, size, up, down):
+        M = g0 + C[..., None] * (col(NAVY) - g0)
+        for q, c, f in ((down, AMBER, lambda v: .28 + .34 * v), (up, GREEN, lambda v: .72 + .28 * v)):
+            line = g0 + f(C[q])[:, None] * (col(c) - g0)
+            M[q, :] = line; M[:, q] = line
+        show(ax, M, cx - size / 2, cy - size / 2, size, size, interp='nearest')
+        ax.add_patch(Rectangle((cx - size / 2, cy - size / 2), size, size, fc='none', ec=MID, lw=.8, zorder=4))
+    S = 32.0
+    matrix(82, 66.0, S, 8, 24); matrix(82, 28.0, S, 20, 4)
+    arrow(ax, (52, 54), (62.5, 62), color=GREY); arrow(ax, (52, 46), (62.5, 34), color=GREY)
+    ax.add_patch(FancyArrowPatch((101, 60), (101, 34), arrowstyle='<|-|>', mutation_scale=11, lw=1.3, color=GREY,
+                                 connectionstyle='arc3,rad=-.32', shrinkA=0, shrinkB=0, zorder=3))
+    text(ax, 107.5, 47, 'match', va='center', ha='left', size=13)
+    text(ax, 26, 15.5, 'one subject')
+    text(ax, 82, 4.6, 'two views', va='center')
+    ax.add_patch(Rectangle((6, 3.1), 3, 3, fc=GREEN, ec='none')); text(ax, 10.8, 4.6, 'dilated', ha='left', va='center', size=13)
+    ax.add_patch(Rectangle((29, 3.1), 3, 3, fc=g0 + .45 * (col(AMBER) - g0), ec='none')); text(ax, 33.8, 4.6, 'shrunk', ha='left', va='center', size=13)
     save(fig, 'brain-connectivity')
 
 

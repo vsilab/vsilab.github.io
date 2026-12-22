@@ -1264,3 +1264,6 @@ body>main{flex:1 0 auto}
   .ov-eff .kd .eff-m{display:none}
   .kd-bars{height:48px;margin-bottom:10px}
 }
+
+/* The directions' titles are questions: on wide screens they wrap within the caption column, clear of the panel at the right */
+@media (min-width:761px){.slide-title{max-width:9.8em;text-wrap:balance}}

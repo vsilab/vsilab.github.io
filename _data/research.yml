@@ -17,38 +17,38 @@
 
 directions:
   - id: multimodal
-    title: Multimodal Perception and Decision Systems
-    summary: Models that combine images, video, audio, and text, and decide when the evidence is enough to act.
+    title: When is the evidence enough to decide?
+    summary: 'Selective prediction and active perception. A model that always answers is not a reliable one: when its evidence falls short, it should abstain, refer the case, or look again.'
     # works: every line of work in this direction, one row of the Research page list each: its picture
     #        (assets/research/works, drawn by _build/figures/make_works.py: same canvas, ground, subject box,
     #        and label size), then label (the row's title), about (what the work is, naming any partner in the
     #        sentence), and note (what the picture shows, after the word 'Figure', or 'Illustrative example' when
-    #        illustrative: true). paper: the exact title of a published paper in publications.yml (its venue and
+    #        illustrative: true). paper: the exact title of a paper in publications.yml, or a list of them (venue and
     #        year are shown) and links: [label, url] pairs (Paper, Code, Project page, Dataset, Preprint), verified;
     #        a row with neither shows only its figure line
     works:
       - image: retrieval.webp
-        label: Object retrieval
-        about: We ask a robot in words for an object it cannot yet see; it grasps only when its observations support the request, and otherwise acts to reveal more. The robot is in Shinkyu Park’s lab at KAUST, our partner in this work.
-        note: 'Four frames from one trial: the target covered, the cover removed, the container re-observed, the target grasped'
-      - image: neutral-sentiment.webp
-        label: Multimodal sentiment
-        about: A video clip can be neutral overall while its words, voice, and face carry sentiment of their own. Hierarchical neutral supervision distinguishes four kinds of neutral clip by the sentiment polarity of each modality.
-        note: 'The four neutral subtypes, defined by the polarity of the text, audio, and vision annotations; every row is neutral overall'
-      - image: deferral-ultrasound.webp
-        label: Deferral in DVT ultrasound
-        about: We classify compression ultrasound videos for deep vein thrombosis and defer low-scoring predictions for clinical review. Our clinical partner is the Department of Emergency Medicine at the University of Arizona College of Medicine – Tucson.
-        note: 'Frames from the four categories of 823 expert-labeled videos: visible clot (136), suboptimal compression (84), good compression (502), and incompressible without visible clot (101); right, a schematic of selective prediction'
+        label: Active perception for language-guided grasping
+        about: Under occlusion, the object named in an instruction may not yet be visible. The robot grasps only when its observations support the instruction; otherwise it acts to reveal more and observes again.
+        note: 'Four frames from one trial: the target covered, the cover removed, the container re-observed, the target grasped. Robot: Shinkyu Park’s lab, KAUST'
+      - image: evidence-recovery.webp
+        label: Evidence recovery for surgical question answering
+        about: A language model can answer fluently from incomplete evidence. We link each required proposition and its qualifications to source passages, detect what is missing, and recover it before the model answers or abstains. Under tight evidence limits, recovery raised the yield of supported answers over lexical retrieval; a graph gave no advantage over careful text planning.
+        paper: Graph-Based Evidence Recovery for Surgical Question Answering
+        links:
+        - - Code
+          - https://github.com/vsi-lab/GER
+        note: Answers judged complete and supported by their citations, of 15 questions, at three evidence limits (automated assessment)
       - image: deferral-bscan.webp
-        label: Deferral in ocular ultrasound
-        about: We design a rule that decides which multi-view ocular B-scan examinations a model may pre-label and which go to an expert (800 eye examinations, 369 subjects). We develop it with the Department of Ophthalmology at Jeju National University Hospital, Korea.
-        note: 'Of 120 held-out examinations, the balanced rule pre-labeled 97 (80.8% coverage) with 5 errors among accepted cases; the conservative rule, 70 (58.3%) with 1'
+        label: Selective prediction in clinical ultrasound
+        about: A model that accepts more cases makes more errors. For multi-view ocular B-scan examinations, a selection rule sets which the model pre-labels and which are referred to an expert, along a risk–coverage trade-off. In compression ultrasound for deep vein thrombosis, we classify the quality of the compression with the presence of thrombus, and defer low-scoring videos.
+        note: Ocular ultrasound. Of 120 held-out examinations, the balanced rule pre-labeled 97 (80.8% coverage) with 5 errors among accepted cases; the conservative rule, 70 (58.3%) with 1
     topics:
       - Vision-language models for perception and robotics
       - Multimodal reasoning under uncertainty
       - Human-centered decision support
     figure: overview-multimodal.svg
-    short: Multimodal Perception
+    short: Evidence and Decision
     banner:
       image: banner-thinker.webp
       position: 50% 36%
@@ -61,38 +61,44 @@ directions:
         steps: [Observe, Remove cover, Re-observe, Grasp]
 
   - id: medical
-    title: Visual Representation and 3D Understanding
-    summary: Medical images, surgical video, human motion, brain connectivity, and 3D maps of indoor scenes.
+    title: What should a representation make explicit?
+    summary: Interpretable, multimodal, and geometric representation learning. Models of equal accuracy can represent the same input very differently; we seek representations that preserve the structure a decision depends on.
     works:
-      - image: retinal-grading.webp
-        label: Retinal grading
-        about: We grade diabetic retinopathy from fundus photographs with concept bottleneck models, which predict clinical concepts a reader can inspect, and test them under domain shift. The University of Arizona’s Department of Ophthalmology and Vision Science collaborates with us on it.
-        paper: 'Mitigating Domain Shift in Concept Bottleneck Models for Diabetic Retinopathy Grading via Learnable Concept Projection'
-        links: [[Paper, 'https://doi.org/10.1117/12.3088213']]
-        illustrative: true
-        note: 'The five ICDR grades, shown with a public-domain (CC0) photograph of a normal eye'
-      - image: retinal-layers.webp
-        label: Retinal layers
-        about: Optical coherence tomography images the retina in cross-section, layer by layer. We study how models interpret the individual retinal layers, which carry much of the diagnostic information.
-        note: 'An OCT B-scan from the public NR206 dataset with its reference layer annotations'
+      - image: affect.webp
+        label: Multimodal sentiment and emotion recognition
+        about: Affect is carried jointly by words, voice, and face, and depends on what was said before. We recognize emotion in conversation from all three modalities, and separate utterances labeled neutral into four subtypes by the polarity of each modality.
+        note: Left, an utterance in the context of its dialogue, as in the public MELD corpus (schematic); right, the four neutral subtypes, defined by the polarity of text (T), audio (A), and vision (V)
       - image: indoor-slam.webp
-        label: Indoor SLAM
-        about: A TurtleBot 4 maps a room online from its onboard camera. The scene is kept as 3D Gaussians (Gaussian splatting SLAM), so the map can be rendered from any viewpoint while it is still being built.
-        note: 'The full-room map, rendered from its 3D Gaussians'
-      - image: brain-connectivity.webp
-        label: Brain connectivity
-        about: Resting-state functional MRI is summarized as a graph of brain regions and their connections. A self-supervised graph transformer learns a representation of each subject from this graph for autism detection.
-        note: 'Brain regions as a graph and graph-transformer attention (schematic); t-SNE of subject embeddings, control and autism (ABIDE)'
+        label: Online mapping with 3D Gaussians
+        about: A mobile robot must build its map while it moves. A TurtleBot 4 reconstructs a room online from its onboard camera as a set of 3D Gaussians, so the scene can be rendered from any viewpoint while it is still being mapped.
+        note: The full-room map, rendered from its 3D Gaussians
       - image: endoscope-motion.webp
-        label: Endoscope motion
-        about: In minimally invasive surgery, the endoscope’s camera motion must be estimated from its video alone. RVO-MIS is a monocular visual odometry method designed to remain robust in surgical scenes.
+        label: Monocular visual odometry in minimally invasive surgery
+        about: Tissue deformation, sparse texture, and a light source that moves with the camera violate the assumptions of classical visual odometry. RVO-MIS estimates endoscope ego-motion from monocular video under these conditions.
         paper: 'RVO-MIS: Robust Visual Odometry for Minimally Invasive Surgery'
-        links: [[Paper, 'https://proceedings.mlr.press/v315/wang26b.html'], [Code, 'https://github.com/vsi-lab/RVOMIS'], [Project page, 'https://cho-wang001.github.io/rvomis/']]
+        links:
+        - - Paper
+          - https://proceedings.mlr.press/v315/wang26b.html
+        - - Code
+          - https://github.com/vsi-lab/RVOMIS
+        - - Project page
+          - https://cho-wang001.github.io/rvomis/
         note: 'SCARED sequence 1 (197 frames): the RVO-MIS camera trajectory and ground truth, top view, origin-aligned'
-      - image: rehab-counting.webp
-        label: Rehabilitation exercise
-        about: We count sit-to-stand repetitions in ordinary video with a temporal head on frozen vision-language model features, trained with both event labels and the clip-level count. We carry this out together with the Arizona Telemedicine Program.
-        note: 'Frames of one repetition with estimated pose, for illustration. Exact count in 75.0% of 60 two-minute recordings (C-MHAD; leave-one-subject-out, mean of three seeds)'
+      - image: fundus-eye-kidney.webp
+        label: Fundus photography, from eye to kidney
+        about: One photograph of the retina carries evidence of ocular and systemic disease. Concept bottleneck models grade diabetic retinopathy through clinical concepts that a reader can inspect, with a learnable projection to mitigate domain shift. For chronic kidney disease, we develop models for detection and severity assessment that build on RETFound and combine the photograph with clinical data.
+        paper:
+        - Chronic Kidney Disease Detection from Retinal Fundus Images Using the RETFound Foundation Model
+        - Mitigating Domain Shift in Concept Bottleneck Models for Diabetic Retinopathy Grading via Learnable Concept Projection
+        links:
+        - - Paper
+          - https://doi.org/10.1117/12.3088213
+        illustrative: true
+        note: A public-domain (CC0) photograph of a normal eye, with the ICDR grades of diabetic retinopathy and the KDIGO GFR categories of chronic kidney disease
+      - image: brain-connectivity.webp
+        label: Self-supervised learning on functional connectomes
+        about: Resting-state functional MRI yields a functional connectome, a graph of brain regions and their correlated activity. A graph transformer pretrained by self-supervision learns subject-level representations for autism classification.
+        note: Brain regions as a graph and graph-transformer attention (schematic); t-SNE of subject embeddings, control and autism (ABIDE)
     topics:
       - Foundation models for medical and ophthalmic imaging
       - Surgical video understanding
@@ -100,7 +106,7 @@ directions:
       - Graph learning on brain connectivity
       - 3D mapping for indoor robots
     figure: overview-medical.svg
-    short: Visual Representation
+    short: Representation
     banner:
       note: Retinal images, ultrasound, and 3D maps from a moving robot
       gallery:
@@ -110,34 +116,37 @@ directions:
         - {side: right, kind: dvt, images: [dvt-clip-1.webp, dvt-clip-2.webp, dvt-clip-3.webp], label: Compression ultrasound, task: Clip embeddings for DVT screening}
 
   - id: reliable
-    title: Reliable and Efficient AI Systems
-    summary: Models that stay reliable under distribution shift and run on limited hardware, through test-time adaptation and distillation.
+    title: What does reliability need when resources are scarce?
+    summary: Weak supervision, efficient inference, and test-time adaptation. Labels, computation, and clean data are limited wherever models are deployed; we ask how much of each a sound decision requires.
     works:
-      - image: wsi-selection.webp
-        label: Patch selection on slides
-        about: A whole-slide image holds billions of pixels, too many to process at full resolution. AAMIL scores each patch for routing and classifies the slide from the small set of patches it pools.
-        note: 'A TCGA-BRCA slide of 126,401 × 86,891 pixels and the patches pooled from it, coloured by routing score; one region magnified 4×'
-      - image: distribution-shift.webp
-        label: Distribution shift
-        about: Models trained on clean data meet blurred, noisy, and otherwise degraded inputs in use. Under such shift, accuracy can fall while confidence stays high; we study how to detect the shift and adapt to it.
-        illustrative: true
-        note: 'ViT-B/16 features and a logistic-regression head on scikit-learn digits (3 classes, 165 test images): under the strongest blur, contrast loss, and noise, accuracy falls to 33%, chance, while the mean top-class probability stays at 87%'
-      - image: distillation.webp
-        label: Knowledge distillation
-        about: A large teacher model passes what it has learned to a compact student. The student keeps as much of the teacher’s accuracy as it can while running on limited hardware.
-        illustrative: true
-        note: 'A single-head student learns from a multi-head teacher; the attention maps are schematic'
+      - image: token-pruning.webp
+        label: Token pruning under distribution shift
+        about: Attention decides which image tokens a pruned vision transformer keeps, and attention itself degrades under shift. RepUCB adds an uncertainty bonus for feature directions that earlier selections have rarely covered, updated online from unlabeled images with the backbone frozen.
+        links:
+        - - Code
+          - https://github.com/vaseline555/RepUCB
+        note: RepUCB relative to full-token DeiT-S on eight ImageNet-C corruptions at severity 5; mean top-1 accuracy 49.3% against 47.6%, at 3.44 against 4.60 GFLOPs
       - image: test-time-adaptation.webp
-        label: Test-time adaptation
-        about: We study how models trained across clients adapt to fog without labels. The public CIFAR-10-C implementation adapts a global model on a shared stream of test images.
-        links: [[Code, 'https://github.com/vsi-lab/federated-tta']]
-        note: 'Fog, snow, and frost on a sample photograph; below, accuracy on CIFAR-10-C fog for FedAvg and for FedTTA before and after label-free adaptation, from the archived round-50 logs'
+        label: Federated test-time adaptation
+        about: The test distribution departs from that of training, and labels do not follow. A model trained across clients is adapted at test time on the unlabeled images it receives.
+        links:
+        - - Code
+          - https://github.com/vsi-lab/federated-tta
+        note: Fog, snow, and frost on a sample photograph; below, accuracy on CIFAR-10-C fog for FedAvg and for FedTTA before and after label-free adaptation, from the archived round-50 logs
+      - image: wsi-selection.webp
+        label: Multiple-instance learning for whole-slide images
+        about: A gigapixel slide carries a single label, and few of its patches bear on the diagnosis. AAMIL scores each patch for routing and classifies the slide from the small set it pools.
+        note: A TCGA-BRCA slide of 126,401 × 86,891 pixels and the patches pooled from it, colored by routing score; one region magnified 4×
+      - image: zebrafish-shift.webp
+        label: Segmentation reliability under developmental shift
+        about: As an embryo develops, its anatomy departs from the images a model was trained on. In volumetric zebrafish imaging, we hold out each developmental day in turn, with equal training budgets, to measure what is lost and whether overlap and component-level scores agree on it.
+        note: Sections from three days of one fish; mean Dice on 63 held-out 3D frames, with and without the target day in training
     topics:
       - Robustness to distribution shift; test-time adaptation
       - Knowledge distillation and compact models
       - Efficient adaptation of foundation models
     figure: overview-reliable.svg
-    short: Reliable and Efficient AI
+    short: Reliability under Constraint
     banner:
       image: banner-victory.webp
       position: 50% 34%

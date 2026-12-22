@@ -94,7 +94,7 @@
   type: conference
   status: to-appear
 
-- title: "Bandit-Based Adaptive Inference for Vision Transformers under Distribution Shift"
+- title: "Uncertainty-Aware Token Pruning for Vision Transformers under Distribution Shift"
   authors: "Seok-Ju Hahn, Byeongwoo An, Eungjoo Lee"
   venue: "Asilomar Conference on Signals, Systems, and Computers"
   year: 2026

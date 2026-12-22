@@ -154,10 +154,9 @@ def works(d):
         # a published paper: its venue and year as on the Publications page, then the verified links (Paper, Code, ...)
         pub = ''
         if x.get('paper'):
-            p = BY_TITLE.get(x['paper'].strip())
-            if not p:
-                sys.exit(f'research.yml: {x["label"]} names a paper that is not in publications.yml: {x["paper"]}')
-            pub += f'<p class="wl-pub"><i>{e(p["venue"])}, {e(p["year"])}</i>{to_appear(p)}</p>'
+            for t in ([x['paper']] if isinstance(x['paper'], str) else x['paper']):
+                p = BY_TITLE[t.strip()]
+                pub += f'<p class="wl-pub"><i>{e(p["venue"])}, {e(p["year"])}</i>{to_appear(p)}</p>'
         if x.get('links'):
             pub += '<p class="pub-links">' + ''.join(ext(u, e(t)) for t, u in x['links']) + '</p>'
         rows += (f'<li><div class="wl-pic">{img}</div><div class="wl-text"><h3 class="wl-title">{e(x["label"])}</h3>'
@@ -392,7 +391,7 @@ def page_home():
               f'<p><a href="mailto:{e(SITE["email"])}">{e(SITE["email"])}</a></p></section>')
 
 def page_research():
-    out = [page_head('Research', 'Our research investigates how vision systems can make reliable decisions with limited information and computing resources. We pursue this question across medicine and the physical world.',
+    out = [page_head('Research', 'We ask one question: when can a vision system trust what it sees? A robot reaching for a hidden object and a model reading a scan face the same problem: to decide from limited evidence, with limited computation.',
                      'Selected work, published and in progress.')]
     for n, d in enumerate(RESEARCH['directions']):
         topics = ''.join(f'<li>{e(t)}</li>' for t in d['topics'])

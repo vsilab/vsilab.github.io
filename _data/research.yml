@@ -102,7 +102,7 @@ directions:
         links:
         - - Paper
           - https://ieeexplore.ieee.org/document/10981292
-        note: Left, brain regions as a graph (illustrative); right, mean AUROC over five runs on ABIDE for our method and six graph-based methods
+        note: Left, brain regions as a graph (illustrative); right, AUROC on ABIDE for our method and six graph-based methods, mean and standard deviation over five runs
     topics:
       - Foundation models for medical and ophthalmic imaging
       - Surgical video understanding

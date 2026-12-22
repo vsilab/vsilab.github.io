@@ -269,16 +269,21 @@ def brain():
         if nt == 'Other': ax.plot([x], [y], 'o', ms=3.2, mfc=GROUND, mec=MID, mew=.8, zorder=4)
         else: ax.plot([x], [y], 'o', ms=4.6, mfc=net_col[nt], mec=GROUND, mew=.9, zorder=4)
     text(ax, c1, 12.0, 'brain regions as a graph')
-    # mean AUROC over five runs on ABIDE, Table 1 of the ISBI 2025 paper; bars run from zero
-    rows = (('Ours', 82.6), ('BNT', 76.3), ('FBNetGen', 75.6), ('SAN', 71.3), ('BrainGB', 69.7), ('Graphormer', 63.5), ('BrainGNN', 62.4))
-    x0, b0, b1 = 58.0, 80.0, 107.0
-    text(ax, x0, 80, 'AUROC on ABIDE (%)', color=INK, ha='left', va='center')
-    for k, (nm, v) in enumerate(rows):
-        y = 70 - k * 8.6; on = k == 0
-        text(ax, x0, y, nm, color=INK if on else GREY, ha='left', va='center')
-        ax.add_patch(Rectangle((b0, y - 1.5), b1 - b0, 3.0, fc=TRACK, ec='none', zorder=2))
-        ax.add_patch(Rectangle((b0, y - 1.5), (b1 - b0) * v / 100, 3.0, fc=GREEN if on else MID, ec='none', zorder=3))
-        text(ax, 118, y, f'{v:.1f}', color=INK if on else GREY, ha='right', va='center')
+    # AUROC on ABIDE, mean and standard deviation over five runs (Table 1 of the ISBI 2025 paper), as points on one scale
+    rows = (('Ours', 82.6, 1.8), ('BNT', 76.3, 3.0), ('FBNetGen', 75.6, 1.2), ('SAN', 71.3, 2.1), ('BrainGB', 69.7, 3.3),
+            ('Graphormer', 63.5, 3.7), ('BrainGNN', 62.4, 3.5))
+    xn, b0, b1, lo, hi = 77.0, 80.0, 117.0, 57.0, 86.0
+    U = lambda v: b0 + (v - lo) / (hi - lo) * (b1 - b0)
+    top, step = 70.0, 6.9; bot = top - step * (len(rows) - 1) - 4.0
+    for v in (60, 70, 80):
+        ax.plot([U(v)] * 2, [bot, top + 4], color=RULE, lw=.8, zorder=1)
+        text(ax, U(v), bot - 1.8, f'{v}', size=12)
+    for k, (nm, m_, sd) in enumerate(rows):
+        y = top - k * step; on = k == 0; col = GREEN if on else MID
+        text(ax, xn, y, nm, color=INK if on else GREY, ha='right', va='center', size=13)
+        ax.plot([U(m_ - sd), U(m_ + sd)], [y, y], color=col, lw=1.5, solid_capstyle='butt', zorder=3)
+        ax.plot([U(m_)], [y], 'o', ms=6.4 if on else 5.0, mfc=col, mec='none', zorder=4)
+    text(ax, 88.0, 12.0, 'AUROC on ABIDE (%)')
     save(fig, 'brain-connectivity')
 
 

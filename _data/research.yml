@@ -97,12 +97,12 @@ directions:
         note: A public-domain (CC0) photograph of a normal eye, with the ICDR grades of diabetic retinopathy and the KDIGO GFR categories of chronic kidney disease
       - image: brain-connectivity.webp
         label: Self-supervised representations of functional connectivity
-        about: "A functional connectome makes the relations between brain regions explicit. Labeled fMRI cohorts are often small, so we pretrain a graph transformer on connectomes with a contrastive objective and no diagnostic labels. On ABIDE, it then classifies autism with an AUROC of 0.826 and an accuracy of 74%."
+        about: "A functional connectome makes the relations between brain regions explicit. Labeled fMRI cohorts are often small, so we pretrain a graph transformer on connectomes with a contrastive objective and no diagnostic labels. On ABIDE, it classifies autism with an AUROC of 82.6%, against 76.3% for the strongest of six graph-based baselines."
         paper: Self-Supervised Graph Transformer with Contrastive Learning for Brain Connectivity Analysis towards Improving Autism Detection
         links:
         - - Paper
           - https://ieeexplore.ieee.org/document/10981292
-        note: Brain regions as a graph and graph-transformer attention (schematic); t-SNE of subject embeddings, control and autism (ABIDE), from the lab’s structure-guided transformer study
+        note: Left, brain regions as a graph (illustrative); right, mean AUROC over five runs on ABIDE for our method and six graph-based methods
     topics:
       - Foundation models for medical and ophthalmic imaging
       - Surgical video understanding

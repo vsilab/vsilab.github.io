@@ -245,10 +245,9 @@ def indoor_slam():
 
 
 def brain():
-    """Brain connectivity: brain regions as a graph on an axial slice (left); a graph transformer, in which each region
-    is updated from its neighbours in the graph and attends to every other region (right, top; schematic); and the
-    subject embedding it learns on ABIDE, control and autism (right, bottom; t-SNE positions read from Fig. 3 of the
-    lab's structure-guided transformer study)."""
+    """Brain connectivity: brain regions as a graph on an axial slice (left; illustrative: real region coordinates, each
+    joined to its nearest regions of the same network), and AUROC on ABIDE for the lab's self-supervised graph
+    transformer and six graph-based methods (right; Table 1 of the ISBI 2025 paper, arXiv 2501.16346)."""
     fig, ax = tile()
     mni = plt.imread(os.path.join(SRC, 'mni152-axial.png')); g_ = mni if mni.ndim == 2 else mni[..., 0]
     info = json.load(open(os.path.join(SRC, 'mni152-rois.json'))); H_, W_ = info['shape']
@@ -269,35 +268,17 @@ def brain():
     for (x, y), nt in zip(P, nets):
         if nt == 'Other': ax.plot([x], [y], 'o', ms=3.2, mfc=GROUND, mec=MID, mew=.8, zorder=4)
         else: ax.plot([x], [y], 'o', ms=4.6, mfc=net_col[nt], mec=GROUND, mew=.9, zorder=4)
-    LY = 12.0                                                         # one baseline for the lower labels
-    text(ax, c1, LY, 'brain regions as a graph')
-    # graph-transformer attention: grey edges are the graph; the shade of each region is the attention it receives from
-    # one region (ringed), strongest within two hops of it in the graph (schematic)
-    gx0, gx1, gy0, gy1 = 58.0, 114.0, 59.0, 83.0
-    Q = np.array([[.02, .45], [.2, .95], [.22, .08], [.46, .52], [.66, 1.0], [.7, .05], [.86, .62], [1.0, .2]])
-    Q = np.c_[gx0 + Q[:, 0] * (gx1 - gx0), gy0 + Q[:, 1] * (gy1 - gy0)]
-    E = [(0, 1), (0, 2), (1, 3), (2, 3), (3, 4), (3, 5), (4, 6), (5, 6), (6, 7), (5, 7)]
-    for a_, b_ in E: ax.plot(*zip(Q[a_], Q[b_]), color=MID, lw=1.0, zorder=2)
-    q = 3; att = {1: .95, 2: .8, 4: .85, 5: .7, 0: .42, 6: .38, 7: .14}
-    g0, g1 = np.array(to_rgb(GROUND)), np.array(to_rgb(GREEN))
-    for k_, (x, y) in enumerate(Q):
-        if k_ == q:
-            ax.plot([x], [y], 'o', ms=7.0, mfc=NAVY, mec=NAVY, zorder=5)
-            ax.plot([x], [y], 'o', ms=12.0, mfc='none', mec=NAVY, mew=.9, zorder=5)
-        else:
-            ax.plot([x], [y], 'o', ms=8.0, mfc=g0 + att[k_] * (g1 - g0), mec=GREEN, mew=.9, zorder=5)
-    text(ax, (gx0 + gx1) / 2, gy0 - 3.4, 'graph-transformer attention')
-    # the subject embedding it learns: t-SNE positions from the study, drawn at equal aspect
-    T = json.load(open(os.path.join(SRC, 'sgt-tsne.json')))
-    allp = np.array(T['control'] + T['autism']); lo, hi = allp.min(0), allp.max(0)
-    sh_ = 29.5; sc = sh_ / (hi[1] - lo[1]); sw = (hi[0] - lo[0]) * sc     # top kept clear of the attention caption
-    sx0 = (gx0 + gx1) / 2 - sw / 2; sy0 = LY + 5.6
-    for key, col in (('control', NAVY if SUFFIX == '' else INK), ('autism', GREEN)):
-        A = np.array(T[key])
-        ax.plot(sx0 + (A[:, 0] - lo[0]) * sc, sy0 + (A[:, 1] - lo[1]) * sc, 'o', ms=2.3, mfc=col, mec='none', alpha=.9, zorder=3)
-    text(ax, sx0 - 1.5, sy0 + sh_ * .9, 'control', color=NAVY if SUFFIX == '' else INK, ha='right', va='center')
-    text(ax, sx0 + sw + 1.5, sy0 + sh_ * .08, 'autism', color=GREEN, ha='left', va='center')
-    text(ax, (gx0 + gx1) / 2, LY, 'subject embedding (t-SNE)')
+    text(ax, c1, 12.0, 'brain regions as a graph')
+    # mean AUROC over five runs on ABIDE, Table 1 of the ISBI 2025 paper; bars run from zero
+    rows = (('Ours', 82.6), ('BNT', 76.3), ('FBNetGen', 75.6), ('SAN', 71.3), ('BrainGB', 69.7), ('Graphormer', 63.5), ('BrainGNN', 62.4))
+    x0, b0, b1 = 58.0, 80.0, 107.0
+    text(ax, x0, 80, 'AUROC on ABIDE (%)', color=INK, ha='left', va='center')
+    for k, (nm, v) in enumerate(rows):
+        y = 70 - k * 8.6; on = k == 0
+        text(ax, x0, y, nm, color=INK if on else GREY, ha='left', va='center')
+        ax.add_patch(Rectangle((b0, y - 1.5), b1 - b0, 3.0, fc=TRACK, ec='none', zorder=2))
+        ax.add_patch(Rectangle((b0, y - 1.5), (b1 - b0) * v / 100, 3.0, fc=GREEN if on else MID, ec='none', zorder=3))
+        text(ax, 118, y, f'{v:.1f}', color=INK if on else GREY, ha='right', va='center')
     save(fig, 'brain-connectivity')
 
 

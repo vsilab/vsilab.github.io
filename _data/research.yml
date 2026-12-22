@@ -59,19 +59,12 @@ directions:
         answer: The target is hidden. Remove the cover, look again, then grasp.
         frames: [robot-1.webp, robot-2.webp, robot-3.webp, robot-4.webp]
         steps: [Observe, Remove cover, Re-observe, Grasp]
+        credit: 'Robot: Shinkyu Park’s lab, KAUST'
 
   - id: medical
     title: What should a representation make explicit?
-    summary: Interpretable, multimodal, and geometric representation learning. Models of equal accuracy can represent the same input very differently; we seek representations that preserve the structure a decision depends on.
+    summary: Geometric, interpretable, and self-supervised representation learning. Models of equal accuracy can represent the same input very differently; we seek representations that preserve the structure a decision depends on.
     works:
-      - image: affect.webp
-        label: Multimodal sentiment and emotion recognition
-        about: Affect is carried jointly by words, voice, and face, and depends on what was said before. We recognize emotion in conversation from all three modalities, and separate utterances labeled neutral into four subtypes by the polarity of each modality.
-        note: Left, an utterance in the context of its dialogue, as in the public MELD corpus (schematic); right, the four neutral subtypes, defined by the polarity of text (T), audio (A), and vision (V)
-      - image: indoor-slam.webp
-        label: Online mapping with 3D Gaussians
-        about: A mobile robot must build its map while it moves. A TurtleBot 4 reconstructs a room online from its onboard camera as a set of 3D Gaussians, so the scene can be rendered from any viewpoint while it is still being mapped.
-        note: The full-room map, rendered from its 3D Gaussians
       - image: endoscope-motion.webp
         label: Monocular visual odometry in minimally invasive surgery
         about: Tissue deformation, sparse texture, and a light source that moves with the camera violate the assumptions of classical visual odometry. RVO-MIS estimates endoscope ego-motion from monocular video under these conditions.
@@ -84,6 +77,10 @@ directions:
         - - Project page
           - https://cho-wang001.github.io/rvomis/
         note: 'SCARED sequence 1 (197 frames): the RVO-MIS camera trajectory and ground truth, top view, origin-aligned'
+      - image: indoor-slam.webp
+        label: Online mapping with 3D Gaussians
+        about: A mobile robot must build its map while it moves. Using its onboard camera, a TurtleBot 4 reconstructs a room online as 3D Gaussians, an explicit scene representation that can be rendered from new viewpoints during mapping.
+        note: The full-room map, rendered from its 3D Gaussians
       - image: fundus-eye-kidney.webp
         label: Fundus photography, from eye to kidney
         about: One photograph of the retina carries evidence of ocular and systemic disease. Concept bottleneck models grade diabetic retinopathy through clinical concepts that a reader can inspect, with a learnable projection to mitigate domain shift. For chronic kidney disease, we develop models for detection and severity assessment that build on RETFound and combine the photograph with clinical data.
@@ -96,8 +93,12 @@ directions:
         illustrative: true
         note: A public-domain (CC0) photograph of a normal eye, with the ICDR grades of diabetic retinopathy and the KDIGO GFR categories of chronic kidney disease
       - image: brain-connectivity.webp
-        label: Self-supervised learning on functional connectomes
-        about: Resting-state functional MRI yields a functional connectome, a graph of brain regions and their correlated activity. A graph transformer pretrained by self-supervision learns subject-level representations for autism classification.
+        label: Self-supervised representations of functional connectivity
+        about: Labeled fMRI cohorts are often small, so we learn representations without diagnostic labels. A graph transformer is pretrained on functional connectomes with a contrastive objective to produce subject-level embeddings. We evaluate them on autism classification using ABIDE.
+        paper: Self-Supervised Graph Transformer with Contrastive Learning for Brain Connectivity Analysis towards Improving Autism Detection
+        links:
+        - - Paper
+          - https://ieeexplore.ieee.org/document/10981292
         note: Brain regions as a graph and graph-transformer attention (schematic); t-SNE of subject embeddings, control and autism (ABIDE)
     topics:
       - Foundation models for medical and ophthalmic imaging
@@ -116,8 +117,8 @@ directions:
         - {side: right, kind: dvt, images: [dvt-clip-1.webp, dvt-clip-2.webp, dvt-clip-3.webp], label: Compression ultrasound, task: Clip embeddings for DVT screening}
 
   - id: reliable
-    title: What does reliability need when resources are scarce?
-    summary: Weak supervision, efficient inference, and test-time adaptation. Labels, computation, and clean data are limited wherever models are deployed; we ask how much of each a sound decision requires.
+    title: How can models stay reliable under shift and limited computation?
+    summary: Efficient inference, weak supervision, and robustness to distribution shift. Labels, computation, and clean data are limited wherever models are deployed; we ask how much of each a sound decision requires.
     works:
       - image: token-pruning.webp
         label: Token pruning under distribution shift
@@ -126,16 +127,9 @@ directions:
         - - Code
           - https://github.com/vaseline555/RepUCB
         note: RepUCB relative to full-token DeiT-S on eight ImageNet-C corruptions at severity 5; mean top-1 accuracy 49.3% against 47.6%, at 3.44 against 4.60 GFLOPs
-      - image: test-time-adaptation.webp
-        label: Federated test-time adaptation
-        about: The test distribution departs from that of training, and labels do not follow. A model trained across clients is adapted at test time on the unlabeled images it receives.
-        links:
-        - - Code
-          - https://github.com/vsi-lab/federated-tta
-        note: Fog, snow, and frost on a sample photograph; below, accuracy on CIFAR-10-C fog for FedAvg and for FedTTA before and after label-free adaptation, after 50 rounds of training with three clients
       - image: wsi-selection.webp
-        label: Multiple-instance learning for whole-slide images
-        about: A gigapixel slide carries a single label, and few of its patches bear on the diagnosis. AAMIL scores each patch for routing and classifies the slide from the small set it pools.
+        label: Patch selection for whole-slide images
+        about: A gigapixel slide contains thousands of patches, but few are relevant to the diagnosis. AAMIL scores each patch, selects a small set, and classifies the slide from the patches it pools.
         note: A TCGA-BRCA slide of 126,401 × 86,891 pixels and the patches pooled from it, colored by routing score; one region magnified 4×
       - image: zebrafish-shift.webp
         label: Segmentation reliability under developmental shift

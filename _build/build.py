@@ -353,6 +353,7 @@ def page_home():
                              for f, t in zip(sc.get('frames', []), sc.get('steps', [])))
             ov += (f'<div class="ov-script"><p class="ov-k">Query</p><p class="ov-q" data-t="{e(sc["query"])}">{e(sc["query"])}</p>'
                    + (f'<div class="ov-frames">{frames}</div>' if frames else '')
+                   + (f'<p class="ov-credit">{e(sc["credit"])}</p>' if sc.get('credit') else '')
                    + f'<p class="ov-k">Response</p><p class="ov-a" data-t="{e(sc["answer"])}">{e(sc["answer"])}</p></div>')
         tk = bn.get('tokens')
         if tk:
@@ -391,7 +392,7 @@ def page_home():
               f'<p><a href="mailto:{e(SITE["email"])}">{e(SITE["email"])}</a></p></section>')
 
 def page_research():
-    out = [page_head('Research', 'We ask one question: when can a vision system trust what it sees? A robot reaching for a hidden object and a model reading a scan face the same problem: to decide from limited evidence, with limited computation.',
+    out = [page_head('Research', 'We study when a vision system has enough evidence to decide, and what it should do when it does not: abstain, look again, or adapt. We work on this question in robotics and medicine, where observations are often incomplete and errors are costly.',
                      'Selected work, published and in progress.')]
     for n, d in enumerate(RESEARCH['directions']):
         topics = ''.join(f'<li>{e(t)}</li>' for t in d['topics'])

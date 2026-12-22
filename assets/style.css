@@ -1272,3 +1272,5 @@ body>main{flex:1 0 auto}
 .wl-text .wl-about+.pub-links{margin-top:18px}
 .wl-pub+.wl-pub{margin-top:3px}
 @media (max-width:760px){.wl-text .wl-about+.pub-links{margin-top:14px}}
+/* whose robot the frames show, under them */
+.ov-script .ov-credit{margin:-6px 0 6px;font:italic 400 13px/1.4 var(--face);color:rgba(255,255,255,.74)}

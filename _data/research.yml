@@ -35,10 +35,10 @@ directions:
         note: 'Four frames from one trial: the target covered, the cover removed, the container re-observed, the target grasped. Robot: Shinkyu Park’s lab, KAUST'
       - image: evidence-recovery.webp
         label: Evidence recovery for surgical question answering
-        about: "A language model can answer fluently from incomplete evidence. We link each required proposition and its qualifications to source passages, detect what is missing, and recover it before the model answers or abstains. At the tightest evidence limit, planning supported 13 (graph) and 14 (text) of 15 answers, against 11 for lexical retrieval. The graph itself gave no advantage over careful text planning."
+        about: "A language model can answer fluently from incomplete evidence. We link each required proposition and its qualifications to source passages, detect what is missing, and recover it before the model answers or abstains. At the tightest evidence limit, 13 of 15 answers were complete and supported with a graph and 14 with a text plan, against 11 with lexical retrieval; the graph gave no advantage over careful text planning."
         paper: Graph-Based Evidence Recovery for Surgical Question Answering
         links:
-        - - Code
+        - - Supplement
           - https://github.com/vsi-lab/GER
         note: Answers judged complete and supported by their citations, of 15 questions, at three evidence limits (automated assessment)
       - image: deferral-bscan.webp
@@ -83,6 +83,9 @@ directions:
       - image: indoor-slam.webp
         label: Online mapping with 3D Gaussians
         about: "A set of 3D Gaussians makes the geometry and appearance of a room explicit. From its onboard camera, a TurtleBot 4 builds this map online while it moves, and the scene can be rendered from new viewpoints during mapping."
+        links:
+        - - Code
+          - https://github.com/vsi-lab/online-gaussian-slam
         note: The full-room map, rendered from its 3D Gaussians
       - image: fundus-eye-kidney.webp
         label: Inspectable concepts in fundus photography

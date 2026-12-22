@@ -75,7 +75,7 @@ def venue_year(p):
 def pub_links(p):
     out = []
     if p.get('url'):
-        out.append(ext(p['url'], 'Preprint' if 'arxiv.org' in p['url'] else 'Paper'))
+        out.append(ext(p['url'], 'Preprint' if 'arxiv.org' in p['url'] else 'Presentation' if '//spie.org/' in p['url'] else 'Paper'))
     if p.get('code'):
         out.append(ext(p['code'], 'Code'))
     if p.get('project'):

@@ -159,7 +159,7 @@ def works(d):
                 pub += f'<p class="wl-pub"><i>{e(p["venue"])}, {e(p["year"])}</i>{to_appear(p)}</p>'
         if x.get('links'):
             pub += '<p class="pub-links">' + ''.join(ext(u, e(t)) for t, u in x['links']) + '</p>'
-        rows += (f'<li><div class="wl-pic">{img}</div><div class="wl-text"><h3 class="wl-title">{e(x["label"])}</h3>'
+        rows += (f'<li{" class=\"wl-lead\"" if x.get("lead") else ""}><div class="wl-pic">{img}</div><div class="wl-text"><h3 class="wl-title">{e(x["label"])}</h3>'
                  f'<p class="wl-about">{keep(x.get("about", ""))}</p>{pub}{note}</div></li>')
     return f'<ol class="wl">{rows}</ol>'
 
@@ -286,6 +286,19 @@ def oct_seg(image):
             f'<image data-href="assets/home/{e(image)}?v={ver("home/" + image)}" width="{w}" height="{h}"/>{bands}</svg>'   # fetched once the first slide is in
             f'<p class="oct-key">{key}</p>')
 
+def camera_path():
+    """The RVO-MIS camera path and the ground truth over SCARED sequence 1, top view (x-z), at equal scale."""
+    import json
+    d = json.load(open(os.path.join(ROOT, '_build', 'figures', 'sources', 'rvomis-seq1.json'), encoding='utf-8'))
+    pts = {k: list(zip(d[k]['z'], d[k]['x'])) for k in ('gt', 'rvo')}
+    al = pts['gt'] + pts['rvo']
+    x0, x1 = min(p[0] for p in al), max(p[0] for p in al)
+    y0, y1 = min(p[1] for p in al), max(p[1] for p in al)
+    k = 200 / (x1 - x0)
+    line = lambda c: ' '.join(f'{(x - x0) * k + 6:.1f},{(y1 - y) * k + 6:.1f}' for x, y in pts[c])
+    return (f'<svg class="cam-path" viewBox="0 0 212 {(y1 - y0) * k + 12:.0f}" aria-hidden="true">'
+            f'<polyline class="cp-gt" points="{line("gt")}"/><polyline class="cp-rvo" points="{line("rvo")}"/></svg>')
+
 def dvt_clip(images):
     """Compression ultrasound as video: the stack of training clips from Fig. 2b of the lab's DVT video-classification
     study (each card one clip sampled uniformly from the same video), and beside it the clip embeddings a frozen
@@ -332,6 +345,9 @@ def page_home():
                     pics, cls, pics_style = oct_seg(g['image']), ' gal-oct', ''
                 if g.get('kind') == 'dvt':
                     pics, cls, pics_style = dvt_clip(imgs), ' gal-row gal-dvt', ''
+                if g.get('kind') == 'path':
+                    pics, cls, pics_style = pics + camera_path(), ' gal-oct gal-path', ''
+                if g.get('kind') == 'graph': cls = ' gal-row gal-graph'
                 if g.get('shape') == 'round': cls += ' gal-round'
                 fig = (f'<figure class="gal-item{cls}"><div class="gal-pics"{pics_style}>{pics}</div>'
                        f'<figcaption><span>{e(g["label"])}</span>{e(g.get("task", ""))}</figcaption></figure>')
@@ -392,7 +408,7 @@ def page_home():
               f'<p><a href="mailto:{e(SITE["email"])}">{e(SITE["email"])}</a></p></section>')
 
 def page_research():
-    out = [page_head('Research', 'We study when a vision system has enough evidence to decide, and what it should do when it does not: abstain, look again, or adapt. We work on this question in robotics and medicine, where observations are often incomplete and errors are costly.',
+    out = [page_head('Research', 'We study when a vision system has enough evidence to decide, and what it should do when it does not: defer, or look again. That decision depends on what its representation preserves, and on whether it holds when data shift and computation is limited. We work on these questions in robotics and medicine.',
                      'Selected work, published and in progress.')]
     for n, d in enumerate(RESEARCH['directions']):
         topics = ''.join(f'<li>{e(t)}</li>' for t in d['topics'])

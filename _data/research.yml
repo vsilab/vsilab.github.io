@@ -10,6 +10,7 @@
 #          note: one line under the title. script: a request and answer typed over the image, with frames.
 #          credit: a line for the photograph (who took it, when), at the slide's foot.
 #          gallery: images set side by side on a dark ground instead of one photograph.
+#          (kind: path = an endoscope frame and the RVO-MIS camera path; kind: graph = a picture shown whole)
 #          tokens: an image and its patch ranks (token pruning in stages), with knowledge distillation (softmax temperature) below
 #
 # collaborations: partners listed at the bottom of the Research page, grouped by institution
@@ -25,15 +26,16 @@ directions:
     #        sentence), and note (what the picture shows, after the word 'Figure', or 'Illustrative example' when
     #        illustrative: true). paper: the exact title of a paper in publications.yml, or a list of them (venue and
     #        year are shown) and links: [label, url] pairs (Paper, Code, Project page, Dataset, Preprint), verified;
-    #        a row with neither shows only its figure line
+    #        a row with neither shows only its figure line. lead: true = the direction's main work, shown larger
     works:
       - image: retrieval.webp
         label: Active perception for language-guided grasping
-        about: Under occlusion, the object named in an instruction may not yet be visible. The robot grasps only when its observations support the instruction; otherwise it acts to reveal more and observes again.
+        about: "Grasping can be the wrong first action. When the object named in an instruction is hidden, the robot withholds the grasp, acts to reveal more, and observes again. It grasps only when its observations support the instruction."
+        lead: true
         note: 'Four frames from one trial: the target covered, the cover removed, the container re-observed, the target grasped. Robot: Shinkyu Park’s lab, KAUST'
       - image: evidence-recovery.webp
         label: Evidence recovery for surgical question answering
-        about: A language model can answer fluently from incomplete evidence. We link each required proposition and its qualifications to source passages, detect what is missing, and recover it before the model answers or abstains. Under tight evidence limits, recovery yielded more supported answers than lexical retrieval, but a graph gave no advantage over careful text planning.
+        about: "A language model can answer fluently from incomplete evidence. We link each required proposition and its qualifications to source passages, detect what is missing, and recover it before the model answers or abstains. At the tightest evidence limit, planning supported 13 (graph) and 14 (text) of 15 answers, against 11 for lexical retrieval. The graph itself gave no advantage over careful text planning."
         paper: Graph-Based Evidence Recovery for Surgical Question Answering
         links:
         - - Code
@@ -41,8 +43,8 @@ directions:
         note: Answers judged complete and supported by their citations, of 15 questions, at three evidence limits (automated assessment)
       - image: deferral-bscan.webp
         label: Selective prediction in clinical ultrasound
-        about: A model that accepts more cases makes more errors. For multi-view ocular B-scan examinations, a selection rule sets which the model pre-labels and which are referred to an expert, along a risk–coverage trade-off. In compression ultrasound for deep vein thrombosis, we classify both the quality of the compression and the presence of thrombus, and defer low-scoring videos.
-        note: Ocular ultrasound. Of 120 held-out examinations, the balanced rule pre-labeled 97 (80.8% coverage) with 5 errors among accepted cases; the conservative rule, 70 (58.3%) with 1
+        about: "Declining to answer is a way to control error. On 120 held-out ocular examinations, a rule that pre-labels 81% of cases makes 5 errors in 97; a stricter one that pre-labels 58% makes 1 in 70, and the rest go to an expert. In compression ultrasound for deep vein thrombosis, we also classify the quality of the compression, and defer low-scoring videos."
+        note: Ocular ultrasound, 120 held-out examinations; coverage and errors among accepted cases for the balanced and conservative rules
     topics:
       - Vision-language models for perception and robotics
       - Multimodal reasoning under uncertainty
@@ -63,11 +65,12 @@ directions:
 
   - id: medical
     title: What should a representation make explicit?
-    summary: Geometric, interpretable, and self-supervised representation learning. Models of equal accuracy can represent the same input very differently; we seek representations that preserve the structure a decision depends on.
+    summary: "Geometric, interpretable, and self-supervised representation learning. Models of equal accuracy can represent the same input very differently. We seek representations that state the structure a decision depends on: motion, space, clinical concepts, and connections."
     works:
       - image: endoscope-motion.webp
         label: Monocular visual odometry in minimally invasive surgery
-        about: Tissue deformation, sparse texture, and a light source that moves with the camera violate the assumptions of classical visual odometry. RVO-MIS estimates endoscope ego-motion from monocular video under these conditions.
+        about: "Here the quantity to make explicit is the motion of the camera. Tissue deforms, texture is sparse, the light moves with the camera, and motion can change abruptly. RVO-MIS matches features with SIFT and LightGlue and solves each absolute camera pose by robust sampling (MSAC). We evaluate it on SCARED and EndoSLAM."
+        lead: true
         paper: 'RVO-MIS: Robust Visual Odometry for Minimally Invasive Surgery'
         links:
         - - Paper
@@ -79,11 +82,11 @@ directions:
         note: 'SCARED sequence 1 (197 frames): the RVO-MIS camera trajectory and ground truth, top view, origin-aligned'
       - image: indoor-slam.webp
         label: Online mapping with 3D Gaussians
-        about: A mobile robot must build its map while it moves. Using its onboard camera, a TurtleBot 4 reconstructs a room online as 3D Gaussians, an explicit scene representation that can be rendered from new viewpoints during mapping.
+        about: "A set of 3D Gaussians makes the geometry and appearance of a room explicit. From its onboard camera, a TurtleBot 4 builds this map online while it moves, and the scene can be rendered from new viewpoints during mapping."
         note: The full-room map, rendered from its 3D Gaussians
       - image: fundus-eye-kidney.webp
-        label: Fundus photography, from eye to kidney
-        about: One photograph of the retina carries evidence of ocular and systemic disease. Concept bottleneck models grade diabetic retinopathy through clinical concepts that a reader can inspect, with a learnable projection to mitigate domain shift. For chronic kidney disease, we develop models for detection and severity assessment that build on RETFound and combine the photograph with clinical data.
+        label: Inspectable concepts in fundus photography
+        about: "A grade should come with reasons that can be checked. Our concept bottleneck models grade diabetic retinopathy through lesion concepts that a clinician can inspect and correct, with a learnable projection to mitigate domain shift. In related work, we detect chronic kidney disease from the same kind of photograph with RETFound."
         paper:
         - Chronic Kidney Disease Detection from Retinal Fundus Images Using the RETFound Foundation Model
         - Mitigating Domain Shift in Concept Bottleneck Models for Diabetic Retinopathy Grading via Learnable Concept Projection
@@ -94,12 +97,12 @@ directions:
         note: A public-domain (CC0) photograph of a normal eye, with the ICDR grades of diabetic retinopathy and the KDIGO GFR categories of chronic kidney disease
       - image: brain-connectivity.webp
         label: Self-supervised representations of functional connectivity
-        about: Labeled fMRI cohorts are often small, so we learn representations without diagnostic labels. A graph transformer is pretrained on functional connectomes with a contrastive objective to produce subject-level embeddings. We evaluate them on autism classification using ABIDE.
+        about: "A functional connectome makes the relations between brain regions explicit. Labeled fMRI cohorts are often small, so we pretrain a graph transformer on connectomes with a contrastive objective and no diagnostic labels. On ABIDE, it then classifies autism with an AUROC of 0.826 and an accuracy of 74%."
         paper: Self-Supervised Graph Transformer with Contrastive Learning for Brain Connectivity Analysis towards Improving Autism Detection
         links:
         - - Paper
           - https://ieeexplore.ieee.org/document/10981292
-        note: Brain regions as a graph and graph-transformer attention (schematic); t-SNE of subject embeddings, control and autism (ABIDE)
+        note: Brain regions as a graph and graph-transformer attention (schematic); t-SNE of subject embeddings, control and autism (ABIDE), from the lab’s structure-guided transformer study
     topics:
       - Foundation models for medical and ophthalmic imaging
       - Surgical video understanding
@@ -109,31 +112,43 @@ directions:
     figure: overview-medical.svg
     short: Representation
     banner:
-      note: The structure a decision depends on, from the geometry of a room to the layers of a retina
+      note: "The structure a decision depends on: motion, space, clinical concepts, and connections"
       gallery:
         - {image: med-fundus.webp, shape: round, label: Fundus photograph, task: Diabetic retinopathy grading}
-        - {kind: oct, image: med-oct.webp, label: OCT B-scan, task: 'Eight retinal layers (NR206)'}
+        - {kind: path, image: med-endoscope.webp, label: Endoscope motion, task: 'Camera path (green) and ground truth (dashed)'}
         - {image: scene-slam.webp, side: right, label: Indoor SLAM, task: 'A room mapped online by a TurtleBot 4'}
-        - {side: right, kind: dvt, images: [dvt-clip-1.webp, dvt-clip-2.webp, dvt-clip-3.webp], label: Compression ultrasound, task: Clip embeddings for DVT screening}
+        - {side: right, kind: graph, image: med-connectome.webp, label: Functional connectome, task: Brain regions as a graph}
 
   - id: reliable
     title: How can models stay reliable under shift and limited computation?
-    summary: Efficient inference, weak supervision, and robustness to distribution shift. Labels, computation, and clean data are limited wherever models are deployed; we ask how much of each a sound decision requires.
+    summary: "Efficient inference, model compression, and robustness to distribution shift. We ask three things in turn: what is worth computing, how small a model can be, and whether its accuracy holds when the data change."
     works:
       - image: token-pruning.webp
         label: Token pruning under distribution shift
-        about: Attention decides which patches a pruned vision transformer keeps, and attention can discard informative ones under shift. RepUCB adds an uncertainty bonus for feature directions that earlier selections have rarely covered, updated online from unlabeled images with the backbone frozen.
+        about: "Removing tokens usually trades accuracy for speed. Under distribution shift it need not: RepUCB uses 25% fewer GFLOPs than the full model, yet raises mean top-1 accuracy from 47.6% to 49.3% over eight ImageNet-C corruptions. It adds to attention an uncertainty bonus for features that earlier selections have rarely covered. Contrast and fog gain most; JPEG compression and brightness still lose accuracy."
+        lead: true
+        paper: Uncertainty-Aware Token Pruning for Vision Transformers under Distribution Shift
         links:
         - - Code
           - https://github.com/vaseline555/RepUCB
-        note: RepUCB relative to full-token DeiT-S on eight ImageNet-C corruptions at severity 5; mean top-1 accuracy 49.3% against 47.6%, at 3.44 against 4.60 GFLOPs
+        note: RepUCB relative to full-token DeiT-S on eight ImageNet-C corruptions at severity 5, at 3.44 against 4.60 GFLOPs
       - image: wsi-selection.webp
         label: Patch selection for whole-slide images
         about: A gigapixel slide contains thousands of patches, but few are relevant to the diagnosis. AAMIL scores each patch, selects a small set, and classifies the slide from the patches it pools.
         note: A TCGA-BRCA slide of 126,401 × 86,891 pixels and the patches pooled from it, colored by routing score; one region magnified 4×
+      - image: distillation.webp
+        label: Distilling compact segmentation models
+        about: Accurate segmentation models are often too slow for real-time clinical use. We replace the multi-head self-attention of TransUNet with a single head and train this smaller student to mimic a stronger teacher, which improves the trade-off between accuracy and latency on BTCV and Cataract-1K.
+        paper: Lightweight TransUNet with Knowledge Distillation for Efficient Medical Image Segmentation
+        links:
+        - - Paper
+          - https://doi.org/10.1117/12.3054578
+        illustrative: true
+        note: Attention maps of a multi-head teacher and a single-head student (schematic)
       - image: zebrafish-shift.webp
         label: Segmentation reliability under developmental shift
-        about: As an animal develops, its anatomy departs from the images a model was trained on. In volumetric zebrafish imaging, we hold out each developmental day in turn, with equal training budgets, to measure what is lost and whether overlap and component-level scores agree on it.
+        about: "A model can score well until the anatomy changes. In volumetric zebrafish imaging, we hold out each developmental day in turn, with equal training budgets. Mean Dice falls from 0.85 to 0.51 on day 3, from 0.79 to 0.62 on day 4, and from 0.69 to 0.45 on day 5."
+        paper: Segmentation Reliability under Developmental Distribution Shift in Volumetric Zebrafish Imaging
         note: Sections from three days of one fish; mean Dice on 63 held-out 3D frames, with and without the target day in training
     topics:
       - Robustness to distribution shift; test-time adaptation

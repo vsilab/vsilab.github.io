@@ -1274,3 +1274,19 @@ body>main{flex:1 0 auto}
 @media (max-width:760px){.wl-text .wl-about+.pub-links{margin-top:14px}}
 /* whose robot the frames show, under them */
 .ov-script .ov-credit{margin:-6px 0 6px;font:italic 400 13px/1.4 var(--face);color:rgba(255,255,255,.74)}
+/* Research: the main work of each direction, larger than the rows under it */
+@media (min-width:761px){
+  .wl>li.wl-lead{grid-template-columns:minmax(0,58fr) minmax(0,42fr);padding-block:44px 48px}
+}
+.wl-lead .wl-title{font-size:25px;line-height:1.22;letter-spacing:.01em;text-transform:none}
+@media (max-width:760px){.wl-lead .wl-title{font-size:22px}}
+/* slide II: an endoscope frame beside its camera path, and the connectome shown whole */
+.banner .slide .gallery .gal-path>.gal-pics{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;justify-content:start}
+.banner .slide .gallery .gal-path>.gal-pics img{position:static;height:var(--gh1);width:auto;max-width:100%;aspect-ratio:1/1;object-fit:cover}
+.cam-path{display:block;width:100%;height:auto;max-height:100%;overflow:visible}
+.cam-path polyline{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.cam-path .cp-gt{stroke:rgba(255,255,255,.72);stroke-dasharray:5 4;stroke-width:1.5}
+.cam-path .cp-rvo{stroke:#8fbca8}
+.banner .slide .gallery .gal-graph>.gal-pics{display:block}
+.banner .slide .gallery .gal-graph>.gal-pics img{object-fit:contain;width:100%;max-width:none}
+@media (max-width:760px){.banner .slide .gallery .gal-path>.gal-pics{gap:8px}}

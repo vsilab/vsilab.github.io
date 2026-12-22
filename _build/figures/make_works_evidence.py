@@ -89,7 +89,7 @@ def zebra():
     r=fig.canvas.get_renderer(); inv=ax.transData.inverted()
     def width(t):
         b=t.get_window_extent(r); return inv.transform((b.x1,0))[0]-inv.transform((b.x0,0))[0]
-    parts=[(None,'Mean Dice'),(m.GREEN,'day in training'),(m.MID,'day held out')]
+    parts=[(None,'mean Dice'),(m.GREEN,'day in training'),(m.MID,'day held out')]
     key,pad,gap=3.2,1.8,6
     T=[m.text(ax,0,9,t,color=m.INK if c is None else m.GREY,ha='left',va='center') for c,t in parts]
     W=[width(t)+(0 if c is None else key+pad) for t,(c,_) in zip(T,parts)]

@@ -1267,3 +1267,8 @@ body>main{flex:1 0 auto}
 
 /* The directions' titles are questions: on wide screens they wrap within the caption column, clear of the panel at the right */
 @media (min-width:761px){.slide-title{max-width:9.8em;text-wrap:balance}}
+
+/* Research rows: links that follow the text directly keep the distance a venue line has; two venues read as one block */
+.wl-text .wl-about+.pub-links{margin-top:18px}
+.wl-pub+.wl-pub{margin-top:3px}
+@media (max-width:760px){.wl-text .wl-about+.pub-links{margin-top:14px}}

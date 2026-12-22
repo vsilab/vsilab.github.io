@@ -30,10 +30,10 @@ directions:
       - image: retrieval.webp
         label: Active perception for language-guided grasping
         about: Under occlusion, the object named in an instruction may not yet be visible. The robot grasps only when its observations support the instruction; otherwise it acts to reveal more and observes again.
-        note: 'Four frames from one trial: the target covered, the cover removed, the container re-observed, the target grasped. Robot: Shinkyu Park’s lab, KAUST'
+        note: 'Four frames from one trial: the target covered, the cover removed, the container re-observed, the target grasped. Robot: Shinkyu Park’s lab, KAUST'
       - image: evidence-recovery.webp
         label: Evidence recovery for surgical question answering
-        about: A language model can answer fluently from incomplete evidence. We link each required proposition and its qualifications to source passages, detect what is missing, and recover it before the model answers or abstains. Under tight evidence limits, recovery raised the yield of supported answers over lexical retrieval; a graph gave no advantage over careful text planning.
+        about: A language model can answer fluently from incomplete evidence. We link each required proposition and its qualifications to source passages, detect what is missing, and recover it before the model answers or abstains. Under tight evidence limits, recovery yielded more supported answers than lexical retrieval, but a graph gave no advantage over careful text planning.
         paper: Graph-Based Evidence Recovery for Surgical Question Answering
         links:
         - - Code
@@ -41,7 +41,7 @@ directions:
         note: Answers judged complete and supported by their citations, of 15 questions, at three evidence limits (automated assessment)
       - image: deferral-bscan.webp
         label: Selective prediction in clinical ultrasound
-        about: A model that accepts more cases makes more errors. For multi-view ocular B-scan examinations, a selection rule sets which the model pre-labels and which are referred to an expert, along a risk–coverage trade-off. In compression ultrasound for deep vein thrombosis, we classify the quality of the compression with the presence of thrombus, and defer low-scoring videos.
+        about: A model that accepts more cases makes more errors. For multi-view ocular B-scan examinations, a selection rule sets which the model pre-labels and which are referred to an expert, along a risk–coverage trade-off. In compression ultrasound for deep vein thrombosis, we classify both the quality of the compression and the presence of thrombus, and defer low-scoring videos.
         note: Ocular ultrasound. Of 120 held-out examinations, the balanced rule pre-labeled 97 (80.8% coverage) with 5 errors among accepted cases; the conservative rule, 70 (58.3%) with 1
     topics:
       - Vision-language models for perception and robotics
@@ -70,7 +70,7 @@ directions:
         note: Left, an utterance in the context of its dialogue, as in the public MELD corpus (schematic); right, the four neutral subtypes, defined by the polarity of text (T), audio (A), and vision (V)
       - image: indoor-slam.webp
         label: Online mapping with 3D Gaussians
-        about: A mobile robot must build its map while it moves. A TurtleBot 4 reconstructs a room online from its onboard camera as a set of 3D Gaussians, so the scene can be rendered from any viewpoint while it is still being mapped.
+        about: A mobile robot must build its map while it moves. A TurtleBot 4 reconstructs a room online from its onboard camera as a set of 3D Gaussians, so the scene can be rendered from any viewpoint while it is still being mapped.
         note: The full-room map, rendered from its 3D Gaussians
       - image: endoscope-motion.webp
         label: Monocular visual odometry in minimally invasive surgery
@@ -121,7 +121,7 @@ directions:
     works:
       - image: token-pruning.webp
         label: Token pruning under distribution shift
-        about: Attention decides which image tokens a pruned vision transformer keeps, and attention itself degrades under shift. RepUCB adds an uncertainty bonus for feature directions that earlier selections have rarely covered, updated online from unlabeled images with the backbone frozen.
+        about: Attention decides which patches a pruned vision transformer keeps, and attention can discard informative ones under shift. RepUCB adds an uncertainty bonus for feature directions that earlier selections have rarely covered, updated online from unlabeled images with the backbone frozen.
         links:
         - - Code
           - https://github.com/vaseline555/RepUCB
@@ -132,14 +132,14 @@ directions:
         links:
         - - Code
           - https://github.com/vsi-lab/federated-tta
-        note: Fog, snow, and frost on a sample photograph; below, accuracy on CIFAR-10-C fog for FedAvg and for FedTTA before and after label-free adaptation, from the archived round-50 logs
+        note: Fog, snow, and frost on a sample photograph; below, accuracy on CIFAR-10-C fog for FedAvg and for FedTTA before and after label-free adaptation, after 50 rounds of training with three clients
       - image: wsi-selection.webp
         label: Multiple-instance learning for whole-slide images
         about: A gigapixel slide carries a single label, and few of its patches bear on the diagnosis. AAMIL scores each patch for routing and classifies the slide from the small set it pools.
         note: A TCGA-BRCA slide of 126,401 × 86,891 pixels and the patches pooled from it, colored by routing score; one region magnified 4×
       - image: zebrafish-shift.webp
         label: Segmentation reliability under developmental shift
-        about: As an embryo develops, its anatomy departs from the images a model was trained on. In volumetric zebrafish imaging, we hold out each developmental day in turn, with equal training budgets, to measure what is lost and whether overlap and component-level scores agree on it.
+        about: As an animal develops, its anatomy departs from the images a model was trained on. In volumetric zebrafish imaging, we hold out each developmental day in turn, with equal training budgets, to measure what is lost and whether overlap and component-level scores agree on it.
         note: Sections from three days of one fish; mean Dice on 63 held-out 3D frames, with and without the target day in training
     topics:
       - Robustness to distribution shift; test-time adaptation

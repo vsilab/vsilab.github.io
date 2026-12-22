@@ -482,11 +482,11 @@ def page_teaching():
 def page_resources():
     projects = [
         ('RVO-MIS', 'RVOMIS', 'Camera motion estimation from monocular surgical video.',
-         'Python and MATLAB results were compared using identical feature matches.'),
+         'Recovers the camera path from an image sequence and its intrinsics; also usable as a baseline for monocular visual odometry.'),
         ('BCG-Former', 'BCGFormer', 'Hyperspectral image classification with band-contextual gating.',
-         'Three transformer blocks combine spectral and spatial information from 5 × 5 image patches.'),
+         'Trains and evaluates on public hyperspectral benchmarks, including Pavia University, Houston, and WHU-Hi, and produces classification maps.'),
         ('FedTTA', 'federated-tta', 'Federated test-time adaptation under changing weather conditions.',
-         'The evaluation covers all five levels of fog severity in CIFAR-10-C.'),
+         'Trains FedAvg and FedBN baselines and adapts the global model to CIFAR-10-C fog without labels.'),
     ]
     github = SITE['github'].rstrip('/')
     software = ''.join(

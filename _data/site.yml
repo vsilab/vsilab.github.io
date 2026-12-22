@@ -15,7 +15,7 @@ page_descriptions:
   resources: "Public code that accompanies the papers of the Vision Systems and Intelligence Lab, and the lab wiki for members."
 intro: >
   We build vision systems that decide reliably with limited information and computing resources,
-  for surgical and ophthalmic imaging, robotics, and intelligent sensing.
+  for robotics, multimodal perception, and medicine.
 
 pi:
   name: Eungjoo Lee, Ph.D.

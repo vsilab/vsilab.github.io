@@ -108,7 +108,7 @@ directions:
     figure: overview-medical.svg
     short: Representation
     banner:
-      note: Retinal images, ultrasound, and 3D maps from a moving robot
+      note: The structure a decision depends on, from the geometry of a room to the layers of a retina
       gallery:
         - {image: med-fundus.webp, shape: round, label: Fundus photograph, task: Diabetic retinopathy grading}
         - {kind: oct, image: med-oct.webp, label: OCT B-scan, task: 'Eight retinal layers (NR206)'}
@@ -178,4 +178,5 @@ collaborations:
       - Department of Ophthalmology
   # a consortium: its paper (exact title in publications.yml) in place of units
   - institution: Global RETFound Consortium
+    note: Eungjoo Lee, University of Arizona Site Lead
     paper: 'Global RETFound: A Protocol for the World’s First Global Medical Foundation Model'

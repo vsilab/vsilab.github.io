@@ -79,15 +79,24 @@ def zebra():
     for k,(a,b) in enumerate(V):
         x=2+k*39.5; w=37
         im=np.asarray(Image.open(os.path.join(m.SRC, f'zebrafish-day{3+k}.png')).convert('L')).astype(float)/255
-        m.show(ax,im,x,48,w,37)
-        m.text(ax,x+w/2,45.5,f'Day {3+k}',color=m.INK)
+        m.show(ax,im,x,49,w,37)
+        m.text(ax,x+w/2,46,f'Day {3+k}',color=m.INK)
         for j,(v,c) in enumerate(((a,m.GREEN),(b,m.MID))):
-            y=32-j*8
+            y=33-j*8
             ax.add_patch(Rectangle((x,y-1.6),25,3.2,fc=m.TRACK,ec='none')); ax.add_patch(Rectangle((x,y-1.6),25*v,3.2,fc=c,ec='none'))
             m.text(ax,x+27,y,f'{v:.2f}',color=m.INK if j==0 else m.GREY,ha='left',va='center')
-    for x,c,s in((2,m.GREEN,'day seen in training'),(62,m.MID,'day held out')):
-        ax.add_patch(Rectangle((x,11.4),4,3.2,fc=c,ec='none')); m.text(ax,x+6,13,s,ha='left',va='center')
-    m.text(ax,2,5,'mean Dice',ha='left',va='center')
+    # one line, centred: what the bars measure, then the two keys, spaced by their measured widths
+    r=fig.canvas.get_renderer(); inv=ax.transData.inverted()
+    def width(t):
+        b=t.get_window_extent(r); return inv.transform((b.x1,0))[0]-inv.transform((b.x0,0))[0]
+    parts=[(None,'Mean Dice'),(m.GREEN,'day in training'),(m.MID,'day held out')]
+    key,pad,gap=3.2,1.8,6
+    T=[m.text(ax,0,9,t,color=m.INK if c is None else m.GREY,ha='left',va='center') for c,t in parts]
+    W=[width(t)+(0 if c is None else key+pad) for t,(c,_) in zip(T,parts)]
+    x=m.CX-(sum(W)+gap*2)/2
+    for t,w,(c,_) in zip(T,W,parts):
+        if c is not None: ax.add_patch(Rectangle((x,9-key/2),key,key,fc=c,ec='none'))
+        t.set_x(x+(0 if c is None else key+pad)); x+=w+gap
     m.save(fig,'zebrafish-shift')
 
 

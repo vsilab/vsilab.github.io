@@ -64,16 +64,15 @@ def prune():
     fig,ax=m.tile()
     R=[('Contrast',38.55,46.54),('Fog',54.22,59.54),('Snow',47.53,49.61),('Frost',53.16,54.23),('Elastic',34.75,35.48),('Pixelate',29.87,30.42),('JPEG',52.72,51.40),('Brightness',70.25,67.39)]
     d=[7.99,5.32,2.08,1.08,.73,.55,-1.32,-2.86]
-    m.text(ax,4,84,'change in top-1 accuracy (points)',color=m.INK,ha='left',va='center')
-    z=62; s=5.2
+    m.text(ax,19,83,'change in top-1 accuracy (points)',color=m.INK,ha='left',va='center')
+    z=59; s=3.6
     for k,((n,a,b),v) in enumerate(zip(R,d)):
         assert abs((b-a)-v)<.02
-        y=74-k*7.4
-        m.text(ax,4,y,n,ha='left',va='center')
-        ax.add_patch(Rectangle((min(z,z+v*s),y-1.7),abs(v)*s,3.4,fc=m.GREEN if v>0 else m.AMBER,ec='none'))
+        y=71.5-k*8.6
+        m.text(ax,19,y,n,ha='left',va='center')
+        ax.add_patch(Rectangle((min(z,z+v*s),y-2.3),abs(v)*s,4.6,fc=m.GREEN if v>0 else m.AMBER,ec='none'))
         m.text(ax,z+v*s+(1.5 if v>0 else -1.5),y,f'{v:+.1f}'.replace('-','\u2212'),color=m.INK,ha='left' if v>0 else 'right',va='center')
-    ax.plot([z,z],[19,77],color=m.MID,lw=1)
-    m.text(ax,4,9,'25% fewer GFLOPs than with all tokens',ha='left',va='center')
+    ax.plot([z,z],[7,76],color=m.MID,lw=1)
     m.save(fig,'token-pruning')
 def zebra():
     fig,ax=m.tile()

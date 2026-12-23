@@ -4,6 +4,7 @@
   evidence-recovery  answer yields of the IJCARS 2026 paper, Table 2
   token-pruning      accuracy changes of the Asilomar 2026 paper, Table I and Fig. 3
   zebrafish-shift    sections and mean Dice of the SPIE BiOS 2027 paper
+  efficient-segmentation  predictions of Lightweight TransUNet; mean Dice over three datasets against throughput
 Run from the repository root:  python3 _build/figures/make_works_evidence.py
 """
 import os, sys
@@ -100,6 +101,37 @@ def zebra():
     m.save(fig,'zebrafish-shift')
 
 
+def segmentation():
+    # Dice on Synapse, ACDC and Cataract-1K, then images per second
+    T={'TransUNet':(77.23,89.53,93.12,238.88),
+     'SwinUNet':(76.24,89.81,90.60,149.84),
+     'MISSFormer':(71.38,86.66,90.38,239.90),
+     'H2Former':(78.68,89.47,93.02,203.45),
+     'TransCASCADE':(77.32,89.54,90.47,195.85),
+     'VM-UNet':(78.61,90.00,79.02,240.49),
+     'AD2Former':(80.96,90.57,94.14,49.81),
+     'ours':(79.19,90.04,93.36,457.41),
+     '4-bit':(78.83,90.15,93.25,487.50)}
+    f,ax=m.tile(); w,h=31,21.5
+    for k,(p,n) in enumerate((('ct','abdominal CT'),('mr','cardiac MR'),('cataract','cataract surgery'))):
+        y=66-k*28.7
+        m.show(ax,np.asarray(Image.open(os.path.join(m.SRC,f'segmentation-{p}.png')).convert('RGB')),2,y,w,h); m.text(ax,2+w/2,y-1.2,n)
+    x0,x1,y0,y1=53,114,17,76
+    X=lambda t:x0+t/500*(x1-x0); Y=lambda d:y0+(d-82)/8*(y1-y0)
+    ax.plot([x0,x1],[y0]*2,color=m.MID,lw=1); ax.plot([x0]*2,[y0,y1],color=m.MID,lw=1)
+    for d in(82,84,86,88,90): m.text(ax,x0-2,Y(d),str(d),ha='right',va='center')
+    for t in(0,250,500): m.text(ax,X(t),y0-2,str(t))
+    m.text(ax,(x0+x1)/2,y0-9,'images per second'); m.text(ax,x0-7,y1+7,'mean Dice (%)',color=m.INK,ha='left',va='center')
+    pts={n:(X(v[3]),Y(sum(v[:3])/3)) for n,v in T.items()}
+    ax.plot(*zip(*[pts[n] for n in('AD2Former','ours','4-bit')]),color=m.GREEN,lw=1,ls=(0,(4,3)),zorder=2)
+    for n,(x,y) in pts.items():
+        o=n in('ours','4-bit'); ax.scatter([x],[y],s=95 if o else 60,color=m.GREEN if o else m.MID,edgecolors='none',zorder=3)
+    x,y=pts['AD2Former']; m.text(ax,x-1,y+4.5,'AD2Former',ha='left',va='center')
+    x,y=pts['TransUNet']; m.text(ax,x+2.5,y-.5,'TransUNet',ha='left',va='center')
+    x,y=pts['4-bit']; m.text(ax,x1+3,y+8,'Lightweight',color=m.INK,ha='right',va='center')
+    m.save(f,'efficient-segmentation')
+
+
 if __name__ == '__main__':
     for t in ('light', 'dark'):
-        m.use(t); fundus(); affect(); ger(); prune(); zebra()
+        m.use(t); fundus(); affect(); ger(); prune(); zebra(); segmentation()

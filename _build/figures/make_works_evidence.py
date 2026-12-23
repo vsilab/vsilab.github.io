@@ -16,15 +16,15 @@ import make_works as m
 
 
 def fundus():
-    # the photograph is of a normal eye: every lesion concept is absent (open circle) and the grade is None
+    # the photograph is of a normal eye: every lesion concept is absent (open circle) and the grade is None.
+    # the two headings carry the reading order, photograph to concepts to grade, without arrows
     fig,ax=m.tile(); d=43; c=45
     m.show(ax,m.mf.real_fundus(800),1,c-d/2,d,d)
-    m.arrow(ax,(45,c),(49.5,c))
+    m.text(ax,51.6,72,'lesion concepts',color=m.INK,ha='left',va='center'); m.text(ax,96.5,72,'grade',color=m.INK,ha='left',va='center')
     for k,n in enumerate(('microaneurysms','hemorrhages','hard exudates','soft exudates')):
-        y=c+16.5-k*11; ax.add_patch(Circle((53.5,y),1.9,fc='none',ec=m.GREY,lw=1.3)); m.text(ax,57.5,y,n,ha='left',va='center')
-    m.arrow(ax,(89.5,c),(94,c))
+        y=c+12.5-k*11; ax.add_patch(Circle((53.5,y),1.9,fc='none',ec=m.GREY,lw=1.3)); m.text(ax,57.5,y,n,ha='left',va='center')
     for k,n in enumerate(('None','Mild','Moderate','Severe','PDR')):
-        y=c+19-k*9.5; ax.add_patch(Rectangle((96.5,y-3),3,6,fc=m.GREEN if k==0 else m.TRACK,ec='none'))
+        y=c+15-k*9.5; ax.add_patch(Rectangle((96.5,y-3),3,6,fc=m.GREEN if k==0 else m.TRACK,ec='none'))
         m.text(ax,102,y,n,color=m.INK if k==0 else m.GREY,ha='left',va='center')
     m.save(fig,'fundus-concepts')
 def affect():

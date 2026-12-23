@@ -134,7 +134,7 @@ directions:
         links:
         - - Code
           - https://github.com/vaseline555/RepUCB
-        note: 'A sample photograph under four of the eight corruptions, drawn at severity 3 for legibility; numbers are changes in top-1 accuracy with RepUCB on ImageNet-C at severity 5, in points'
+        note: 'A photograph by EJL under four of the eight corruptions, drawn at severity 3 for legibility; numbers are changes in top-1 accuracy with RepUCB on ImageNet-C at severity 5, in points'
       - image: efficient-segmentation.webp
         label: Efficient transformers for medical image segmentation
         about: Segmentation needs a label at every pixel, so a token that matters little to the image may still hold a boundary. We sample tokens by the attention they receive and the magnitude of their values, train with a loss weighted toward uncertain boundaries, and quantize transformer weights to four bits.

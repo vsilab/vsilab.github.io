@@ -1290,3 +1290,34 @@ body>main{flex:1 0 auto}
 .banner .slide .gallery .gal-graph>.gal-pics{display:block}
 .banner .slide .gallery .gal-graph>.gal-pics img{object-fit:contain;width:100%;max-width:none}
 @media (max-width:760px){.banner .slide .gallery .gal-path>.gal-pics{gap:8px}}
+
+/* ── The university beneath the lab's name in the header, and the small type of every page a step larger ── */
+.brand{flex-direction:column;justify-content:center;gap:0}
+.brand-univ{font:500 11px/1 var(--sans);letter-spacing:.3em;margin-right:-.3em;text-transform:uppercase;color:rgba(243,241,236,.72);white-space:nowrap}
+@media (min-width:901px){.brand{gap:11px}}                                   /* fits the band's 47px row, so its height is unchanged */
+@media (max-width:900px){.brand{align-items:flex-start;gap:6px}.brand-univ{font-size:10.5px;letter-spacing:.2em;margin-right:0}}
+@media (min-width:761px) and (max-width:900px){.brand{gap:10px}.brand-name{display:block;line-height:1}}
+@media (max-width:900px){.brand{min-height:72px}}                             /* on the brand, so the name stays put when the menu opens */
+@media (max-width:760px){.masthead-in{min-height:0}.brand-name{line-height:1.32}.masthead .menu{font-size:12px}}
+
+/* small sans labels: 11 to 12.5px */
+.minor,.chip,.page-head .subtabs,.page-head .subtabs a,.lux-num,.foot-copy{font-size:12px}
+.pub-links{font-size:12px;letter-spacing:.07em}
+.wl-note .wl-k{font-size:11.5px;letter-spacing:.17em}
+@media (max-width:359px){.page-head .chip{font-size:11px}}
+
+/* home banner */
+.slide-num{font-size:12px}
+.slide-more{font-size:12.5px;letter-spacing:.2em}
+.ov-k{font-size:11.5px;letter-spacing:.18em;color:rgba(255,255,255,.76)}
+.ov-frames figcaption{font-size:11px;letter-spacing:.03em}
+.gal-item figcaption span{font-size:11.5px;letter-spacing:.16em}
+.tok-stage{font-size:11px;letter-spacing:.06em;color:rgba(255,255,255,.58)}
+@media (max-width:1180px){.ov-frames figcaption{font-size:11px;letter-spacing:0;text-transform:none}.ov-frames figure{align-self:start;min-width:0}.ov-frames{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:389px){.ov-frames figcaption{white-space:normal}}
+@media (min-width:1000px) and (max-width:1100px){.btabs .btab-n,.btabs .btab-t{font-size:11px;letter-spacing:.16em}}
+@media (max-width:760px){
+  .slide-credit{font-size:12px}
+  .gal-item figcaption span{font-size:11px;letter-spacing:0;text-transform:none}
+  .tok-stage{font-size:11px;letter-spacing:.02em}
+}

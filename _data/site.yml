@@ -3,6 +3,7 @@
 # ─────────────────────────────────────────────────────────────────────────────
 
 lab_name: Vision Systems and Intelligence Lab
+university: University of Arizona      # set beneath the lab name in the header of every page
 statement: Reliable, efficient intelligence from limited visual evidence.
 # description: the sentence search engines and link previews show
 description: The Vision Systems and Intelligence Lab at the University of Arizona builds vision systems that decide reliably with limited information and computing resources.

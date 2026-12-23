@@ -229,8 +229,8 @@ def header(active):
         return a
     items = ''.join(item(k, n) for k, n in NAV)
     return (f'<header class="masthead"><div class="masthead-in">'
-            # the lab's name alone, as a wordmark (the VSI mark closes the page in the footer; the seal signs the PI)
-            f'<a class="brand" href="{href("index")}"><span class="brand-name">{brand_lines()}</span></a>'
+            # the lab's name as a wordmark, the university beneath it (the VSI mark closes the page in the footer; the seal signs the PI)
+            f'<a class="brand" href="{href("index")}"><span class="brand-name">{brand_lines()}</span> <span class="brand-univ">{e(SITE["university"])}</span></a>'
             f'<button class="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>'
             f'<nav id="nav" class="nav" aria-label="Main">{items}</nav></div></header>')
 

@@ -134,7 +134,7 @@ directions:
         links:
         - - Code
           - https://github.com/vaseline555/RepUCB
-        note: 'KITTI (CC BY-NC-SA 3.0) and a photograph by EJL, corrupted at severity 3; below, change in top-1 accuracy on ImageNet-C at severity 5, in points'
+        note: 'Udacity driving video (MIT) and photograph by EJL, corrupted at severity 3; below, change in top-1 accuracy on ImageNet-C at severity 5, in points'
       - image: wsi-selection.webp
         label: Patch selection for whole-slide images
         about: A gigapixel slide contains thousands of patches, but few are relevant to the diagnosis. AAMIL scores each patch, selects a small set, and classifies the slide from the patches it pools.

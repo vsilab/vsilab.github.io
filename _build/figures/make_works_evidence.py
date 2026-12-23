@@ -69,7 +69,7 @@ def ger():
     m.save(fig,'evidence-recovery')
 def prune():
     # two photographs under ImageNet-C corruptions (Python package imagecorruptions, 224 x 224, severity 3, numpy seed 3):
-    # shift-car, KITTI object training frame 000008, cropped, colour softened, plates blanked (CC BY-NC-SA 3.0);
+    # shift-car, Udacity CarND-Advanced-Lane-Lines (MIT), project_video.mp4 at 11 s, cropped, colour softened, plate blanked;
     # shift-sea, photograph by EJL. The numbers are the paper's, at severity 5: the two largest gains and both losses of eight
     fig,ax=m.tile(); w,g=21.6,2
     im=lambda a,n:np.asarray(Image.open(os.path.join(m.SRC,f'shift-{a}-{n}.png')).convert('RGB'))

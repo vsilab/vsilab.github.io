@@ -87,7 +87,7 @@ directions:
         - - Code
           - https://github.com/vsi-lab/online-gaussian-slam
         note: The full-room map, rendered from its 3D Gaussians
-      - image: fundus-eye-kidney.webp
+      - image: fundus-concepts.webp
         label: Inspectable concepts in fundus photography
         about: "A grade should come with reasons that can be checked. Our concept bottleneck models grade diabetic retinopathy through lesion concepts that a clinician can inspect and correct, with a learnable projection to mitigate domain shift. In related work, we detect chronic kidney disease from the same kind of photograph with RETFound."
         paper:
@@ -97,7 +97,7 @@ directions:
         - - Paper
           - https://doi.org/10.1117/12.3088213
         illustrative: true
-        note: A public-domain (CC0) photograph of a normal eye, with the ICDR grades of diabetic retinopathy and the KDIGO GFR categories of chronic kidney disease
+        note: 'A normal eye: no lesion concept is present, so the grade is None. Photograph: CC0'
       - image: brain-connectivity.webp
         label: Self-supervised representations of functional connectivity
         about: "A functional connectome makes the relations between brain regions explicit. Labeled fMRI cohorts are often small, so we pretrain a graph transformer without diagnostic labels. Graph dilation and shrinkage strengthen or weaken every connection of a few random regions, and the model learns to match two such views of the same subject. On ABIDE, it then classifies autism with an AUROC of 82.6%."

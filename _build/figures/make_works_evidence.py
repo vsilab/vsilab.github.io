@@ -1,5 +1,5 @@
 """Pictures added to the Research page in December 2026, in the style of make_works.py (same canvas, themes, labels).
-  fundus-eye-kidney  skimage.data.retina (CC0), ICDR grades, KDIGO GFR categories
+  fundus-concepts    skimage.data.retina (CC0, normal eye), lesion concepts, ICDR grades
   affect             dialogue schematic; the four neutral subtypes
   evidence-recovery  answer yields of the IJCARS 2026 paper, Table 2
   token-pruning      accuracy changes of the Asilomar 2026 paper, Table I and Fig. 3
@@ -16,16 +16,17 @@ import make_works as m
 
 
 def fundus():
-    fig,ax=m.tile(); d=50
-    m.show(ax,m.mf.real_fundus(800),2,22,d,d)
-    sh=['#e4e6ea','#c9d0da','#97a4b8','#58698a','#1b2a44'] if m.SUFFIX=='' else ['#3a3d43','#56606f','#7c8aa1','#a8b6cd','#d6dfee']
-    for x,h,L in((61,'Eye',['None','Mild','Moderate','Severe','PDR']),(94,'Kidney',['G1','G2','G3','G4','G5'])):
-        m.text(ax,x,77,h,color=m.INK,ha='left',va='center')
-        for k,(s,c) in enumerate(zip(L,sh)):
-            y=66-k*10.4
-            ax.add_patch(Rectangle((x,y-3.6),4.4,7.2,fc=c,ec='none')); m.text(ax,x+7,y,s,ha='left',va='center')
-    m.text(ax,27,16,'fundus photograph'); m.text(ax,61,16,'retinopathy\ngrade',ha='left'); m.text(ax,94,16,'disease\nstage',ha='left')
-    m.save(fig,'fundus-eye-kidney')
+    # the photograph is of a normal eye: every lesion concept is absent (open circle) and the grade is None
+    fig,ax=m.tile(); d=43; c=45
+    m.show(ax,m.mf.real_fundus(800),1,c-d/2,d,d)
+    m.arrow(ax,(45,c),(49.5,c))
+    for k,n in enumerate(('microaneurysms','hemorrhages','hard exudates','soft exudates')):
+        y=c+16.5-k*11; ax.add_patch(Circle((53.5,y),1.9,fc='none',ec=m.GREY,lw=1.3)); m.text(ax,57.5,y,n,ha='left',va='center')
+    m.arrow(ax,(89.5,c),(94,c))
+    for k,n in enumerate(('None','Mild','Moderate','Severe','PDR')):
+        y=c+19-k*9.5; ax.add_patch(Rectangle((96.5,y-3),3,6,fc=m.GREEN if k==0 else m.TRACK,ec='none'))
+        m.text(ax,102,y,n,color=m.INK if k==0 else m.GREY,ha='left',va='center')
+    m.save(fig,'fundus-concepts')
 def affect():
     fig,ax=m.tile()
     def dot(x,y,s):

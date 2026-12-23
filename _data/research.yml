@@ -131,7 +131,6 @@ directions:
         label: Token pruning under distribution shift
         about: "Removing tokens usually trades accuracy for speed. Under distribution shift it need not: RepUCB uses 25% fewer GFLOPs than the full model, yet raises mean top-1 accuracy from 47.6% to 49.3% over eight ImageNet-C corruptions. It adds to attention an uncertainty bonus for features that earlier selections have rarely covered. Contrast and fog gain most; JPEG compression and brightness still lose accuracy."
         lead: true
-        paper: Uncertainty-Aware Token Pruning for Vision Transformers under Distribution Shift
         links:
         - - Code
           - https://github.com/vaseline555/RepUCB

@@ -36,6 +36,13 @@
   type: conference
   status: to-appear
 
+- title: "Selective Prelabeling of Multi-View Ocular B-Scan Ultrasound Examinations"
+  authors: "Srinivasan Poonkundran, Jaesin Ahn, Ki Tae Nam, Kwang-Eon Choi, Daehwan Shin, Jinho Jeong, Eungjoo Lee"
+  venue: "SPIE Medical Imaging"
+  year: 2027
+  type: conference
+  status: to-appear
+
 - title: "Global RETFound: A Protocol for the World’s First Global Medical Foundation Model"
   authors: "Paul Nderitu, Yukun Zhou, An Ran Ran, et al., including Eungjoo Lee"
   note: "Global RETFound Consortium"

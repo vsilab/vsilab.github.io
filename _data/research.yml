@@ -155,7 +155,6 @@ directions:
       - image: zebrafish-shift.webp
         label: Segmentation reliability under developmental shift
         about: "A model can score well until the anatomy changes. In volumetric zebrafish imaging, we hold out each developmental day in turn, with equal training budgets. Mean Dice falls from 0.85 to 0.51 on day 3, from 0.79 to 0.62 on day 4, and from 0.69 to 0.45 on day 5."
-        paper: Segmentation Reliability under Developmental Distribution Shift in Volumetric Zebrafish Imaging
         note: Sections from three days of one fish; mean Dice on 63 held-out 3D frames, with and without the target day in training
     topics:
       - Robustness to distribution shift; test-time adaptation

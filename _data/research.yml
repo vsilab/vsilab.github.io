@@ -40,7 +40,7 @@ directions:
         links:
         - - Supplement
           - https://github.com/vsi-lab/GER
-        note: Answers judged complete and supported by their citations, of 15 questions, at three evidence limits (automated assessment)
+        note: 'Above, one of the 15 study questions, abridged, with the propositions and qualifications its answer needs (PMC9297612; a study protocol, not clinical advice); below, answers at three evidence limits (automated assessment)'
       - image: deferral-bscan.webp
         label: Selective prediction in clinical ultrasound
         about: "Declining to answer is a way to control error. On 120 held-out ocular examinations, a rule that pre-labels 81% of cases makes 5 errors in 97; a stricter one that pre-labels 58% makes 1 in 70, and the rest go to an expert. In compression ultrasound for deep vein thrombosis, we also classify the quality of the compression, and defer low-scoring videos."

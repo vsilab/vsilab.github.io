@@ -1,7 +1,7 @@
 """Pictures added to the Research page in December 2026, in the style of make_works.py (same canvas, themes, labels).
   fundus-concepts    skimage.data.retina (CC0, normal eye), lesion concepts, ICDR grades
   affect             dialogue schematic; the four neutral subtypes
-  evidence-recovery  answer yields of the IJCARS 2026 paper, Table 2
+  evidence-recovery  a study question of the IJCARS 2026 paper (Table S1, github.com/vsi-lab/GER) and its answer yields, Table 2
   token-pruning      accuracy changes of the Asilomar 2026 paper, Table I and Fig. 3
   zebrafish-shift    sections and mean Dice of the SPIE BiOS 2027 paper
   efficient-segmentation  predictions of Lightweight TransUNet; mean Dice over three datasets against throughput
@@ -46,19 +46,26 @@ def affect():
 
 
 def ger():
+    # above, one study question (Table S1, PMC9297612) with its propositions (filled) and qualifications (open);
+    # below, complete and citation-supported answers of 15, Table 2, at three evidence limits
     fig,ax=m.tile()
-    m.text(ax,4,84,'complete, citation-supported answers of 15',color=m.INK,ha='left',va='center')
-    D=[('800',11,14,13),('1,600',13,15,15),('3,200',15,15,15)]
-    for g,(lim,*v) in enumerate(D):
-        y0=72-g*23
-        m.text(ax,4,y0-6,lim,color=m.INK,ha='left',va='center')
-        for k,(n,c) in enumerate(zip(('lexical','text plan','graph'),v)):
-            y=y0-k*6
-            m.text(ax,47,y,n,ha='right',va='center')
-            ax.add_patch(Rectangle((50,y-1.5),58,3,fc=m.TRACK,ec='none'))
-            ax.add_patch(Rectangle((50,y-1.5),58*c/15,3,fc=m.GREEN if k==2 else m.MID,ec='none'))
-            m.text(ax,111,y,str(c),color=m.INK if k==2 else m.GREY,ha='left',va='center')
-    m.text(ax,4,5,'evidence limit, in characters',ha='left',va='center')
+    m.text(ax,4,88,'How much carbohydrate drink is\nallowed before surgery, and when?',color=m.INK,ha='left',size=17,linespacing=1.25)
+    for y,p,x1,Q in((66,'800 mL',27,[(66,'the night before')]),(53.5,'at most 400 mL',41,[(57.5,'the day of surgery'),(49.5,'until 2 h before surgery')])):
+        ax.add_patch(Circle((6,y),1.6,fc=m.GREEN,ec='none')); m.text(ax,10.5,y,p,color=m.INK,ha='left',va='center')
+        for yq,q in Q:
+            ax.plot([x1,57.9],[y,yq],color=m.MID,lw=1.1,zorder=1); ax.add_patch(Circle((59.6,yq),1.6,fc=m.GROUND,ec=m.GREEN,lw=1.4,zorder=4)); m.text(ax,64,yq,q,ha='left',va='center')
+    ax.plot([4,116],[42.5,42.5],color=m.RULE,lw=1)
+    m.text(ax,4,36.5,'complete, supported answers of 15',color=m.INK,ha='left',va='center')
+    R=[('lexical',(11,13,15)),('text plan',(14,15,15)),('graph',(13,15,15))]
+    X=(27,58,89); w=20
+    for x,h in zip(X,('800','1,600','3,200')): m.text(ax,x,6.5,h,ha='left',va='center')
+    m.text(ax,4,6.5,'characters',ha='left',va='center')
+    for k,(n,v) in enumerate(R):
+        y=28.5-k*7
+        m.text(ax,4,y,n,color=m.INK if k==2 else m.GREY,ha='left',va='center')
+        for x,c in zip(X,v):
+            ax.add_patch(Rectangle((x,y-1.6),w,3.2,fc=m.TRACK,ec='none')); ax.add_patch(Rectangle((x,y-1.6),w*c/15,3.2,fc=m.GREEN if k==2 else m.MID,ec='none'))
+            m.text(ax,x+w+1.8,y,str(c),color=m.INK if k==2 else m.GREY,ha='left',va='center')
     m.save(fig,'evidence-recovery')
 def prune():
     fig,ax=m.tile()

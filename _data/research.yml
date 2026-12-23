@@ -60,7 +60,7 @@ directions:
         query: Pick up the target inside the covered container.
         answer: The target is hidden. Remove the cover, look again, then grasp.
         frames: [robot-1.webp, robot-2.webp, robot-3.webp, robot-4.webp]
-        steps: [Observe, Remove cover, Re-observe, Grasp]
+        steps: [Observe, Uncover, Re-observe, Grasp]
         credit: 'Robot: Shinkyu Park’s lab, KAUST'
 
   - id: medical

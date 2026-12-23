@@ -138,7 +138,7 @@ directions:
       - image: efficient-segmentation.webp
         label: Efficient transformers for medical image segmentation
         about: Segmentation needs a label at every pixel, so a token that matters little to the image may still hold a boundary. We sample tokens by the attention they receive and the magnitude of their values, train with a loss weighted toward uncertain boundaries, and quantize transformer weights to four bits.
-        note: 'Left, segmentations with reference contours dashed; right, accuracy against speed, about twice that of TransUNet'
+        note: 'Left, segmentations with reference contours dashed (Synapse, ACDC, Cataract-1K); right, accuracy against speed, about twice that of TransUNet'
       - image: wsi-selection.webp
         label: Patch selection for whole-slide images
         about: A gigapixel slide contains thousands of patches, but few are relevant to the diagnosis. AAMIL scores each patch, selects a small set, and classifies the slide from the patches it pools.

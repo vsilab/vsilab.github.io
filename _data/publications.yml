@@ -94,12 +94,12 @@
   type: conference
   status: to-appear
 
-- title: "Prototype-Based Self-Supervised Distillation for Generalizable Medical Imaging Representation Learning"
+- title: "Stabilizing and Aligning Self-Supervised Knowledge for Medical Image Classification"
   authors: "Soyoun Bang, Jeongwoo Ju, Sanjar Karshiev, Jiuk Hong, Eungjoo Lee, Heechul Jung"
   venue: "Asian Conference on Computer Vision (ACCV)"
   year: 2026
   type: conference
-  status: to-appear
+  url: https://openaccess.thecvf.com/content/ACCV2026/html/Bang_Stabilizing_and_Aligning_Self-Supervised_Knowledge_for_Medical_Image_Classification_ACCV_2026_paper.html
 
 - title: "Uncertainty-Aware Token Pruning for Vision Transformers under Distribution Shift"
   authors: "Seok-Ju Hahn, Byeongwoo An, Eungjoo Lee"

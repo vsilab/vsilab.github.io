@@ -129,20 +129,20 @@ directions:
     works:
       - image: token-pruning.webp
         label: Token pruning under distribution shift
-        about: "Removing tokens usually trades accuracy for speed. Under distribution shift it need not: with 25% fewer GFLOPs than the full model, RepUCB raises mean top-1 accuracy from 47.6% to 49.3% over eight ImageNet-C corruptions. It adds to attention an uncertainty bonus for features that earlier selections have rarely covered."
+        about: "Removing tokens usually trades accuracy for speed. Under distribution shift it need not: with 25% fewer GFLOPs than the full model, our method, RepUCB, raises mean top-1 accuracy from 47.6% to 49.3% over eight ImageNet-C corruptions. It adds to attention an uncertainty bonus for features that earlier selections have rarely covered."
         lead: true
         links:
         - - Code
           - https://github.com/vaseline555/RepUCB
         note: 'KITTI (CC BY-NC-SA 3.0) and a photograph by EJL, corrupted at severity 3; below, change in top-1 accuracy on ImageNet-C at severity 5, in points'
-      - image: efficient-segmentation.webp
-        label: Efficient transformers for medical image segmentation
-        about: Segmentation needs a label at every pixel, so a token that matters little to the image may still hold a boundary. We sample tokens by the attention they receive and the magnitude of their values, train with a loss weighted toward uncertain boundaries, and quantize transformer weights to four bits.
-        note: 'Left, segmentations with reference contours dashed (Synapse, ACDC, Cataract-1K); right, accuracy against speed, about twice that of TransUNet'
       - image: wsi-selection.webp
         label: Patch selection for whole-slide images
         about: A gigapixel slide contains thousands of patches, but few are relevant to the diagnosis. AAMIL scores each patch, selects a small set, and classifies the slide from the patches it pools.
         note: A TCGA-BRCA slide of 126,401 × 86,891 pixels and the patches pooled from it, colored by routing score; one region magnified 4×
+      - image: efficient-segmentation.webp
+        label: Efficient transformers for medical image segmentation
+        about: Segmentation needs a label at every pixel, so a token that matters little to the image may still hold a boundary. We sample tokens by the attention they receive and the magnitude of their values, train with a loss weighted toward uncertain boundaries, and quantize transformer weights to four bits.
+        note: 'Left, segmentations with reference contours dashed (BTCV, ACDC, Cataract-1K); right, accuracy against speed. Ours runs about twice as fast as TransUNet'
       - image: distillation.webp
         label: Distilling compact segmentation models
         about: Accurate segmentation models are often too slow for real-time clinical use. We replace the multi-head self-attention of TransUNet with a single head and train this smaller student to mimic a stronger teacher, which improves the trade-off between accuracy and latency on BTCV and Cataract-1K.

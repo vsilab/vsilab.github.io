@@ -88,8 +88,8 @@ directions:
           - https://github.com/vsi-lab/online-gaussian-slam
         note: The full-room map, rendered from its 3D Gaussians
       - image: fundus-concepts.webp
-        label: Inspectable concepts in fundus photography
-        about: "A grade should come with reasons that can be checked. Our concept bottleneck models grade diabetic retinopathy through lesion concepts that a clinician can inspect and correct, with a learnable projection to mitigate domain shift. In related work, we detect chronic kidney disease from the same kind of photograph with RETFound."
+        label: Oculomics and inspectable concepts in fundus photography
+        about: "The retina shows disease of the eye and can carry signs of disease elsewhere in the body, the premise of oculomics. From fundus photographs, we detect chronic kidney disease with RETFound and grade diabetic retinopathy with concept bottleneck models. These grade through lesion concepts that a clinician can inspect and correct, with a learnable projection to mitigate domain shift."
         paper:
         - Chronic Kidney Disease Detection from Retinal Fundus Images Using the RETFound Foundation Model
         - Mitigating Domain Shift in Concept Bottleneck Models for Diabetic Retinopathy Grading via Learnable Concept Projection
@@ -97,7 +97,7 @@ directions:
         - - Paper
           - https://doi.org/10.1117/12.3088213
         illustrative: true
-        note: 'A normal eye: no lesion concept is present, so the grade is None. Photograph: CC0'
+        note: 'Diabetic retinopathy grading of a normal eye: no lesion concept is present, so the grade is None. Photograph: CC0'
       - image: brain-connectivity.webp
         label: Self-supervised representations of functional connectivity
         about: "A functional connectome makes the relations between brain regions explicit. Labeled fMRI cohorts are often small, so we pretrain a graph transformer without diagnostic labels. Graph dilation and shrinkage strengthen or weaken every connection of a few random regions, and the model learns to match two such views of the same subject. On ABIDE, it then classifies autism with an AUROC of 82.6%."
@@ -118,7 +118,7 @@ directions:
     banner:
       note: "The structure a decision depends on: motion, space, clinical concepts, and connections"
       gallery:
-        - {image: med-fundus.webp, shape: round, label: Fundus photograph, task: Diabetic retinopathy grading}
+        - {image: med-fundus.webp, shape: round, label: Fundus photograph, task: 'Oculomics: eye and kidney disease'}
         - {kind: path, image: med-endoscope.webp, label: Endoscope motion, task: 'Camera path (green) and ground truth (dashed)'}
         - {image: scene-slam.webp, side: right, label: Indoor SLAM, task: 'A room mapped online by a TurtleBot 4'}
         - {side: right, kind: graph, image: med-connectome.webp, label: Functional connectome, task: Brain regions as a graph}

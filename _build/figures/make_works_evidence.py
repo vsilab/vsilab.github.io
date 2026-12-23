@@ -68,16 +68,16 @@ def ger():
             m.text(ax,x+w+1.8,y,str(c),color=m.INK if k==2 else m.GREY,ha='left',va='center')
     m.save(fig,'evidence-recovery')
 def prune():
-    # one of the lab's photographs under ImageNet-C corruptions (Python package imagecorruptions, 224 x 224, severity 3,
-    # numpy seed 3); the numbers are the paper's, at severity 5: the two largest gains and both losses of eight
-    fig,ax=m.tile(); im=lambda n:np.asarray(Image.open(os.path.join(m.SRC,f'shift-sea-{n}.png')).convert('RGB'))
-    m.show(ax,im('clean'),3,23,47,47); m.text(ax,26.5,21.5,'Original',color=m.INK)
-    r=fig.canvas.get_renderer(); W=lambda q:q.get_window_extent(r).width/10
-    for k,(f,n,v) in enumerate((('contrast','Contrast',7.99),('fog','Fog',5.32),('jpeg','JPEG',-1.32),('brightness','Brightness',-2.86))):
-        x=58+(k%2)*32; y=52-(k//2)*39; w=27
-        m.show(ax,im(f),x,y,w,w)
-        t=m.text(ax,0,y-1.5,n,ha='left'); u=m.text(ax,0,y-1.5,f'{v:+.1f}'.replace('-','\u2212'),ha='left',color=m.INK)
-        a,b=W(t),W(u); x0=x+w/2-(a+2+b)/2; t.set_x(x0); u.set_x(x0+a+2)
+    # two photographs under ImageNet-C corruptions (Python package imagecorruptions, 224 x 224, severity 3, numpy seed 3):
+    # shift-car, KITTI object training frame 000008, cropped, colour softened, plates blanked (CC BY-NC-SA 3.0);
+    # shift-sea, photograph by EJL. The numbers are the paper's, at severity 5: the two largest gains and both losses of eight
+    fig,ax=m.tile(); w,g=21.6,2
+    im=lambda a,n:np.asarray(Image.open(os.path.join(m.SRC,f'shift-{a}-{n}.png')).convert('RGB'))
+    for k,(f,n,v) in enumerate((('clean','Original',None),('contrast','Contrast',7.99),('fog','Fog',5.32),('jpeg','JPEG',-1.32),('brightness','Brightness',-2.86))):
+        x=2+k*(w+g)
+        m.text(ax,x+w/2,72.5,n,color=m.INK if v is None else m.GREY,va='center')
+        m.show(ax,im('car',f),x,47,w,w); m.show(ax,im('sea',f),x,47-g-w,w,w)
+        if v is not None: m.text(ax,x+w/2,18.5,f'{v:+.1f}'.replace('-','\u2212'),color=m.INK,va='center')
     m.save(fig,'token-pruning')
 def zebra():
     fig,ax=m.tile()

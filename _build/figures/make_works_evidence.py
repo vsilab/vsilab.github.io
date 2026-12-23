@@ -1,5 +1,5 @@
 """Pictures added to the Research page in December 2026, in the style of make_works.py (same canvas, themes, labels).
-  fundus-concepts    skimage.data.retina (CC0, normal eye), lesion concepts, ICDR grades
+  fundus-concepts    IDRiD_46 (CC BY 4.0, doi 10.21227/H25W98) with the data set's lesion annotations
   affect             dialogue schematic; the four neutral subtypes
   evidence-recovery  a study question of the IJCARS 2026 paper (Table S1, github.com/vsi-lab/GER) and its answer yields, Table 2
   token-pruning      accuracy changes of the Asilomar 2026 paper, Table I and Fig. 3
@@ -7,25 +7,29 @@
   efficient-segmentation  predictions of Lightweight TransUNet; mean Dice over three datasets against throughput
 Run from the repository root:  python3 _build/figures/make_works_evidence.py
 """
-import os, sys
+import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
+import matplotlib.pyplot as plt
 from PIL import Image
 from matplotlib.patches import Circle, Rectangle
 import make_works as m
 
 
 def fundus():
-    # the photograph is of a normal eye: every lesion concept is absent (open circle) and the grade is None.
-    # the two headings carry the reading order, photograph to concepts to grade, without arrows
-    fig,ax=m.tile(); d=43; c=45
-    m.show(ax,m.mf.real_fundus(800),1,c-d/2,d,d)
-    m.text(ax,51.6,72,'lesion concepts',color=m.INK,ha='left',va='center'); m.text(ax,96.5,72,'grade',color=m.INK,ha='left',va='center')
-    for k,n in enumerate(('microaneurysms','hemorrhages','hard exudates','soft exudates')):
-        y=c+12.5-k*11; ax.add_patch(Circle((53.5,y),1.9,fc='none',ec=m.GREY,lw=1.3)); m.text(ax,57.5,y,n,ha='left',va='center')
-    for k,n in enumerate(('None','Mild','Moderate','Severe','PDR')):
-        y=c+15-k*9.5; ax.add_patch(Rectangle((96.5,y-3),3,6,fc=m.GREEN if k==0 else m.TRACK,ec='none'))
-        m.text(ax,102,y,n,color=m.INK if k==0 else m.GREY,ha='left',va='center')
+    # one eye with diabetic retinopathy (IDRiD_46, CC BY 4.0) and close-ups of the four lesion types; the outlines are the
+    # data set's own pixel annotations, not output of our models
+    fig,ax=m.tile(); d=46; c=45; S=m.SRC
+    ph=plt.imread(os.path.join(S,'idrid46.jpg'))/255.; n=len(ph); yy,xx=np.mgrid[-1:1:n*1j,-1:1:n*1j]
+    m.show(ax,np.dstack([ph,np.clip((.995-np.hypot(xx,yy))*150,0,1)]),1,c-d/2,d,d)
+    J=json.load(open(os.path.join(S,'idrid46-contours.json'))); w=26
+    for k,(key,name) in enumerate((('MA','microaneurysms'),('HE','hemorrhages'),('EX','hard exudates'),('SE','soft exudates'))):
+        x=67-w/2+(k%2)*35; y=(50.5 if k<2 else 13.5)
+        im=plt.imread(os.path.join(S,f'idrid46-{key}.jpg'))/255.; m.show(ax,im,x,y,w,w)
+        for q in J[key]:
+            q=np.array(q+q[:1],float)/480; inner=(q>.004).all(1)&(q<.996).all(1); q[~inner]=np.nan
+            ax.plot(x+q[:,0]*w,y+(1-q[:,1])*w,color='white',lw=1.0,zorder=4)
+        m.text(ax,x+w/2,y-1.6,name)
     m.save(fig,'fundus-concepts')
 def affect():
     fig,ax=m.tile()

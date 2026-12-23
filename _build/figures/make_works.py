@@ -250,8 +250,8 @@ def brain():
     and the encoder learns to match the two views. The views are drawn as connectivity matrices. An illustration of the method: region
     coordinates are real; the edges, connection strengths and chosen regions are examples."""
     fig, ax = tile()
-    mni = plt.imread(os.path.join(SRC, 'mni152-axial.png')); g_ = mni if mni.ndim == 2 else mni[..., 0]
-    info = json.load(open(os.path.join(SRC, 'mni152-rois.json'))); H_, W_ = info['shape']
+    mri = plt.imread(os.path.join(SRC, 't1-axial.png'))          # one person's T1-weighted scan, not a template average
+    info = json.load(open(os.path.join(SRC, 't1-rois.json'))); H_, W_ = info['shape']
     rois = [r for r in info['rois'] if r['net'] in ('DefaultMode', 'Visual', 'Auditory', 'FrontoParietal')]
     R = np.array([(r['i'], r['j']) for r in rois], float); nets = [r['net'] for r in rois]; n = len(rois)
     edges = set()
@@ -259,11 +259,13 @@ def brain():
         same = sorted([b_ for b_ in range(n) if b_ != a_ and nets[b_] == nets[a_]], key=lambda b_: np.hypot(*(R[a_] - R[b_])))
         for b_ in same[:2]: edges.add((min(a_, b_), max(a_, b_)))
     # the subject's graph on one slice
-    h = 58.0; w = h * W_ / H_; x0, y0 = 26 - w / 2, 50 - h / 2
-    show(ax, np.dstack([g_, g_, g_, np.clip((g_ - .04) * 12, 0, 1) * (.42 if SUFFIX == '' else .32)]), x0, y0, w, h, z=1)
+    h = 62.0; w = h * W_ / H_; x0, y0 = 26 - w / 2, 50 - h / 2
+    ax.add_patch(Rectangle((x0 - 1, y0 - 1), w + 2, h + 2, fc='#050505', ec='none', zorder=.5))
+    show(ax, np.dstack([mri[..., :3] * .8, mri[..., 3]]), x0, y0, w, h, z=1)
     P = np.c_[x0 + (R[:, 0] + .5) / W_ * w, y0 + (R[:, 1] + .5) / H_ * h]
-    for a_, b_ in edges: ax.plot(*zip(P[a_], P[b_]), color=NAVY, lw=1.2, zorder=2)
-    ax.plot(P[:, 0], P[:, 1], 'o', ms=4.8, mfc=NAVY, mec=GROUND, mew=.8, zorder=5)
+    for a_, b_ in edges:
+        ax.plot(*zip(P[a_], P[b_]), color='#10151f', lw=2.6, alpha=.55, zorder=2); ax.plot(*zip(P[a_], P[b_]), color='#ffffff', lw=1.1, zorder=3)
+    ax.plot(P[:, 0], P[:, 1], 'o', ms=5, mfc='#ffffff', mec='#10151f', mew=.9, zorder=5)
     # the same regions as a connectivity matrix, ordered by network; example strengths: high within a network, falling
     # with distance. In each view one region's whole row and column is strengthened and another's weakened.
     order = sorted(range(n), key=lambda k: (nets[k], R[k, 0] > W_ / 2, R[k, 1]))

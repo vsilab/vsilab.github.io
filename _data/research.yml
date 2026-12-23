@@ -97,7 +97,7 @@ directions:
         - - Paper
           - https://doi.org/10.1117/12.3088213
         illustrative: true
-        note: 'Diabetic retinopathy grading of a normal eye: no lesion concept is present, so the grade is None. Photograph: CC0'
+        note: 'An eye with diabetic retinopathy and the four lesion concepts, outlined as annotated in the IDRiD data set (CC BY 4.0)'
       - image: brain-connectivity.webp
         label: Self-supervised representations of functional connectivity
         about: "A functional connectome makes the relations between brain regions explicit. Labeled fMRI cohorts are often small, so we pretrain a graph transformer without diagnostic labels. Graph dilation and shrinkage strengthen or weaken every connection of a few random regions, and the model learns to match two such views of the same subject. On ABIDE, it then classifies autism with an AUROC of 82.6%."
@@ -106,7 +106,7 @@ directions:
         - - Paper
           - https://ieeexplore.ieee.org/document/10981292
         illustrative: true
-        note: Graph dilation and shrinkage of one subject’s connectivity matrix; strengths and chosen regions are examples
+        note: 'Graph dilation and shrinkage of a connectivity matrix; connections, strengths and chosen regions are examples. MRI: C. Rorden (CC BY-NC 4.0)'
     topics:
       - Foundation models for medical and ophthalmic imaging
       - Surgical video understanding
@@ -117,6 +117,7 @@ directions:
     short: Representation
     banner:
       note: "The structure a decision depends on: motion, space, clinical concepts, and connections"
+      credit: 'Fundus: IDRiD (CC BY 4.0). MRI: C. Rorden (CC BY-NC 4.0).'
       gallery:
         - {image: med-fundus.webp, shape: round, label: Fundus photograph, task: 'Oculomics: eye and kidney disease'}
         - {kind: path, image: med-endoscope.webp, label: Endoscope motion, task: 'Camera path (green) and ground truth (dashed)'}

@@ -68,18 +68,16 @@ def ger():
             m.text(ax,x+w+1.8,y,str(c),color=m.INK if k==2 else m.GREY,ha='left',va='center')
     m.save(fig,'evidence-recovery')
 def prune():
-    fig,ax=m.tile()
-    R=[('Contrast',38.55,46.54),('Fog',54.22,59.54),('Snow',47.53,49.61),('Frost',53.16,54.23),('Elastic',34.75,35.48),('Pixelate',29.87,30.42),('JPEG',52.72,51.40),('Brightness',70.25,67.39)]
-    d=[7.99,5.32,2.08,1.08,.73,.55,-1.32,-2.86]
-    m.text(ax,19,83,'change in top-1 accuracy (points)',color=m.INK,ha='left',va='center')
-    z=59; s=3.6
-    for k,((n,a,b),v) in enumerate(zip(R,d)):
-        assert abs((b-a)-v)<.02
-        y=71.5-k*8.6
-        m.text(ax,19,y,n,ha='left',va='center')
-        ax.add_patch(Rectangle((min(z,z+v*s),y-2.3),abs(v)*s,4.6,fc=m.GREEN if v>0 else m.AMBER,ec='none'))
-        m.text(ax,z+v*s+(1.5 if v>0 else -1.5),y,f'{v:+.1f}'.replace('-','\u2212'),color=m.INK,ha='left' if v>0 else 'right',va='center')
-    ax.plot([z,z],[7,76],color=m.MID,lw=1)
+    # one of the lab's photographs under ImageNet-C corruptions (Python package imagecorruptions, 224 x 224, severity 3,
+    # numpy seed 3); the numbers are the paper's, at severity 5: the two largest gains and both losses of eight
+    fig,ax=m.tile(); im=lambda n:np.asarray(Image.open(os.path.join(m.SRC,f'shift-sea-{n}.png')).convert('RGB'))
+    m.show(ax,im('clean'),3,23,47,47); m.text(ax,26.5,21.5,'Original',color=m.INK)
+    r=fig.canvas.get_renderer(); W=lambda q:q.get_window_extent(r).width/10
+    for k,(f,n,v) in enumerate((('contrast','Contrast',7.99),('fog','Fog',5.32),('jpeg','JPEG',-1.32),('brightness','Brightness',-2.86))):
+        x=58+(k%2)*32; y=52-(k//2)*39; w=27
+        m.show(ax,im(f),x,y,w,w)
+        t=m.text(ax,0,y-1.5,n,ha='left'); u=m.text(ax,0,y-1.5,f'{v:+.1f}'.replace('-','\u2212'),ha='left',color=m.INK)
+        a,b=W(t),W(u); x0=x+w/2-(a+2+b)/2; t.set_x(x0); u.set_x(x0+a+2)
     m.save(fig,'token-pruning')
 def zebra():
     fig,ax=m.tile()

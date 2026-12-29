@@ -495,7 +495,7 @@ def page_teaching():
     advising = ''.join(f'<li><span class="row-k">{e(a["year"])}</span><span>{keep_codes(e(a["text"]))}</span></li>' for a in TEACH['advising'])
     return (page_head('Teaching', '')
             + section('Courses', courses, cls='quiet')
-            + section('Independent Study and Research Advising', f'<ul class="rows">{advising}</ul>', cls='quiet ruled'))
+            + section('Research Advising', f'<ul class="rows">{advising}</ul>', cls='quiet ruled'))
 
 def page_resources():
     projects = [

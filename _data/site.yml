@@ -12,7 +12,7 @@ page_descriptions:
   research: "Research on decision-making in vision systems, in robotics and medicine: selective prediction and active perception, representation learning, efficient inference, and robustness to distribution shift."
   people: "Eungjoo Lee, Ph.D., principal investigator, and the members of the Vision Systems and Intelligence Lab at the University of Arizona."
   publications: "Journal articles, conference papers, book chapters, workshop papers, abstracts, and technical reports from the Vision Systems and Intelligence Lab."
-  teaching: "Courses and research advising by Eungjoo Lee at the University of Arizona, including ECE 696B, Applications of Machine Learning in Image and Video Processing."
+  teaching: "Courses and independent study taught by Eungjoo Lee at the University of Arizona, including ECE 696B, Applications of Machine Learning in Image and Video Processing."
   resources: "Public code that accompanies the papers of the Vision Systems and Intelligence Lab, and the lab wiki for members."
 intro: >
   Our research focuses on decision-making in vision systems with limited information and computation,

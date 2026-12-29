@@ -51,6 +51,7 @@ directions:
       - Human-centered decision support
     figure: overview-multimodal.svg
     short: Evidence and Decision
+    tab: Decision          # the shorter name phones show
     banner:
       image: banner-thinker.webp
       position: 50% 36%
@@ -115,6 +116,7 @@ directions:
       - 3D mapping for indoor robots
     figure: overview-medical.svg
     short: Representation
+    tab: Representation
     banner:
       note: "The structure a decision depends on: motion, space, clinical concepts, and connections"
       credit: 'Fundus: IDRiD (CC BY 4.0). MRI: C. Rorden (CC BY-NC 4.0).'
@@ -143,7 +145,7 @@ directions:
       - image: efficient-segmentation.webp
         label: Efficient transformers for medical image segmentation
         about: Segmentation needs a label at every pixel, so a token that matters little to the image may still hold a boundary. We sample tokens by the attention they receive and the magnitude of their values, train with a loss weighted toward uncertain boundaries, and quantize transformer weights to four bits.
-        note: 'Left, segmentations with reference contours dashed (BTCV, ACDC, Cataract-1K); right, accuracy against speed. Ours runs about twice as fast as TransUNet'
+        note: 'Left, segmentations with reference contours dashed (BTCV, ACDC, Cataract-1K); right, mean Dice against inference throughput'
       - image: distillation.webp
         label: Distilling compact segmentation models
         about: Accurate segmentation models are often too slow for real-time clinical use. We replace the multi-head self-attention of TransUNet with a single head and train this smaller student to mimic a stronger teacher, which improves the trade-off between accuracy and latency on BTCV and Cataract-1K.
@@ -163,11 +165,17 @@ directions:
       - Efficient adaptation of foundation models
     figure: overview-reliable.svg
     short: Reliability under Constraint
+    tab: Reliability
     banner:
       image: banner-victory.webp
       position: 50% 34%
       credit: Photograph by EJL, September 30, 2026.
       note: Models that stay reliable under distribution shift and run on limited hardware
+      # the lab's own result beneath the pruning picture; the same numbers as the token-pruning row above
+      result:
+        name: RepUCB under distribution shift
+        value: [47.6%, 49.3%]
+        text: Mean top-1 accuracy of the full model and of RepUCB with 25% fewer GFLOPs. ImageNet-C, eight corruptions, severity 5.
       tokens:
         image: tokens-victory.webp
         # 12 x 16 patches, row by row, from a ViT-B/16 (ImageNet) run on this image with EViT-style pruning:

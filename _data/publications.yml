@@ -173,7 +173,14 @@
   type: journal
   url: https://doi.org/10.1007/s11265-022-01828-6
 
-- title: "Evaluation of a Novel MRI-Safe Needle Guidance Toolkit for Streamlined Arthrography Procedures: Cadaver Study"
+- title: "Machine Learning-Based Hand Pose Generation Using a Haptic Controller"
+  authors: "Jongin Choi, Jaehong Lee, Daniel Oh, Eungjoo Lee"
+  venue: "Electronics"
+  year: 2024
+  type: journal
+  url: https://doi.org/10.3390/electronics13101970
+
+- title: "Evaluation of a Novel MRI-Safe Needle Guidance Toolkit for Streamlined Arthrography Procedures"
   authors: "Reza Monfaredi, Pavel Yarmolenko, Eungjoo Lee, Kevin Cleary, Karun Sharma"
   venue: "Scientific Reports"
   year: 2023
@@ -218,7 +225,7 @@
 - title: "Deep Super-Resolution Imaging Technology: Toward Optical Super-Vision"
   authors: "Seok Bong Yoo, Eungjoo Lee"
   venue: "IEEE Consumer Electronics Magazine"
-  year: 2020
+  year: 2021
   type: journal
   url: https://doi.org/10.1109/mce.2020.2988442
 
@@ -499,7 +506,7 @@
 - title: "National Institute of Justice’s Recidivism Forecasting Challenge: Research Paper, Group MNLB"
   authors: "Yujunrong Ma, Kiminori Nakamura, Eungjoo Lee, Shuvra S. Bhattacharyya"
   venue: "National Institute of Justice"
-  year: 2022
+  year: 2021
   type: report
   url: https://www.ojp.gov/pdffiles1/nij/grants/305046.pdf
 

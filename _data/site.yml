@@ -22,26 +22,23 @@ pi:
   name: Eungjoo Lee, Ph.D.
   photo: eungjoo-lee-v3.jpg
   titles:
-    # the departments are named once, in the last paragraph of the biography
-    - Assistant Professor, University of Arizona
-    - Division Chief of Ophthalmic AI
-    - Director, Vision Systems and Intelligence Lab
+    - Assistant Professor, School of Electrical, Computing, and Software Engineering
+    - Division Chief of Ophthalmic AI, Department of Ophthalmology and Vision Science
   bio:
     - >
-      Eungjoo Lee’s research focuses on decision-making in vision systems with limited information and
+      Eungjoo Lee directs the Vision Systems and Intelligence Lab at the University of Arizona. His research focuses on decision-making in vision systems with limited information and
       computation. His work spans active perception, multimodal learning, and efficient inference, with
       applications in robotics and medicine.
     - >
-      Before joining the University of Arizona, he was a postdoctoral research fellow in the Department of
-      Radiology at Massachusetts General Hospital and Harvard Medical School, affiliated with the Martinos
-      Center for Biomedical Imaging. In summer 2026 he was a Visiting Researcher at the Schepens Eye Research
-      Institute of Massachusetts Eye and Ear, Harvard Medical School. He received his Ph.D. in Electrical and
-      Computer Engineering from the University of Maryland, College Park, and was a research intern at the
-      U.S. Army Research Laboratory.
+      He received his Ph.D. in Electrical and Computer Engineering from the University of Maryland, College Park,
+      and was a research intern at the U.S. Army Research Laboratory. He was then a postdoctoral research fellow at
+      Massachusetts General Hospital and Harvard Medical School, affiliated with the Martinos Center for Biomedical
+      Imaging. In summer 2026 he was a Visiting Researcher at the Schepens Eye Research Institute of Massachusetts
+      Eye and Ear, Harvard Medical School.
     - >
-      He is an assistant professor in the School of Electrical, Computing, and Software Engineering, the
-      Department of Ophthalmology and Vision Science, and the BIO5 Institute. He is also affiliated with the Arizona
-      Telemedicine Program, the University of Arizona Cancer Center, and the Center for Semiconductor Manufacturing.
+      He is also an assistant professor in the Department of Ophthalmology and Vision Science and the BIO5 Institute,
+      and is affiliated with the Arizona Telemedicine Program, the University of Arizona Cancer Center, and the Center
+      for Semiconductor Manufacturing.
   # Put a PDF at assets/cv.pdf and write its path here to show a CV link. Leave empty to hide it.
   cv:
   scholar: https://scholar.google.com/citations?user=cyxDfeIAAAAJ&hl=en

@@ -254,7 +254,7 @@ def pi_block():
     links = [ext(pi['scholar'], 'Google Scholar'), ext(pi['orcid'], 'ORCID'), f'<a href="mailto:{e(SITE["email"])}">{e(SITE["email"])}</a>']
     if pi.get('cv'):
         links.insert(0, ext(pi['cv'], 'Curriculum vitae'))
-    return (f'<div class="pi"><div class="pi-text"><p class="pi-name">{e(pi["name"])}</p>'
+    return (f'<div class="pi"><div class="pi-text"><h2 class="pi-name">{e(pi["name"])}</h2>'
             f'<p class="pi-roles">{"".join(f'<span>{e(t)}</span>' for t in pi["titles"])}</p>'
             + f'<p class="pi-links">{"".join(links)}</p>'
             + ''.join(f'<p>{e(b.strip())}</p>' for b in pi['bio'])
@@ -380,11 +380,9 @@ def page_home():
                    f'<div class="tok-grid" aria-hidden="true">{"".join(f"<i data-s=\"{s}\" data-d=\"{d}\"></i>" for s, d in zip(tk["stage"], tk["delay"]))}</div></div>'
                    f'<div class="eff-txt"><p class="ov-k">Token pruning</p><div class="tok-stage" aria-hidden="true"><span>Layers 1–3</span><span>4–6</span><span>7–9</span><span>10–12</span></div>'
                    f'<p class="eff-m">Patches with the least attention are dropped as the image moves through the layers.</p></div></div>'
-                   f'<div class="eff-sec kd"><p class="ov-k">Knowledge distillation</p>'
-                   f'<p class="kd-eq"><span class="kd-f"><i>p</i><sub><i>i</i></sub>(<i>T</i>) = exp(<i>z</i><sub><i>i</i></sub>/<i>T</i>)\u2009/\u2009Σ<sub><i>j</i></sub>\u2009exp(<i>z</i><sub><i>j</i></sub>/<i>T</i>)</span>'
-                   f'<span class="kd-T"><i>T</i> = <span class="kd-tv">1.0</span></span></p>'
-                   f'<div class="kd-bars" aria-hidden="true">{kd_bars()}</div>'
-                   f'<p class="eff-m">Softened, a large teacher’s output shows the statue is closer to an angel or a bird than to a car. A small student learns to match it.</p></div></div>')
+                   f'<div class="eff-sec eff-res"><p class="ov-k">{e(bn["result"]["name"])}</p>'
+                   f'<p class="res-v"><span>{e(bn["result"]["value"][0])}</span><i aria-label="to">→</i><b>{e(bn["result"]["value"][1])}</b></p>'
+                   f'<p class="eff-m">{e(bn["result"]["text"])}</p></div></div>')
         note = f'<p class="slide-note">{e(bn["note"])}</p>' if bn.get('note') else ''
         slides += (f'<div class="slide{" on" if n == 0 else ""}{" right" if bn.get("align") == "right" else ""}" role="group" aria-roledescription="slide" '
                    f'aria-label="{n + 1} of {len(ds)}"{hidden}>{media}{ov}'
@@ -393,9 +391,10 @@ def page_home():
                    + credit(bn.get('credit')) + '</div>')
         short = d.get('short') or d['title']
         tabs += (f'<button type="button" class="btab{" on" if n == 0 else ""}" aria-pressed="{"true" if n == 0 else "false"}">'
-                 f'<i aria-hidden="true"></i><span class="btab-n">{num}</span><span class="btab-t">{e(short)}</span></button>')
+                 f'<i aria-hidden="true"></i><span class="btab-n">{num}</span><span class="btab-t">{e(short)}</span><span class="btab-m">{e(d.get("tab") or short)}</span></button>')
     banner = (f'<section class="banner" aria-roledescription="carousel" aria-label="Research directions">'
-              f'<h1 class="b-thesis">{e(SITE["statement"])}</h1>'               # the lab's thesis stays while slides turn
+              f'<div class="b-thesis"><h1>{e(SITE["statement"])}</h1>'          # the lab's thesis and its PI stay while slides turn
+              f'<p class="b-pi"><a href="{href("people")}">{e(SITE["pi"]["name"])}</a><span>Principal Investigator</span></p></div>'
               f'<div class="slides">{slides}</div>'
               f'<button type="button" class="b-arrow b-prev" aria-label="Previous direction"></button>'
               f'<button type="button" class="b-arrow b-next" aria-label="Next direction"></button>'
@@ -458,7 +457,7 @@ def page_publications():
 def page_people():
     """Two tabs: Professor (PI and service) and Lab Members (current members and alumni).
     site.js shows one at a time from the URL hash; without script both show, one after the other."""
-    prof = section('Biography', pi_block(), 'pi') + section('Selected Honors and Professional Service', service_block(), 'service')
+    prof = f'<section class="sec pi-sec" id="pi">{pi_block()}</section>' + section('Selected Honors and Professional Service', service_block(), 'service')
     mem = []
     for role, label in ROLES:
         ms = [m for m in PEOPLE['members'] if m.get('role') == role]
@@ -477,7 +476,7 @@ def page_people():
                              + (f'<span class="al-now">{e(a["now"])}</span>' if a.get('now') else '') + '</li>' for a in rows)
                    + '</ul></div>')
     mem.append(section('Alumni', f'<div class="al-grid">{al}</div>', 'alumni'))
-    tabs = (f'<nav class="subtabs" aria-label="Team"><a href="#professor" data-tab="professor" aria-current="page">Professor</a>'
+    tabs = (f'<nav class="subtabs" aria-label="Team"><a href="#professor" data-tab="professor" aria-current="page">Principal Investigator</a>'
             f'<a href="#members" data-tab="members">Lab Members</a></nav>')
     return (f'<section class="page-head"><h1>Team</h1>{tabs}</section>'
             f'<div class="tabpanel" data-panel="professor">{prof}</div>'
@@ -495,6 +494,7 @@ def page_teaching():
     advising = ''.join(f'<li><span class="row-k">{e(a["year"])}</span><span>{keep_codes(e(a["text"]))}</span></li>' for a in TEACH['advising'])
     return (page_head('Teaching', 'Courses and research advising.')
             + section('Courses', courses, cls='quiet')
+            + section('Vertically Integrated Projects', '<ul class="rows">' + ''.join(f'<li><span class="row-k">{e(v["since"])}</span><span>{e(v["text"])}</span></li>' for v in TEACH.get('vip', [])) + '</ul>', cls='quiet ruled')
             + section('Independent Study and Research Advising', f'<ul class="rows">{advising}</ul>', cls='quiet ruled'))
 
 def page_resources():

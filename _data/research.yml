@@ -18,8 +18,8 @@
 
 directions:
   - id: multimodal
-    title: When is the evidence enough to decide?
-    summary: 'Selective prediction and active perception. A model that always answers is not a reliable one: when its evidence falls short, it should abstain, refer the case, or look again.'
+    title: When is there enough evidence to decide?
+    summary: 'Selective prediction and active perception. We ask when a model should answer, acquire more evidence, or defer to an expert.'
     # works: every line of work in this direction, one row of the Research page list each: its picture
     #        (assets/research/works, drawn by _build/figures/make_works.py: same canvas, ground, subject box,
     #        and label size), then label (the row's title), about (what the work is, naming any partner in the

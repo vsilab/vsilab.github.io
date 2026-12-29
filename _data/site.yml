@@ -4,19 +4,19 @@
 
 lab_name: Vision Systems and Intelligence Lab
 university: University of Arizona      # set beneath the lab name in the header of every page
-statement: Reliable, efficient intelligence from limited visual evidence.
+statement: Decision-making from limited visual evidence.
 # description: the sentence search engines and link previews show
-description: The Vision Systems and Intelligence Lab at the University of Arizona builds vision systems that decide reliably with limited information and computing resources.
+description: Research at the Vision Systems and Intelligence Lab, University of Arizona, focuses on decision-making in vision systems with limited information and computation, in robotics and medicine.
 # page_descriptions: the same, for each page other than Home (search results show these under the page title)
 page_descriptions:
-  research: "Research in robotics, multimodal perception, and medicine on when a vision system can trust what it sees: selective prediction, representation learning, and reliability under limited resources."
+  research: "Research on decision-making in vision systems, in robotics and medicine: selective prediction and active perception, representation learning, efficient inference, and robustness to distribution shift."
   people: "Eungjoo Lee, Ph.D., principal investigator, and the members of the Vision Systems and Intelligence Lab at the University of Arizona."
   publications: "Journal articles, conference papers, book chapters, workshop papers, abstracts, and technical reports from the Vision Systems and Intelligence Lab."
   teaching: "Courses and research advising by Eungjoo Lee at the University of Arizona, including ECE 696B, Applications of Machine Learning in Image and Video Processing."
   resources: "Public code that accompanies the papers of the Vision Systems and Intelligence Lab, and the lab wiki for members."
 intro: >
-  We build vision systems that decide reliably with limited information and computing resources,
-  for robotics, multimodal perception, and medicine.
+  Our research focuses on decision-making in vision systems with limited information and computation,
+  in robotics and medicine.
 
 pi:
   name: Eungjoo Lee, Ph.D.
@@ -28,9 +28,9 @@ pi:
     - Director, Vision Systems and Intelligence Laboratory
   bio:
     - >
-      Eungjoo Lee investigates how vision systems determine when they have enough information to make
-      reliable decisions. His research spans computer vision, multimodal learning, and intelligent systems,
-      with applications in medicine and the physical world.
+      Eungjoo Lee’s research focuses on decision-making in vision systems with limited information and
+      computation. His work spans active perception, multimodal learning, and efficient inference, with
+      applications in robotics and medicine.
     - >
       Before joining the University of Arizona, he was a postdoctoral research fellow in the Department of
       Radiology at Massachusetts General Hospital and Harvard Medical School, affiliated with the Martinos

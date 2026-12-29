@@ -498,23 +498,16 @@ def page_teaching():
 
 def page_resources():
     projects = [
-        ('RVO-MIS', 'RVOMIS', 'Camera motion estimation from monocular surgical video.',
-         'Recovers the camera path from an image sequence and its intrinsics; also usable as a baseline for monocular visual odometry.'),
-        ('BCG-Former', 'BCGFormer', 'Hyperspectral image classification with band-contextual gating.',
-         'Trains and evaluates on public hyperspectral benchmarks, including Pavia University, Houston, and WHU-Hi, and produces classification maps.'),
-        ('FedTTA', 'federated-tta', 'Federated test-time adaptation under changing weather conditions.',
-         'Trains FedAvg and FedBN baselines and adapts the global model to CIFAR-10-C fog without labels.'),
+        ('RVO-MIS', 'RVOMIS', 'Estimates camera trajectories from monocular surgical video.'),
+        ('BCG-Former', 'BCGFormer', 'Classifies hyperspectral images using band-contextual gating.'),
+        ('FedTTA', 'federated-tta', 'Evaluates federated test-time adaptation on CIFAR-10-C under fog conditions.'),
     ]
     github = SITE['github'].rstrip('/')
-    software = ''.join(
-        f'<div><p>{ext(github + "/" + repo, title)} — {keep(description)}</p>'
-        f'<p class="item-code">{keep(detail)}</p></div>'
-        for title, repo, description, detail in projects
-    )
-    return (page_head('Resources', 'Research software and lab documentation.')
-            + section('Research Software', software
-                      + f'<p>{ext(github, "All research repositories on GitHub")}</p>', sid='protocols', cls='quiet')
-            + section('Lab Wiki', f'<p>Onboarding, compute, and lab practices for members are on the {ext(SITE["wiki"], "lab wiki")}.</p>', cls='quiet'))
+    software = ''.join(f'<div><p>{ext(github + "/" + repo, title)}</p><p class="item-code">{keep(detail)}</p></div>'
+                       for title, repo, detail in projects)
+    return (page_head('Resources', '')
+            + section('Research Software', software + f'<p>{ext(github, "VSI Lab on GitHub")}</p>', sid='protocols', cls='quiet')
+            + section(ext(SITE['wiki'], 'Lab Wiki'), '<p>Computing guides, research policies, and training materials for lab members.</p>', cls='quiet'))
 
 PAGES = [('index', 'Home', page_home), ('research', 'Research', page_research), ('people', 'Team', page_people),
          ('publications', 'Publications', page_publications), ('teaching', 'Teaching', page_teaching), ('resources', 'Resources', page_resources)]

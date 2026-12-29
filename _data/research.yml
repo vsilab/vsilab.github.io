@@ -30,8 +30,11 @@ directions:
     works:
       - image: retrieval.webp
         label: Active perception for language-guided grasping
-        about: "Grasping can be the wrong first action. When the object named in an instruction is hidden, the robot withholds the grasp, acts to reveal more, and observes again. It grasps only when its observations support the instruction."
+        about: "Grasping can be the wrong first action. When the object named in an instruction is hidden, the robot withholds the grasp, acts to reveal more, and observes again. It grasps only when its observations support the instruction. In simulation, this policy succeeds in 19 of 25 episodes, against 12 for the best task-adapted baseline."
         lead: true
+        links:
+        - - Preprint
+          - https://arxiv.org/abs/2609.23131
         note: 'Four frames from one trial: the target covered, the cover removed, the container re-observed, the target grasped. Robot: Shinkyu Park’s lab, KAUST'
       - image: evidence-recovery.webp
         label: Evidence recovery for surgical question answering

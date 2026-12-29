@@ -1337,3 +1337,9 @@ body>main{flex:1 0 auto}
 }
 /* ── The professor's links sit directly under his titles ── */
 .pi-text .pi-links{margin-bottom:6px}
+
+/* ── The footer a step lower: the same lines with less black around them ── */
+@media (min-width:761px){.foot{padding-block:36px 26px}}
+@media (max-width:760px){.foot{padding-block:34px 26px}}
+.foot-mark{margin-bottom:12px}
+.foot-in .foot-copy{margin-top:16px !important}

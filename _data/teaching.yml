@@ -5,10 +5,10 @@
 courses:
   - code: ECE 696B
     title: Applications of Machine Learning in Image and Video Processing
-    detail: New graduate course developed for the department, Spring 2025–Spring 2026
+    detail: Newly developed graduate course, Spring 2025 and Spring 2026
   - code: ENGR 102B
     title: Introduction to Engineering Design, Honors Section
-    detail: Undergraduate honors course, Fall 2023–Fall 2026
+    detail: Undergraduate honors course, each fall, 2023–2026
 
 advising:
   - year: "2026"

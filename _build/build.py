@@ -156,7 +156,8 @@ def works(d):
         if x.get('paper'):
             for t in ([x['paper']] if isinstance(x['paper'], str) else x['paper']):
                 p = BY_TITLE[t.strip()]
-                pub += f'<p class="wl-pub"><i>{e(p["venue"])}, {e(p["year"])}</i>{to_appear(p)}</p>'
+                line = f'<p class="wl-pub"><i>{e(p["venue"])}, {e(p["year"])}</i>{to_appear(p)}</p>'
+                pub += '' if line in pub else line          # two papers at one meeting share a line
         if x.get('links'):
             pub += '<p class="pub-links">' + ''.join(ext(u, e(t)) for t, u in x['links']) + '</p>'
         rows += (f'<li{" class=\"wl-lead\"" if x.get("lead") else ""}><div class="wl-pic">{img}</div><div class="wl-text"><h3 class="wl-title">{e(x["label"])}</h3>'

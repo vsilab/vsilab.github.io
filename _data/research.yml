@@ -44,6 +44,9 @@ directions:
       - image: deferral-bscan.webp
         label: Selective prediction in clinical ultrasound
         about: "Declining to answer is a way to control error. On 120 held-out ocular examinations, a rule that pre-labels 81% of cases makes 5 errors in 97; a stricter one that pre-labels 58% makes 1 in 70, and the rest go to an expert. In compression ultrasound for deep vein thrombosis, we also classify the quality of the compression, and defer low-scoring videos."
+        paper:
+        - Selective Prelabeling of Multi-View Ocular B-Scan Ultrasound Examinations
+        - Variance-Matched Soft ABTT for VideoMAE-Based DVT Compression Ultrasound Classification
         note: Ocular ultrasound, 120 held-out examinations; coverage and errors among accepted cases for the balanced and conservative rules
     topics:
       - Vision-language models for perception and robotics

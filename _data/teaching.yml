@@ -10,13 +10,6 @@ courses:
     title: Introduction to Engineering Design, Honors Section
     detail: Undergraduate honors course, each fall, 2023–2026
 
-# multi-semester undergraduate research teams led by the PI (the University's Vertically Integrated Projects program)
-vip:
-  - since: 2024–
-    text: AI-Driven Healthcare Applications
-  - since: 2025–
-    text: AI-Enhanced Simulation for Advanced Cardiac Surgery Training
-
 advising:
   - year: "2026"
     text: Honors Independent Study (ECE 299H, ECE 399H), Honors Thesis (NROS 498H, ECOL 498H), Independent Study (ECE 599)

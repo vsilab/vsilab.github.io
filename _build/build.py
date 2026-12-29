@@ -256,8 +256,9 @@ def pi_block():
         links.insert(0, ext(pi['cv'], 'Curriculum vitae'))
     return (f'<div class="pi"><div class="pi-text"><p class="pi-name">{e(pi["name"])}</p>'
             f'<p class="pi-roles">{"".join(f'<span>{e(t)}</span>' for t in pi["titles"])}</p>'
+            + f'<p class="pi-links">{"".join(links)}</p>'
             + ''.join(f'<p>{e(b.strip())}</p>' for b in pi['bio'])
-            + f'<p class="pi-links">{"".join(links)}</p></div>{photo(pi["photo"], pi["name"], "pi-photo portrait")}</div>')
+            + f'</div>{photo(pi["photo"], pi["name"], "pi-photo portrait")}</div>')
 
 def service_block():
     """Selected honors and service: the groups in service.yml, each item unless it is marked web: false
@@ -457,7 +458,7 @@ def page_publications():
 def page_people():
     """Two tabs: Professor (PI and service) and Lab Members (current members and alumni).
     site.js shows one at a time from the URL hash; without script both show, one after the other."""
-    prof = section('Principal Investigator', pi_block(), 'pi') + section('Selected Honors and Professional Service', service_block(), 'service')
+    prof = section('Biography', pi_block(), 'pi') + section('Selected Honors and Professional Service', service_block(), 'service')
     mem = []
     for role, label in ROLES:
         ms = [m for m in PEOPLE['members'] if m.get('role') == role]

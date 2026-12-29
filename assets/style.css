@@ -1321,3 +1321,19 @@ body>main{flex:1 0 auto}
   .tok-stage{font-size:11px;letter-spacing:.02em}
 }
 @media (max-width:340px),(min-width:761px) and (max-width:840px){.ov-frames figcaption{letter-spacing:-.035em;white-space:nowrap}}   /* Re-observe on one line in the narrowest frames */
+
+/* ── Once the page scrolls, the desktop band keeps only its menu row: the lab's name slides off with the page ── */
+@media (min-width:901px){
+  .masthead{top:-93px}                                       /* 26px padding + 47px name + 19px, and the hairline under it */
+  .masthead:has(.brand:focus-visible){top:0}                 /* the name comes back when reached with the keyboard */
+  html{scroll-padding-top:68px}
+}
+/* ── On phones each home slide opens with its question, and the example follows ── */
+@media (max-width:760px){
+  .banner .slide>.slide-cap,.banner .slide:has(>.gallery)>.slide-cap,.banner .slide:has(>.ov-eff)>.slide-cap{order:-1;margin-top:0}
+  .banner .slide>.ov-script{margin-top:auto}
+  .banner .slide>.gallery{margin-block:auto}
+  .banner .slide>.ov-script.ov-eff{margin-top:0}               /* the statue stays in view beneath */
+}
+/* ── The professor's links sit directly under his titles ── */
+.pi-text .pi-links{margin-bottom:6px}

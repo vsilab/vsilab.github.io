@@ -63,7 +63,7 @@ def section(title, body, sid='', cls=''):
     return f'<section class="sec{c}"{i}><h2 class="sec-title">{title}</h2><div class="sec-body">{body}</div></section>'
 
 def page_head(title, text, aside=''):
-    return f'<section class="page-head"><h1>{title}</h1><p>{text}</p>' + (f'<p class="page-aside">{aside}</p>' if aside else '') + '</section>'
+    return f'<section class="page-head"><h1>{title}</h1>' + (f'<p>{text}</p>' if text else '') + (f'<p class="page-aside">{aside}</p>' if aside else '') + '</section>'
 
 def to_appear(p):
     """', to appear' after the venue of a paper accepted but not yet published (status: to-appear), in plain type."""
@@ -492,7 +492,7 @@ def page_teaching():
     courses = ''.join(f'<div class="item"><p class="item-code">{e(c["code"])}</p><h3 class="item-title">{e(c["title"])}</h3>'
                       f'<p class="item-meta">{e(c["detail"])}</p></div>' for c in TEACH['courses'])
     advising = ''.join(f'<li><span class="row-k">{e(a["year"])}</span><span>{keep_codes(e(a["text"]))}</span></li>' for a in TEACH['advising'])
-    return (page_head('Teaching', 'Courses and research advising.')
+    return (page_head('Teaching', '')
             + section('Courses', courses, cls='quiet')
             + section('Independent Study and Research Advising', f'<ul class="rows">{advising}</ul>', cls='quiet ruled'))
 

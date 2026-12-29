@@ -55,7 +55,7 @@ directions:
       image: banner-thinker.webp
       position: 50% 36%
       credit: Photograph by EJL, September 30, 2026.
-      note: Models that combine images, language, and other signals, and decide when the evidence is enough to act
+      note: Models that combine images, language, and other signals, and answer, look again, or defer
       script:
         query: Pick up the target inside the covered container.
         answer: The target is hidden. Remove the cover, look again, then grasp.

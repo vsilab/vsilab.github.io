@@ -39,9 +39,9 @@ pi:
       Computer Engineering from the University of Maryland, College Park, and was a research intern at the
       U.S. Army Research Laboratory.
     - >
-      He holds faculty appointments in the School of Electrical, Computing, and Software Engineering and the
-      Department of Ophthalmology and Vision Science. He is also affiliated with the Arizona Telemedicine Program,
-      the BIO5 Institute, the University of Arizona Cancer Center, and the Center for Semiconductor Manufacturing.
+      He is an assistant professor in the School of Electrical, Computing, and Software Engineering, the
+      Department of Ophthalmology and Vision Science, and the BIO5 Institute. He is also affiliated with the Arizona
+      Telemedicine Program, the University of Arizona Cancer Center, and the Center for Semiconductor Manufacturing.
   # Put a PDF at assets/cv.pdf and write its path here to show a CV link. Leave empty to hide it.
   cv:
   scholar: https://scholar.google.com/citations?user=cyxDfeIAAAAJ&hl=en

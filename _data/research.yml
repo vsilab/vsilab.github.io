@@ -90,7 +90,7 @@ directions:
         links:
         - - Code
           - https://github.com/vsi-lab/online-gaussian-slam
-        note: The full-room map, rendered from its 3D Gaussians
+        note: 'Above, a map of the full room; below, a TurtleBot 4 camera frame and a map rendered from the same pose'
       - image: fundus-concepts.webp
         label: Oculomics and inspectable concepts in fundus photography
         about: "The retina shows disease of the eye and can carry signs of disease elsewhere in the body, the premise of oculomics. From fundus photographs, we detect chronic kidney disease with RETFound and grade diabetic retinopathy with concept bottleneck models. These grade through lesion concepts that a clinician can inspect and correct, with a learnable projection to mitigate domain shift."

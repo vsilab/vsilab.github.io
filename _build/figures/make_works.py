@@ -237,10 +237,16 @@ def retinal_layers():
 
 
 def indoor_slam():
+    # above, the full-room map; below, a frame of the robot's camera and the online map rendered at its pose
+    # (run 05, L-route, of vsi-lab/online-gaussian-slam)
     fig, ax = tile()
-    im = rgb(os.path.join(ROOT, 'assets', 'home', 'scene-slam.webp'))
-    w = 116; h = w * im.shape[0] / im.shape[1]
-    show(ax, im, CX - w / 2, CY - h / 2, w, h)
+    W = 114; x0 = CX - W / 2; gap = 2.4; w = (W - gap) / 2; h = w * 310 / 616
+    im = rgb(os.path.join(ROOT, 'assets', 'home', 'scene-slam.webp')); im = im[int(.02 * len(im)):int(.90 * len(im))]
+    H = W * im.shape[0] / im.shape[1]; y = 89 - H
+    show(ax, im, x0, y, W, H)
+    for k, (fn, lab) in enumerate((('turtlebot-camera', 'robot camera'), ('turtlebot-map', 'map, same pose'))):
+        show(ax, rgb(os.path.join(SRC, fn + '.png')), x0 + k * (w + gap), y - gap - h, w, h)
+        text(ax, x0 + k * (w + gap) + w / 2, y - gap - h - 1.4, lab)
     save(fig, 'indoor-slam')
 
 

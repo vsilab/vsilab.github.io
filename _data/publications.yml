@@ -436,6 +436,19 @@
   url: https://doi.org/10.1109/aipr57179.2022.10092234
 
 # ── Abstracts ────────────────────────────────────────────────────────────────
+- title: "Real-Time Road Assessment and Speed Optimization Using AI and Computer Vision"
+  authors: "Tinotenda Blessing Chimbwanda, Eungjoo Lee, Nathalie Risso"
+  venue: "SME Annual Conference & EXPO"
+  year: 2027
+  type: abstract
+  status: to-appear
+
+- title: "Prelabeling Based on Prediction Confidence in Multi-Image Ocular B-Scan Ultrasound Examinations"
+  authors: "Ki Tae Nam, Jinho Jeong, Daehwan Shin, Eungjoo Lee"
+  venue: "Annual Meeting of the Korean Retina Society (oral presentation)"
+  year: 2026
+  type: abstract
+
 - title: "DR.GRPO: Diabetic Retinopathy Grading through Group Relative Policy Optimization"
   authors: "Haewon Hwang, Igor Kozak, Eungjoo Lee"
   venue: "Society for AI in Vision and Ophthalmology (SAIVO) Annual Meeting"

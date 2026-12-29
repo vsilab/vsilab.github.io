@@ -1358,13 +1358,11 @@ body>main{flex:1 0 auto}
 .ov-script.ov-eff p.res-v b{font-weight:500;color:#fff}.ov-script.ov-eff p.res-v i{font-style:normal;font-size:20px}
 .ov-eff .eff-sec.eff-res{border-top:1px solid rgba(255,255,255,.16);margin-top:20px;padding-top:20px}
 @media (max-width:760px){.ov-script.ov-eff p.res-v{font-size:24px}.ov-eff .eff-sec.eff-res{margin-top:12px;padding-top:12px}}
-/* ── Team: less space above the PI; the portrait stands in the title column ── */
+/* ── Team: less space above the PI ── */
 body[data-page="people"] .page-head{padding-block:44px 32px;gap:12px}
 @media (max-width:760px){body[data-page="people"] .page-head{padding-block:32px 24px}}
 .sec.pi-sec{display:block;padding-top:44px}
-@media (min-width:761px){
-  .pi-sec .pi{grid-template-columns:var(--title-col) minmax(0,1fr);gap:var(--gap)}
-  .pi-sec .pi-photo{grid-column:1;grid-row:1;width:100%;max-width:200px}
-  .pi-sec .pi-text{grid-column:2;grid-row:1}
+@media (min-width:1000px){
+  .pi-sec .pi{padding-left:calc(var(--title-col) + var(--gap))}      /* the text keeps the column of the sections below, the portrait at the right */
 }
 @media (max-width:760px){.btabs{gap:10px;grid-template-columns:1fr 1.32fr 1.12fr}.btabs .btab{display:flex;align-items:baseline;gap:6px;letter-spacing:0;padding-inline:0}.btabs .btab-n{width:auto;min-width:0;margin:0;letter-spacing:.12em}}

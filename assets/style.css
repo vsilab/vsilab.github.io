@@ -1276,7 +1276,7 @@ body>main{flex:1 0 auto}
 .ov-script .ov-credit{margin:-6px 0 6px;font:italic 400 13px/1.4 var(--face);color:rgba(255,255,255,.74)}
 /* Research: the main work of each direction, larger than the rows under it */
 @media (min-width:761px){
-  .wl>li.wl-lead{grid-template-columns:minmax(0,58fr) minmax(0,42fr);padding-block:44px 48px}
+  .wl>li.wl-lead{grid-template-columns:minmax(0,51fr) minmax(0,49fr);padding-block:32px}
 }
 .wl-lead .wl-title{font-size:25px;line-height:1.22;letter-spacing:.01em;text-transform:none}
 @media (max-width:760px){.wl-lead .wl-title{font-size:22px}}

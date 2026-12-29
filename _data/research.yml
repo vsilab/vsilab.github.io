@@ -83,7 +83,7 @@ directions:
           - https://github.com/vsi-lab/RVOMIS
         - - Project page
           - https://cho-wang001.github.io/rvomis/
-        note: 'SCARED sequence 1 (197 frames): the RVO-MIS camera trajectory and ground truth, top view, origin-aligned'
+        note: 'SCARED sequence 1 (197 frames): camera trajectory and ground truth, origin-aligned'
       - image: indoor-slam.webp
         label: Online mapping with 3D Gaussians
         about: "A set of 3D Gaussians makes the geometry and appearance of a room explicit. From its onboard camera, a TurtleBot 4 builds this map online while it moves, and the scene can be rendered from new viewpoints during mapping."

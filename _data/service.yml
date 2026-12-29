@@ -9,7 +9,7 @@ groups:
   - title: Selected Honors
     items:
       - { name: Ralph E. Powe Junior Faculty Enhancement Award, role: Oak Ridge Associated Universities, years: "2025" }
-      - { name: NIJ Recidivism Forecasting Challenge, role: "Third Place, U.S. Department of Justice", years: "2021" }
+      - { name: NIJ Recidivism Forecasting Challenge, role: "Third Place, U.S. Department of Justice", years: "2021", web: false }
       # a training program role, not an honor
       - { name: NSF I-Corps, role: "Entrepreneurial and Technical Lead, Desert and Pacific Region Hub", years: "2024", web: false }
 

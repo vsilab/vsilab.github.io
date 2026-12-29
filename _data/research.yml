@@ -194,12 +194,13 @@ collaborations:
       - Department of Neuroscience
       - Wyant College of Optical Sciences
       - Arizona Telemedicine Program
-  - institution: Harvard Medical School
+  # where one unit is the partner, it stands first and its parent institution beneath it
+  - institution: Schepens Eye Research Institute
     units:
-      - Schepens Eye Research Institute of Massachusetts Eye and Ear
-  - institution: National Institutes of Health
+      - Massachusetts Eye and Ear, Harvard Medical School
+  - institution: National Eye Institute
     units:
-      - National Eye Institute
+      - National Institutes of Health
   - institution: Jeju National University Hospital, Korea
     units:
       - Department of Ophthalmology

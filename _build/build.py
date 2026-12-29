@@ -254,7 +254,7 @@ def pi_block():
     links = [ext(pi['scholar'], 'Google Scholar'), ext(pi['orcid'], 'ORCID'), f'<a href="mailto:{e(SITE["email"])}">{e(SITE["email"])}</a>']
     if pi.get('cv'):
         links.insert(0, ext(pi['cv'], 'Curriculum vitae'))
-    return (f'<div class="pi"><div class="pi-text"><h2 class="pi-name">{e(pi["name"])}</h2>'
+    return (f'<div class="pi"><div class="pi-text"><h3 class="pi-name">{e(pi["name"])}</h3>'
             f'<p class="pi-roles">{"".join(f'<span>{e(t)}</span>' for t in pi["titles"])}</p>'
             + f'<p class="pi-links">{"".join(links)}</p>'
             + ''.join(f'<p>{e(b.strip())}</p>' for b in pi['bio'])
@@ -457,7 +457,7 @@ def page_publications():
 def page_people():
     """Two tabs: Professor (PI and service) and Lab Members (current members and alumni).
     site.js shows one at a time from the URL hash; without script both show, one after the other."""
-    prof = f'<section class="sec pi-sec" id="pi">{pi_block()}</section>' + section('Selected Honors and Professional Service', service_block(), 'service')
+    prof = section('Biography', pi_block(), 'pi', 'pi-sec') + section('Selected Honors and Professional Service', service_block(), 'service')
     mem = []
     for role, label in ROLES:
         ms = [m for m in PEOPLE['members'] if m.get('role') == role]

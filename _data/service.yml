@@ -22,7 +22,7 @@ groups:
   - title: Research and Fellowship Review
     items:
       - { name: National Institutes of Health, role: "Early Career Reviewer, Special Emphasis Panel on Biodata Management and Computational Modeling, Center for Scientific Review", years: "2026" }
-      - { name: National Science Foundation, role: CSGrad4US Fellowship Reviewer, years: "2025" }
+      - { name: National Science Foundation, role: "Proposal Review Panelist; CSGrad4US Fellowship Reviewer", years: "2025, 2027" }
       - { name: Mitacs Accelerate, role: Research Proposal Reviewer, years: "2025–2026" }
 
   - title: Advisory Roles

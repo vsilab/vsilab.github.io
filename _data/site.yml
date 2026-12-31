@@ -15,9 +15,8 @@ page_descriptions:
   teaching: "Courses and independent study taught by Eungjoo Lee at the University of Arizona, including ECE 696B, Applications of Machine Learning in Image and Video Processing."
   resources: "Public code that accompanies the papers of the Vision Systems and Intelligence Lab, and the lab wiki for members."
 intro: >
-  Vision systems work within limits, in information and in computation. We study what a system should
-  acquire and compute, how it combines images with language and other signals, and when the evidence is
-  sufficient to decide.
+  We investigate how vision systems select, represent, and use evidence to make reliable decisions under
+  constraints on information and computation.
 
 pi:
   name: Eungjoo Lee, Ph.D.

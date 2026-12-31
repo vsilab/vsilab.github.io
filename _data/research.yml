@@ -72,7 +72,7 @@ directions:
 
   - id: medical
     title: What should a representation make explicit?
-    summary: "Geometric, interpretable, and self-supervised representation learning. Models of equal accuracy can represent the same input very differently. We seek representations that state the structure a decision depends on: motion, space, clinical concepts, and connections."
+    summary: "Spatial, interpretable, and self-supervised representation learning. Models of equal accuracy can represent the same input very differently. We seek representations that state the structure a decision depends on: motion, space, clinical concepts, and connections."
     works:
       - image: endoscope-motion.webp
         label: Monocular visual odometry in minimally invasive surgery
@@ -134,7 +134,7 @@ directions:
 
   - id: reliable
     title: How can models stay reliable under shift and limited computation?
-    summary: "Efficient inference, model compression, and robustness to distribution shift. We ask three things in turn: what is worth computing, how small a model can be, and whether its accuracy holds when the data change."
+    summary: "Selective computation, model compression, and robustness to distribution shift. We ask three things in turn: what is worth computing, how small a model can be, and whether its accuracy holds when the data change."
     works:
       - image: token-pruning.webp
         label: Token pruning under distribution shift
